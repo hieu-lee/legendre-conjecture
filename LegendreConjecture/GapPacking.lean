@@ -16,7 +16,7 @@ namespace LegendreConjecture.GapPacking
 open Finset
 
 /-- The next prime after a prime index. -/
-noncomputable def following (p : ℕ) : ℕ := Nat.nth Nat.Prime (Nat.count Nat.Prime p + 1)
+@[expose] noncomputable def following (p : ℕ) : ℕ := Nat.nth Nat.Prime (Nat.count Nat.Prime p + 1)
 
 /-- Indices of empty square intervals in one dyadic block. -/
 def emptyIndices (N : ℕ) : Finset ℕ :=
@@ -28,7 +28,18 @@ noncomputable def longGapStarts (N : ℕ) : Finset ℕ := by
   exact (Ioo (N ^ 2 / 2) ((2 * N) ^ 2)).filter
     (fun p ↦ p.Prime ∧ 2 * N + 3 ≤ following p - p)
 
-private theorem surrounding_gap {N n : ℕ} (hN : 2 ≤ N) (hn : n ∈ emptyIndices N) :
+theorem mem_longGapStarts {N p : ℕ} :
+    p ∈ longGapStarts N ↔
+      p ∈ Ioo (N ^ 2 / 2) ((2 * N) ^ 2) ∧ p.Prime ∧ 2 * N + 3 ≤ following p - p := by
+  classical
+  exact mem_filter
+
+theorem mem_emptyIndices {N n : ℕ} :
+    n ∈ emptyIndices N ↔ n ∈ Ico N (2 * N) ∧ primesBetweenSquares n = ∅ :=
+  mem_filter
+
+/-- An empty square interval lies strictly inside a qualifying consecutive-prime gap. -/
+theorem surrounding_gap {N n : ℕ} (hN : 2 ≤ N) (hn : n ∈ emptyIndices N) :
     ∃ p ∈ longGapStarts N, p < n ^ 2 ∧ (n + 1) ^ 2 < following p := by
   classical
   obtain ⟨hnI, he⟩ := mem_filter.mp hn
@@ -181,13 +192,15 @@ private theorem lower_margin {n p : ℕ} (hn : 3 ≤ n) (hp : p.Prime) (hlt : p 
   · omega
   · nlinarith [Nat.sub_add_cancel (show 1 ≤ n by omega)]
 
-/-- The factorization of `n² - 1` improves the pointwise additive gap margin. -/
-theorem legendre_of_gap_le_two_sqrt_add_five
-    (h : ∀ p : ℕ, p.Prime → 1024 ^ 2 / 2 < p → following p - p ≤ 2 * p.sqrt + 5) :
+/-- The factorization of `n² - 1` improves the pointwise additive gap margin beyond
+any checked prefix that contains the first two square intervals. -/
+theorem legendre_of_gap_le_two_sqrt_add_five_of_prefix {N : ℕ} (hN : 2 ≤ N)
+    (hPrefix : ∀ n : ℕ, 1 ≤ n → n ≤ N → ∃ p ∈ Set.Ioo (n ^ 2) ((n + 1) ^ 2), p.Prime)
+    (h : ∀ p : ℕ, p.Prime → N ^ 2 / 2 < p → following p - p ≤ 2 * p.sqrt + 5) :
     LegendreConjecture := by
   intro n hn
-  by_cases hsmall : n ≤ 1024
-  · exact exists_prime_between_squares_of_le_1024 hn hsmall
+  by_cases hsmall : n ≤ N
+  · exact hPrefix n hn hsmall
   by_contra he
   have hnone : primesBetweenSquares n = ∅ := eq_empty_iff_forall_notMem.mpr (by
     intro p hp
@@ -197,11 +210,18 @@ theorem legendre_of_gap_le_two_sqrt_add_five
   obtain ⟨hpI, hpr, _⟩ := mem_filter.mp hp
   have hp1 := (mem_Ioo.mp hpI).1
   have hlim := h p hpr
-    ((Nat.div_le_div_right (Nat.pow_le_pow_left (by omega : 1024 ≤ n) 2)).trans_lt hp1)
+    ((Nat.div_le_div_right (Nat.pow_le_pow_left (by omega : N ≤ n) 2)).trans_lt hp1)
   have hleft := lower_margin (by omega : 3 ≤ n) hpr hpL
   have hs := Nat.sqrt_lt'.mpr hpL
   have hw : (n + 1) ^ 2 = n ^ 2 + 2 * n + 1 := by ring
   omega
+
+/-- The additive gap criterion using the original 1024-interval kernel certificate. -/
+theorem legendre_of_gap_le_two_sqrt_add_five
+    (h : ∀ p : ℕ, p.Prime → 1024 ^ 2 / 2 < p → following p - p ≤ 2 * p.sqrt + 5) :
+    LegendreConjecture :=
+  legendre_of_gap_le_two_sqrt_add_five_of_prefix (by decide)
+    (fun _ hn hN ↦ exists_prime_between_squares_of_le_1024 hn hN) h
 
 end LegendreConjecture.GapPacking
 

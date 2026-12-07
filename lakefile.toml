@@ -17,3 +17,4 @@ rev = "v4.36.0"
 
 [[lean_lib]]
 name = "LegendreConjecture"
+roots = ["LegendreConjecture", "LegendreConjecture.Frontier.Cryptids"]

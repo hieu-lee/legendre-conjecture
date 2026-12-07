@@ -1,0 +1,32 @@
+--- a/LongGapsBetweenPrimes.lean
++++ b/LongGapsBetweenPrimes.lean
+@@ -684 +684 @@
+-      apply Finset.prod_le_prod
++      apply Finset.prod_le_prod₀
+@@ -1011 +1011 @@
+-  have htail := AntitoneOn.tsum_comp_add_le_integral 1 (by simpa using hanti)
++  have htail := AntitoneOn.tsum_comp_add_le_integral (f := fun x : ℝ => x ^ (-σ)) 1 (by simpa using hanti)
+@@ -1013 +1013 @@
+-    (fun x hx => Real.rpow_nonneg (le_of_lt (lt_trans (by norm_num) hx)) _)
++    (fun x hx => Real.rpow_nonneg (zero_le_one.trans (Set.mem_Ioi.mp hx).le) _)
+@@ -1084 +1084 @@
+-      apply Finset.prod_le_prod
++      apply Finset.prod_le_prod₀
+@@ -1169 +1169 @@
+-  apply Finset.prod_le_prod
++  apply Finset.prod_le_prod₀
+@@ -1236 +1236 @@
+-  apply Finset.prod_le_prod
++  apply Finset.prod_le_prod₀
+@@ -1517 +1517 @@
+-  have h := Finset.prod_le_prod (s := ps)
++  have h := Finset.prod_le_prod₀ (s := ps)
+@@ -2617 +2617 @@
+-  exact Finset.prod_le_one (fun _ _ => abs_nonneg _) (fun p _ => hf p _ _)
++  exact Finset.prod_le_one₀ (fun _ _ => abs_nonneg _) (fun p _ => hf p _ _)
+@@ -2624 +2624 @@
+-  exact Finset.prod_le_one (fun _ _ => abs_nonneg _)
++  exact Finset.prod_le_one₀ (fun _ _ => abs_nonneg _)
+@@ -3740 +3740 @@
+-      apply Finset.prod_le_prod
++      apply Finset.prod_le_prod₀

@@ -1,4 +1,5 @@
 import LegendreConjecture
+import LegendreConjecture.Frontier.Cryptids
 import Lean.Util.CollectAxioms
 
 /-! Check the transitive axiom dependencies of every project declaration imported by the library. -/

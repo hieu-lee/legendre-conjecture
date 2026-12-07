@@ -23,3 +23,10 @@ public import LegendreConjecture.Fourier.Antiderivative
 public import LegendreConjecture.Fourier.TranscendentalBounds
 public import LegendreConjecture.Fourier.CertVerifier
 public import LegendreConjecture.WorldRecordFourier
+public import LegendreConjecture.Frontier.AnalyticInputs
+public import LegendreConjecture.Frontier.AlmostPrimes
+public import LegendreConjecture.Frontier.Campbell
+public import LegendreConjecture.Frontier.Exceptions
+public import LegendreConjecture.Frontier.FiniteChecks
+public import LegendreConjecture.Frontier.IntervalAsymptotics
+public import LegendreConjecture.Frontier.SquarePsi

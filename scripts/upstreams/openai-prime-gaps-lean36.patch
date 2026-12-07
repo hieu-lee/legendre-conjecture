@@ -1,0 +1,58 @@
+--- a/lean/OAI/NumberTheory/PrimeGaps/DirichletGrowth.lean
++++ b/lean/OAI/NumberTheory/PrimeGaps/DirichletGrowth.lean
+@@ -114 +114 @@
+-  | h N ih =>
++  | ind N ih =>
+@@ -208 +208 @@
+-  rw [setIntegral_congr_fun measurableSet_Ioi he,
++  rw [setIntegral_congr_fun measurableSet_Ioi (fun t ht => he t (Set.mem_Ioi.mp ht)),
+@@ -494 +494,4 @@
+-    apply DifferentiableOn.analyticOnNhd ?_ (continuous_re.isOpen_preimage _ isOpen_Ioi)
++    have hopen : IsOpen {z : ℂ | 0 < z.re} := by
++      change IsOpen (Complex.re ⁻¹' Set.Ioi (0 : ℝ))
++      exact continuous_re.isOpen_preimage _ isOpen_Ioi
++    apply DifferentiableOn.analyticOnNhd ?_ hopen
+--- a/lean/OAI/NumberTheory/PrimeGaps/FourierNormalization.lean
++++ b/lean/OAI/NumberTheory/PrimeGaps/FourierNormalization.lean
+@@ -38,0 +39 @@
++set_option maxHeartbeats 2000000 in
+--- a/lean/OAI/NumberTheory/PrimeGaps/MarkedMoments.lean
++++ b/lean/OAI/NumberTheory/PrimeGaps/MarkedMoments.lean
+@@ -82 +82 @@
+-    | cast i => simpa [Function.comp_def] using (contDiff_apply ℝ ℝ i).comp contDiff_fst
++    | cast i => simpa [Function.comp_def] using (contDiff_apply ℝ (fun _ : Fin n => ℝ) i).comp contDiff_fst
+--- a/lean/OAI/NumberTheory/PrimeGaps/MellinSmoothing.lean
++++ b/lean/OAI/NumberTheory/PrimeGaps/MellinSmoothing.lean
+@@ -50,0 +51 @@
++set_option maxHeartbeats 1000000 in
+@@ -416,0 +418 @@
++set_option maxHeartbeats 1000000 in
+--- a/lean/OAI/NumberTheory/PrimeGaps/RieszDecay.lean
++++ b/lean/OAI/NumberTheory/PrimeGaps/RieszDecay.lean
+@@ -166,0 +167 @@
++set_option maxHeartbeats 1500000 in
+--- a/lean/OAI/NumberTheory/PrimeGaps/TaylorBounds.lean
++++ b/lean/OAI/NumberTheory/PrimeGaps/TaylorBounds.lean
+@@ -198,0 +199 @@
++set_option maxHeartbeats 1000000 in
+@@ -314 +315 @@
+-    apply DifferentiableOn.analyticOnNhd ?_ (continuous_re.isOpen_preimage _ isOpen_Ioi)
++    apply DifferentiableOn.analyticOnNhd ?_ (Complex.isOpen_re_gt 0)
+@@ -389 +390 @@
+-    (continuous_re.isOpen_preimage _ isOpen_Ioi).mem_nhds (by norm_num)
++    (Complex.isOpen_re_gt 0).mem_nhds (by norm_num)
+@@ -432 +433 @@
+-          ((continuous_re.isOpen_preimage _ isOpen_Ioi).mem_nhds
++          ((Complex.isOpen_re_gt 0).mem_nhds
+--- a/lean/OAI/NumberTheory/PrimeGaps/TensorProfiles.lean
++++ b/lean/OAI/NumberTheory/PrimeGaps/TensorProfiles.lean
+@@ -111,2 +111,2 @@
+-  exact (hf.comp (contDiff_pi.mpr (fun i => contDiff_apply ℝ ℝ (i.castAdd m)))).mul
+-    (hg.comp (contDiff_pi.mpr (fun i => contDiff_apply ℝ ℝ (i.natAdd n))))
++  exact (hf.comp (contDiff_pi.mpr (fun i => contDiff_apply ℝ (fun _ : Fin (n + m) => ℝ) (i.castAdd m)))).mul
++    (hg.comp (contDiff_pi.mpr (fun i => contDiff_apply ℝ (fun _ : Fin (n + m) => ℝ) (i.natAdd n))))
+--- a/lean/OAI/NumberTheory/PrimeGaps/ZeroFreeBounds.lean
++++ b/lean/OAI/NumberTheory/PrimeGaps/ZeroFreeBounds.lean
+@@ -15 +15 @@
+-  | h N ih =>
++  | ind N ih =>
