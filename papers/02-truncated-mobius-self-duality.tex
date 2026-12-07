@@ -1,0 +1,559 @@
+\documentclass[11pt]{article}
+\usepackage{legendre-paper}
+
+\papernumber{02}
+\runningtitle{Truncated M\"obius Self-Duality}
+\leanmodule{LegendreConjecture.TruncatedMobiusDuality}
+\reproscript{scripts/verify\_02\_truncated\_mobius.py}
+\hypersetup{pdftitle={Truncated Mobius Self-Duality, Even-Omega Annihilation, Mod-2 Prime Parity, and Kruskal-Katona Bounds}}
+
+\newcommand{\TM}[2]{T_{#1}(#2)}
+
+\begin{document}
+
+\makebreakthroughtitle{%
+  Truncated M\"obius Self-Duality, Even-$\omega$ Annihilation, Mod-2 Prime Parity, and Kruskal--Katona Bounds on $I_n$%
+}{%
+  Exact Algebraic Symmetry and Boolean Order-Ideal Geometry of Square-Root Divisor Cutoffs in Legendre Intervals%
+}{%
+  For each integer $n \ge 1$ and $m \in I_n = (n^2, (n+1)^2) = (n^2, n^2 + 2n]$, we study the truncated M\"obius sum $\TM{n}{m} = \sum_{d \mid m,\, d \le n} \mu(d)$. Because no integer in $I_n$ admits a factorization with both factors $\le n$ or both $> n$, the divisor-cofactor involution $d \mapsto m/d$ partitions the divisor lattice of every squarefree $m \in I_n$ into two exact complementary halves, forcing the self-duality identity $\TM{n}{m} = -\mu(m)\TM{n}{m}$. This identity yields (i)~complete annihilation $\TM{n}{m} = 0$ for every squarefree composite with an even number of prime factors ($\omega(m) \in \{2,4,6,\dots\}$) and (ii)~evenness $2 \mid \TM{n}{m}$ for every squarefree composite, producing the exact mod-2 prime-count parity law $\pi(I_n) \equiv \sum_{m \in I_n,\, \text{sqf}} \TM{n}{m} \pmod 2$. Complementing self-duality, a direct divisor argument establishes (iii)~universal annihilation $\TM{n}{m} = 0$ for every composite (squarefree or not) having a prime factor $q > n$, while order-ideal combinatorics gives (iv)~exact small-$\omega$ classifications together with a self-dual Kruskal--Katona theorem on $2^{[5]}$ proving $\TM{n}{m} \in \{-2, 0, 2, 4, 6\}$ for every squarefree $m \in I_n$ with $\omega(m) = 5$. These structural bounds give conceptual, search-free proofs of the exact first positive-defect thresholds ($n=15, m=240$ over all composites; $n=48, m=2310$ over squarefree composites), an infinite balanced central-binomial family $\TM{n}{m} = (-1)^k \binom{2k}{k}$, and skewed higher-$\omega$ constructive-interference witnesses. Every general structural theorem, range inclusion, threshold bound, central-binomial cut formula, and headline extremal witness ($n \in \{15, 48, 225, 14685, 400598\}$) is formally verified in Lean~4 with zero \texttt{sorry} and standard axioms only (while the Bertrand-postulate existence of infinitely many balanced cuts per odd $\omega$ is proved on paper, and intermediate small-$\omega$ realizations are confirmed by a complete computational census across all $1{,}001{,}000$ integers in $I_1 \cup \cdots \cup I_{1000}$).%
+}
+
+% ============================================================================
+\section{Introduction and Motivation}
+% ============================================================================
+
+Legendre's conjecture asserts that for every integer $n \ge 1$, the open interval between consecutive squares
+\[
+  I_n \;:=\; (n^2, (n+1)^2) \cap \N \;=\; (n^2, n^2 + 2n] \cap \N
+\]
+contains at least one prime. Because every composite integer $m \in I_n$ has a prime factor at most $n$, primality on $I_n$ is detected exactly by the Eratosthenes--Legendre inclusion--exclusion sum over all squarefree divisors $d \mid m$ supported on primes $\le n$:
+\[
+  \mathbf{1}_{\text{prime}}(m) \;=\; \sum_{\substack{d \mid m \\ P^+(d) \le n}} \mu(d).
+\]
+Analytically, summing this exact indicator across $m \in I_n$ via $\sum_{d \mid P(n)} \mu(d)\#\{m \in I_n : d \mid m\}$ is intractable because the number of squarefree moduli $d$ with $P^+(d) \le n$ grows as $2^{\pi(n)}$ and includes moduli far exceeding $n^2$. The natural analytic truncation replaces the smoothness condition $P^+(d) \le n$ by the magnitude cutoff $d \le n$, defining the \emph{truncated M\"obius sum}
+\begin{equation}\label{eq:def-TM}
+  \TM{n}{m} \;:=\; \sum_{\substack{d \mid m \\ d \le n}} \mu(d).
+\end{equation}
+Summing $\TM{n}{m}$ over $m \in I_n$ exchanges cleanly into a short Dirichlet hyperbola sum of length $n$:
+\[
+  \sum_{m \in I_n} \TM{n}{m} \;=\; \sum_{d=1}^{n} \mu(d) \left(\left\lfloor \frac{n^2 + 2n}{d} \right\rfloor - \left\lfloor \frac{n^2}{d} \right\rfloor\right),
+\]
+and restricting to squarefree $m \in I_n$ yields an analogous exact double floor sum via $\mu^2(m) = \sum_{k \le n,\, k^2 \mid m} \mu(k)$.
+
+In classical sieve theory, truncating the M\"obius sum at a level $D = \sqrt{x}$ confronts \emph{Selberg's parity barrier}: weights supported on divisors $d \le \sqrt{x}$ ordinarily fail to separate integers with an odd number of prime factors from those with an even number, and composite weights oscillate unpredictably. Remarkably, however, when the truncation cutoff $n$ is locked to the exact square-root boundary of a Legendre interval $I_n = (n^2, (n+1)^2)$, a rigid algebraic symmetry emerges.
+
+\begin{intuitionbox}[Why the Cutoff $d \le n$ Cuts Every Divisor Lattice Cleanly in Half]
+  Take any integer $m \in (n^2, (n+1)^2)$ and any divisor $d \mid m$. Can both $d$ and its cofactor $m/d$ be $\le n$? No, because then $m = d(m/d) \le n^2$. Can both $d$ and $m/d$ exceed $n$? No, because then $d, m/d \ge n+1$, forcing $m \ge (n+1)^2$. Thus \emph{no divisor lies in a middle band}: every complementary pair $\{d, m/d\}$ places one element $\le n$ and the other $> n$. On the Boolean divisor lattice $2^{[\omega(m)]}$ of a squarefree $m \in I_n$, the set $\{d \mid m : d \le n\}$ is therefore a \emph{self-dual order ideal}---containing exactly one element from every complementary pair $\{S, S^c\}$.
+\end{intuitionbox}
+
+\begin{keyresult}[Headline Results of Breakthrough 02]
+  Let $n \ge 1$, $m \in I_n = (n^2, n^2+2n]$, $\omega(m) = |\{p \text{ prime} : p \mid m\}|$, and $\rad(m) = \prod_{p \mid m} p$.
+  \begin{enumerate}[leftmargin=1.7em, itemsep=1.5pt]
+    \item \textbf{Self-Duality \& Even-$\omega$ Annihilation (Theorem~\ref{thm:self-duality}, Corollary~\ref{cor:even-omega}):} Every squarefree $m \in I_n$ satisfies $\TM{n}{m} = -\mu(m)\TM{n}{m}$, forcing $\TM{n}{m} = 0$ identically whenever $\omega(m) \in \{2,4,6,\dots\}$.
+    \item \textbf{Exact Mod-2 Prime-Count Parity Law (Theorem~\ref{thm:mod2-parity}):} Every prime $p \in I_n$ has $\TM{n}{p} = 1$ and every squarefree composite $m \in I_n$ has $2 \mid \TM{n}{m}$, yielding $\pi(I_n) \equiv \sum_{m \in I_n,\, \text{sqf}} \TM{n}{m} \pmod 2$ for every $n \ge 1$.
+    \item \textbf{Universal Rough-Composite Annihilation (Theorem~\ref{thm:rough-annihilation}):} Every composite $m \in I_n$ (squarefree or non-squarefree) divisible by a prime $q > n$ satisfies $\TM{n}{m} = 0$.
+    \item \textbf{Small-$\omega$ Classifications \& $2^{[5]}$ Kruskal--Katona Bound (Theorems~\ref{thm:small-omega}--\ref{thm:omega5-kk}):} Complete characterizations for $\omega \le 4$ (non-squarefree $\omega=3$ lies in $\{-1,0,1\}$ and never hits $-2$; non-squarefree $\omega=4$ lies in $\{-1,0,1,2,3\}$) and a self-dual shadow theorem on $2^{[5]}$ proving $\TM{n}{m} \in \{-2,0,2,4,6\}$ for all squarefree $\omega(m) = 5$.
+    \item \textbf{Exact Positive-Defect Thresholds \& Central-Binomial Family (Theorems~\ref{thm:thresholds}--\ref{thm:balanced-cb}):} $\TM{n}{m} \le 0$ for all composites when $n \le 14$ (first positive: $n=15, m=240$, value $+1$) and for all squarefree composites when $n \le 47$ (first positive: $n=48, m=2310$, value $+2$). Balanced odd-$\omega = 2k+1$ products achieve $(-1)^k \binom{2k}{k}$ ($+6, -20, +70, \dots$), while skewed $\omega=7$ attains $+10$ via subcube constructive interference.
+  \end{enumerate}
+\end{keyresult}
+
+\paragraph{Sign-Conjugate Duality with the Logarithmic Folded Weight.}
+In companion work within this series (\lean{LegendreConjecture.FoldedDivisors} and \lean{SquarefreeFold}), one studies the logarithmically weighted sum $H_n(m) = \sum_{d \mid m,\, d \le n} \mu(d)(\tfrac{1}{2}\log m - \log d)$. Because $\tfrac{1}{2}\log m - \log d$ is \emph{odd} under $d \leftrightarrow m/d$, $H_n(m)$ annihilates all odd-$\omega$ squarefree composites and can remain nonzero on even-$\omega$ squarefree composites (such as semiprimes). Conversely, the constant kernel $1$ in $\TM{n}{m}$ is \emph{even} under $d \leftrightarrow m/d$, reversing the parity on squarefree integers: $\TM{n}{m}$ annihilates all even-$\omega$ squarefree composites and, among squarefree composites, can remain nonzero only on smooth odd-$\omega$ composites.
+
+% ============================================================================
+\section{Radical Reduction, Complementarity, and Self-Duality}
+% ============================================================================
+
+We first reduce $\TM{n}{m}$ to the Boolean algebra of prime factors of $m$, then prove the fundamental symmetry identities on $I_n$.
+
+\begin{proposition}[Radical Reduction and Prime-Subset Bridge]\label{prop:rad-bridge}
+  For every $n \in \N$ and every integer $m \ge 1$,
+  \[
+    \TM{n}{m} \;=\; \TM{n}{\rad(m)} \;=\; \sum_{\substack{T \subseteq \mathcal{P}(m) \\ \prod_{p \in T} p \le n}} (-1)^{|T|},
+  \]
+  where $\mathcal{P}(m) = \{p \text{ prime} : p \mid m\}$ and $\rad(m) = \prod_{p \in \mathcal{P}(m)} p$.
+\end{proposition}
+
+\begin{proof}
+  Every divisor $d \mid \rad(m)$ is squarefree and divides $m$; conversely, every squarefree divisor $d \mid m$ divides $\rad(m)$. Since $\mu(d) = 0$ on non-squarefree $d$, deleting all non-squarefree terms from \eqref{eq:def-TM} leaves $\sum_{d \mid \rad(m),\, d \le n} \mu(d) = \TM{n}{\rad(m)}$. The map $T \mapsto \prod_{p \in T} p$ is a bijection from $2^{\mathcal{P}(m)}$ onto the divisors of $\rad(m)$ with $\mu(\prod_{p \in T} p) = (-1)^{|T|}$.
+\end{proof}
+
+\begin{lemma}[No Middle Divisor]\label{lem:no-middle}
+  For every $n \ge 1$, every $m \in I_n = (n^2, n^2 + 2n]$, and every divisor $d \mid m$,
+  \[
+    d \le n \;\iff\; n < \frac{m}{d} \;\iff\; d n < m.
+  \]
+\end{lemma}
+
+\begin{proof}
+  Write $m = dq$ with $q = m/d \in \N$. If $d \le n$ and $q \le n$, then $m = dq \le n^2$, contradicting $m > n^2$. If $d \ge n+1$ and $q \ge n+1$, then $m = dq \ge (n+1)^2 = n^2 + 2n + 1$, contradicting $m \le n^2 + 2n$. Thus $d \le n \iff n < q$. Finally, $d \le n \implies dn \le n^2 < m$, while $dn < m = dq$ gives $d > 0$ and $n < q$, hence $d \le n$.
+\end{proof}
+
+\begin{theorem}[Truncated M\"obius Self-Duality]\label{thm:self-duality}
+  For every $n \ge 1$ and every squarefree integer $m \in I_n$,
+  \[
+    \TM{n}{m} \;=\; -\mu(m)\,\TM{n}{m}.
+  \]
+\end{theorem}
+
+\begin{proof}
+  Since $n \ge 1$, we have $m > n^2 \ge 1$, so the fundamental M\"obius identity yields
+  \[
+    0 \;=\; \sum_{d \mid m} \mu(d) \;=\; \sum_{\substack{d \mid m \\ d \le n}} \mu(d) \;+\; \sum_{\substack{d \mid m \\ d > n}} \mu(d) \;=\; \TM{n}{m} \;+\; \sum_{\substack{d \mid m \\ d > n}} \mu(d).
+  \]
+  By Lemma~\ref{lem:no-middle}, the involution $d \mapsto m/d$ maps $\{d \mid m : d \le n\}$ bijectively onto $\{e \mid m : e > n\}$. Since $m$ is squarefree, $d$ and $m/d$ are coprime for every $d \mid m$, so $\mu(d)\mu(m/d) = \mu(m)$. Multiplying by $\mu(d) \in \{-1, 1\}$ gives $\mu(m/d) = \mu(m)\mu(d)$. Hence
+  \[
+    \sum_{\substack{e \mid m \\ e > n}} \mu(e) \;=\; \sum_{\substack{d \mid m \\ d \le n}} \mu(m/d) \;=\; \mu(m) \sum_{\substack{d \mid m \\ d \le n}} \mu(d) \;=\; \mu(m)\,\TM{n}{m}.
+  \]
+  Substituting into $0 = \TM{n}{m} + \sum_{d \mid m,\, d > n} \mu(d)$ gives $\TM{n}{m} = -\mu(m)\TM{n}{m}$.
+\end{proof}
+
+\begin{corollary}[Complete Even-$\omega$ Annihilation]\label{cor:even-omega}
+  For every $n \ge 1$ and every squarefree $m \in I_n$ with even $\omega(m) \in \{2, 4, 6, \dots\}$, $\TM{n}{m} = 0$.
+\end{corollary}
+
+\begin{proof}
+  Since $\omega(m)$ is even and $m$ is squarefree, $\mu(m) = (-1)^{\omega(m)} = 1$. Theorem~\ref{thm:self-duality} gives $\TM{n}{m} = -\TM{n}{m}$, so $\TM{n}{m} = 0$.
+\end{proof}
+
+When $\omega(m)$ is \emph{odd}, self-duality reduces to $\TM{n}{m} = +\TM{n}{m}$. For primes ($\omega = 1$), $p > n^2 \ge n$ leaves only $d = 1$, giving $\TM{n}{p} = 1$. For squarefree composites with odd $\omega(m) \ge 3$, a second parity constraint arises from the \emph{cardinality} of the lower half of the divisor lattice.
+
+\begin{theorem}[Evenness on Squarefree Composites and Exact Mod-2 Prime Parity]\label{thm:mod2-parity}
+  Let $n \ge 1$.
+  \begin{enumerate}[label=(\alph*), leftmargin=2em, itemsep=1pt]
+    \item For every prime $p \in I_n$, $\TM{n}{p} = 1$.
+    \item For every squarefree composite $m \in I_n$ (in particular, every squarefree $m \in I_n$ with odd $\omega(m) \ge 3$), $2 \mid \TM{n}{m}$.
+    \item Consequently, the prime count $\pi(I_n) = |\{p \in I_n : p \text{ prime}\}|$ satisfies the exact congruence
+      \begin{equation}\label{eq:mod2-parity}
+        \pi(I_n) \;\equiv\; \sum_{\substack{m \in I_n \\ m \text{ squarefree}}} \TM{n}{m} \pmod 2.
+      \end{equation}
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+  Part~(a) is immediate because $p > n^2 \ge n$ forces $\{d \mid p : d \le n\} = \{1\}$. For (b), every divisor $d \mid m$ of a squarefree integer $m$ is squarefree, so $\mu(d) \in \{-1, 1\}$ and hence $\mu(d) \equiv 1 \pmod 2$. Summing over $d \le n$ gives
+  \[
+    \TM{n}{m} \;\equiv\; \bigl|\{d \mid m : d \le n\}\bigr| \pmod 2.
+  \]
+  By Lemma~\ref{lem:no-middle}, $\{d \mid m : d \le n\}$ and $\{d \mid m : d > n\}$ are in bijection via $d \mapsto m/d$, so each has cardinality $\frac{1}{2}\tau(m) = \frac{1}{2}\cdot 2^{\omega(m)} = 2^{\omega(m)-1}$. Since $m \in I_n$ is squarefree and composite, $\omega(m) \ge 2$, whence $2^{\omega(m)-1}$ is even and $2 \mid \TM{n}{m}$. Part~(c) follows by summing over all squarefree $m \in I_n$ (since every prime is squarefree and $1 \notin I_n$).
+\end{proof}
+
+Notice a direct consequence for Legendre's conjecture: whenever $\sum_{m \in I_n,\, \text{sqf}} \TM{n}{m}$ is \emph{odd}, $\pi(I_n)$ must be odd and therefore $\pi(I_n) \ge 1$. Across $1 \le n \le 1000$, this elementary parity criterion alone certifies $\pi(I_n) \ge 1$ in $512$ of the $1000$ intervals.
+
+Alongside even-$\omega$ annihilation, a second mechanism annihilates every composite---squarefree or non-squarefree---divisible by a prime exceeding $n$.
+
+\begin{theorem}[Universal Rough-Composite Annihilation]\label{thm:rough-annihilation}
+  Let $n \ge 1$, and let $m \in I_n$ be any composite integer (squarefree or non-squarefree) divisible by a prime $q > n$. Then $\TM{n}{m} = 0$.
+\end{theorem}
+
+\begin{proof}
+  Write $m = bq$ with $b = m/q \in \N$. Since $m$ is composite and $q$ is prime, $b > 1$; since $q \ge n+1$ and $bq = m < (n+1)^2$, we have $b \le n$. Any divisor $d \mid m$ with $d \le n$ satisfies $d < q$ and is therefore coprime to the prime $q$, whence $d \mid b$. Conversely, every $d \mid b$ divides $m$ and satisfies $d \le b \le n$. Thus $\{d \mid m : d \le n\} = \{d : d \mid b\}$, giving $\TM{n}{m} = \sum_{d \mid b} \mu(d) = 0$ since $b > 1$.
+\end{proof}
+
+\begin{intuitionbox}[Two Annihilation Laws Eliminate Nearly 90\% of Squarefree Composites]
+  Across $I_1 \cup \cdots \cup I_{1000}$ ($1{,}001{,}000$ integers, including $530{,}493$ squarefree composites), Corollary~\ref{cor:even-omega} annihilates all $304{,}688$ even-$\omega$ squarefree composites, while Theorem~\ref{thm:rough-annihilation} annihilates all $654{,}482$ rough composites ($q > n$). Their union directly explains $473{,}682$ of the $530{,}493$ squarefree composites ($89.29\%$) and $704{,}740$ of all $922{,}350$ composites ($76.41\%$). Additional cancellations among smooth composites---both smooth odd-$\omega$ composites (such as the squarefree $6090 = 2 \cdot 3 \cdot 5 \cdot 7 \cdot 29 \in I_{78}$, where $1 - 5 + 7 - 3 = 0$) and smooth non-squarefree even-$\omega$ composites (such as $48 = 2^4 \cdot 3 \in I_6$, where $1 - 1 - 1 + 1 = 0$)---bring the total zero counts to $479{,}561$ squarefree composites ($90.40\%$) and $764{,}854$ composites overall ($82.92\%$). Among squarefree \emph{composites}, only $n$-smooth composites with \emph{odd} $\omega(m) \ge 3$ can be nonzero (primes have $\TM{n}{p} = +1$).
+\end{intuitionbox}
+
+% ============================================================================
+\section{Exact Small-\texorpdfstring{$\omega$}{omega} Classifications (\texorpdfstring{$\omega = 1, 2, 3, 4$}{omega = 1, 2, 3, 4})}
+% ============================================================================
+
+By Proposition~\ref{prop:rad-bridge}, for any $m \ge 1$, $\TM{n}{m}$ depends solely on the downward-closed \emph{order ideal} in the Boolean hypercube $2^{\mathcal{P}(m)}$ defined by
+\[
+  \mathcal{F}(n, m) \;:=\; \left\{T \subseteq \mathcal{P}(m) : \prod_{p \in T} p \le n\right\}.
+\]
+Writing $a_j = |\{T \in \mathcal{F}(n,m) : |T| = j\}|$ for the cardinality of its rank-$j$ slice, we have
+\begin{equation}\label{eq:layer-sum}
+  \TM{n}{m} \;=\; \sum_{j=0}^{\omega(m)} (-1)^j a_j.
+\end{equation}
+When $m \in I_n$ is non-squarefree, $\rad(m) \le m / p_1 < m$ can break strict self-duality by shifting the threshold cut upward in $2^{\mathcal{P}(m)}$ (though isolated non-squarefree integers can preserve it, e.g., $20 \in I_4$ has $\rad(20) = 10$ and cut $\{1, 2\}$), yet $\rad(m) \le m < (n+1)^2$ still imposes tight structural constraints on $(a_0, \dots, a_\omega)$.
+
+\begin{theorem}[Exact Classifications for $\omega(m) \in \{1, 2, 3, 4\}$]\label{thm:small-omega}
+  Let $n \ge 1$ and $m \in I_n = (n^2, n^2 + 2n]$.
+  \begin{enumerate}[label=(\roman*), leftmargin=2em, itemsep=1.5pt]
+    \item \textbf{Prime powers ($\omega = 1$, composite):} If $m = p^k$ with $p$ prime and $k \ge 2$, then $\TM{n}{m} = 0$.
+    \item \textbf{Two distinct primes ($\omega = 2$):} Let $\mathcal{P}(m) = \{p, q\}$ with $p < q$. If $m$ is squarefree, $\TM{n}{m} = 0$; if $m$ is non-squarefree, $\TM{n}{m} = -1$ iff $q \le n < pq$, and $0$ otherwise.
+    \item \textbf{Three distinct primes, squarefree ($\omega = 3$):} If $m = p_1 p_2 p_3$ ($p_1 < p_2 < p_3$), then $\TM{n}{m} = -2$ if $p_3 \le n$, and $0$ if $p_3 > n$.
+    \item \textbf{Three distinct primes, non-squarefree ($\omega = 3$):} If $m$ is non-squarefree with $\mathcal{P}(m) = \{p_1, p_2, p_3\}$ ($p_1 < p_2 < p_3$), then $\TM{n}{m} \in \{-1, 0, 1\}$ (never $-2$), and
+      \[
+        \TM{n}{m} = 1 \;\iff\; p_2 p_3 \le n < p_1 p_2 p_3.
+      \]
+    \item \textbf{Four distinct primes, non-squarefree ($\omega = 4$):} If $m$ is non-squarefree with $\omega(m) = 4$, then $\TM{n}{m} \in \{-1, 0, 1, 2, 3\}$. (If $m$ is squarefree, Corollary~\ref{cor:even-omega} gives $\TM{n}{m} = 0$.)
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+  \textbf{(i)} Since $k \ge 2$, $p^2 \le p^k < (n+1)^2$ implies $p \le n$. By Proposition~\ref{prop:rad-bridge}, $\TM{n}{p^k} = \TM{n}{p} = \mu(1) + \mu(p) = 0$.
+
+  \textbf{(ii)} The squarefree case is Corollary~\ref{cor:even-omega}. In general, $pq = \rad(m) \le m < (n+1)^2$ forces $p \le n$ (else $p, q \ge n+1 \implies pq \ge (n+1)^2$). Expanding Proposition~\ref{prop:rad-bridge} over $2^{\{p,q\}}$ yields $\TM{n}{m} = 1 - 1 - \mathbf{1}_{q \le n} + \mathbf{1}_{pq \le n}$, which equals $-1$ iff $q \le n < pq$ and $0$ otherwise.
+
+  \textbf{(iii)} If $p_3 > n$, Theorem~\ref{thm:rough-annihilation} gives $\TM{n}{m} = 0$. If $p_3 \le n$, then $p_1 < p_2 < p_3 \le n$, so by Lemma~\ref{lem:no-middle} all three pair products $m/p_i$ exceed $n$ (as does $m > n^2 \ge n$). Hence $\mathcal{F}(n,m) = \{\emptyset, \{p_1\}, \{p_2\}, \{p_3\}\}$ and $\TM{n}{m} = 1 - 3 = -2$.
+
+  \textbf{(iv)} Since $m$ is non-squarefree, $m / \rad(m) > 1$ has a prime factor in $\{p_1, p_2, p_3\}$, so $m / \rad(m) \ge p_1$ and therefore
+  \[
+    (p_1 p_2)(p_1 p_3) \;=\; p_1 \rad(m) \;\le\; m \;<\; (n+1)^2.
+  \]
+  If $p_1 p_2 > n$, then $p_1 p_3 > p_1 p_2 \ge n+1$, contradicting $(p_1 p_2)(p_1 p_3) < (n+1)^2$. Thus $p_1 p_2 \le n$ \emph{always} holds (forcing $p_1 < p_2 \le n$ and $a_2 \ge 1$). If $p_3 > n$, Theorem~\ref{thm:rough-annihilation} yields $\TM{n}{m} = 0$ (and $p_2 p_3 \ge p_3 > n$). If $p_3 \le n$, then $a_0 = 1$, $a_1 = 3$, and since $p_1 p_2 < p_1 p_3 < p_2 p_3 < p_1 p_2 p_3$, the four possible cut positions give:
+  \begin{itemize}[leftmargin=1.6em, nosep]
+    \item $p_1 p_2 p_3 \le n$: $(a_2, a_3) = (3, 1) \implies \TM{n}{m} = 1 - 3 + 3 - 1 = 0$;
+    \item $p_2 p_3 \le n < p_1 p_2 p_3$: $(a_2, a_3) = (3, 0) \implies \TM{n}{m} = 1 - 3 + 3 = +1$;
+    \item $p_1 p_3 \le n < p_2 p_3$: $(a_2, a_3) = (2, 0) \implies \TM{n}{m} = 1 - 3 + 2 = 0$;
+    \item $p_1 p_2 \le n < p_1 p_3$: $(a_2, a_3) = (1, 0) \implies \TM{n}{m} = 1 - 3 + 1 = -1$.
+  \end{itemize}
+  Thus $\TM{n}{m} \in \{-1, 0, 1\}$, and $\TM{n}{m} = 1 \iff p_2 p_3 \le n < p_1 p_2 p_3$.
+
+  \textbf{(v)} If any prime factor $q \mid m$ satisfies $q > n$, Theorem~\ref{thm:rough-annihilation} gives $\TM{n}{m} = 0$. If $\rad(m) \le n$, then $\mathcal{F}(n,m) = 2^{\mathcal{P}(m)}$ and $\TM{n}{m} = (1-1)^4 = 0$. Otherwise, all four primes are $\le n$ while $\rad(m) > n$, so $a_0 = 1$, $a_1 = 4$, $a_4 = 0$, and \eqref{eq:layer-sum} reduces to $\TM{n}{m} = a_2 - a_3 - 3$. Since $\rad(m) \le m < (n+1)^2$, each of the three complementary partitions $\{i,j\} \sqcup \{k,\ell\}$ of $\mathcal{P}(m)$ satisfies $(p_i p_j)(p_k p_\ell) = \rad(m) < (n+1)^2$, so at least one pair from each partition is $\le n$, forcing $a_2 \ge 3$ (while $a_2 \le 6$ and $a_3 \le 4$). By the universal $2$-shadow bounds of Lemma~\ref{lem:shadow-23} below, $a_3 \ge 2 \implies a_2 \ge 5$ and $a_3 \ge 3 \implies a_2 = 6$. Checking $a_3 \in \{0,1,2,3,4\}$ gives:
+  \begin{center}
+    \small
+    \begin{tabular}{@{}cccccc@{}}
+      \toprule
+      $a_3$ & $0$ & $1$ & $2$ & $3$ & $4$ \\
+      \midrule
+      Permitted $a_2$ & $3,4,5,6$ & $3,4,5,6$ & $5,6$ & $6$ & $6$ \\
+      $a_2 - a_3 - 3$ & $0,1,2,3$ & $-1,0,1,2$ & $0,1$ & $0$ & $-1$ \\
+      \bottomrule
+    \end{tabular}
+  \end{center}
+  Hence $\TM{n}{m} \in \{-1, 0, 1, 2, 3\}$ in every case.
+\end{proof}
+
+Notably, part~(iv) reveals a striking structural asymmetry: \emph{raising a prime exponent in a $3$-prime composite eliminates the value $-2$}, because the extra factor forces $(p_1 p_2)(p_1 p_3) \le m < (n+1)^2$, compressing $p_1 p_2$ below $n$ so that $a_2 \ge 1$ always holds.
+
+% ============================================================================
+\section{The Kruskal--Katona Self-Dual Order-Ideal Theorem on \texorpdfstring{$2^{[5]}$}{2\^{}[5]}}
+% ============================================================================
+
+For squarefree $m \in I_n$ with $\omega(m) = 5$, even-$\omega$ annihilation no longer applies. The Boolean lattice $2^{[5]}$ has $32$ subsets in ranks of sizes $(1, 5, 10, 10, 5, 1)$. Whenever all $5$ primes are $\le n$, self-duality enforces $a_0 = 1, a_5 = 0$, $a_1 = 5, a_4 = 0$, and $a_2 + a_3 = 10$, so \eqref{eq:layer-sum} becomes
+\begin{equation}\label{eq:omega5-formula}
+  \TM{n}{m} \;=\; 1 - 5 + a_2 - a_3 \;=\; (10 - a_3) - a_3 - 4 \;=\; 6 - 2a_3.
+\end{equation}
+Complementarity alone permits any $a_3 \in \{0,\dots,10\}$ (which would allow $\TM{n}{m}$ down to $-14$). Empirically across $I_1 \cup \cdots \cup I_{1000}$, however, $\TM{n}{m}$ \emph{never} drops below $-2$. The obstruction is downward closure: every $3$-subset in $\mathcal{F}$ forces its $2$-element \emph{shadow} into $\mathcal{F}$ as well (Figure~\ref{fig:hypercube-fin5}).
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[
+    scale=0.84, transform shape,
+    rankbox/.style={draw=NavyBlue!70, rounded corners=3pt, minimum height=0.64cm, font=\small},
+    inF/.style={fill=TealAccent!18, draw=TealAccent!85!black, thick},
+    outF/.style={fill=WarmGold!14, draw=WarmGold!80!black, dashed},
+    cutline/.style={draw=NavyBlue, very thick, densely dashed}
+  ]
+    % Left panel: Balanced cut (a3 = 0, a2 = 10 -> T = +6)
+    \node[font=\bfseries\small, text=NavyBlue] at (0, 4.78) {(a) Balanced Cut: $a_3=0,\,a_2=10 \implies T=+6$};
+    \node[font=\footnotesize, text=MutedGray] at (0, 4.34) {e.g.\ $n=225,\; m = 3\cdot 7\cdot 11\cdot 13\cdot 17 = 51051$};
+
+    \node[rankbox, outF, minimum width=1.4cm] (L5) at (0, 3.62) {$r=5$: $0/1$};
+    \node[rankbox, outF, minimum width=2.8cm] (L4) at (0, 2.82) {$r=4$: $0/5$};
+    \node[rankbox, outF, minimum width=4.4cm] (L3) at (0, 2.02) {$r=3$: $a_3=0/10$};
+    \draw[cutline] (-2.65, 1.48) -- (2.65, 1.48);
+    \node[fill=white, inner sep=2pt, font=\scriptsize\bfseries, text=NavyBlue] at (0, 1.48) {threshold cut $d \le n$};
+    \node[rankbox, inF, minimum width=4.4cm] (L2) at (0, 0.94) {$r=2$: $a_2=10/10$};
+    \node[rankbox, inF, minimum width=2.8cm] (L1) at (0, 0.14) {$r=1$: $5/5$};
+    \node[rankbox, inF, minimum width=1.4cm] (L0) at (0, -0.66) {$r=0$: $1/1$};
+
+    % Outer complementary involution arcs (bending cleanly outside all boxes)
+    \draw[<->, >=Stealth, draw=NavyBlue!70, bend left=54, thin] (L0.west) to
+      node[left, fill=white, inner sep=1.5pt, font=\scriptsize, text=NavyBlue!85] {$S \leftrightarrow S^c$} (L5.west);
+    \draw[<->, >=Stealth, draw=NavyBlue!70, bend right=58, thin] (L2.east) to
+      node[right, fill=white, inner sep=1.5pt, font=\scriptsize, text=NavyBlue!85] {$a_2+a_3=10$} (L3.east);
+
+    % Right panel: Extremal skewed cut (a3 = 4, a2 = 6 -> T = -2)
+    \begin{scope}[xshift=9.0cm]
+      \node[font=\bfseries\small, text=NavyBlue] at (0, 4.78) {(b) Maximal Skew: $a_3=4,\,a_2=6 \implies T=-2$};
+      \node[font=\footnotesize, text=MutedGray] at (0, 4.34) {e.g.\ $n=105,\; m = 2\cdot 3\cdot 5\cdot 7\cdot 53 = 11130$};
+
+      \node[rankbox, outF, minimum width=1.4cm] (R5) at (0, 3.62) {$r=5$: $0/1$};
+      \node[rankbox, outF, minimum width=2.8cm] (R4) at (0, 2.82) {$r=4$: $0/5$};
+
+      \draw[inF, rounded corners=2pt] (-2.25, 1.70) rectangle (-0.46, 2.34);
+      \draw[outF, rounded corners=2pt] (-0.42, 1.70) rectangle (2.25, 2.34);
+      \node[font=\footnotesize, text=TealAccent!80!black] at (-1.35, 2.02) {$a_3 = 4$};
+      \node[font=\footnotesize, text=WarmGold!80!black] at (0.92, 2.02) {$6$ out};
+
+      \draw[inF, rounded corners=2pt] (-2.25, 0.62) rectangle (0.46, 1.26);
+      \draw[outF, rounded corners=2pt] (0.50, 0.62) rectangle (2.25, 1.26);
+      \node[font=\footnotesize, text=TealAccent!80!black] at (-0.90, 0.94) {$a_2 = 6 = |\partial_2 \mathcal{F}_3|$};
+      \node[font=\footnotesize, text=WarmGold!80!black] at (1.38, 0.94) {$4$ out};
+
+      % Downward shadow arrow strictly inside the open left region (x < -0.44)
+      \draw[->, >=Stealth, thick, draw=TealAccent!85!black] (-2.18, 1.68) -- (-2.18, 1.29);
+      \node[font=\tiny, text=TealAccent!85!black, right, inner sep=1.5pt] at (-2.14, 1.48) {shadow $\partial_2$};
+
+      \draw[cutline] (-2.65, 2.44) -- (-0.44, 2.44) -- (-0.44, 1.48) -- (0.48, 1.48) -- (0.48, 0.52) -- (2.65, 0.52);
+
+      \node[rankbox, inF, minimum width=2.8cm] (R1) at (0, 0.14) {$r=1$: $5/5$};
+      \node[rankbox, inF, minimum width=1.4cm] (R0) at (0, -0.66) {$r=0$: $1/1$};
+    \end{scope}
+
+    \node[draw=NavyBlue!35, fill=SoftBg, rounded corners=3pt, text width=15.4cm, align=center, font=\footnotesize, inner sep=4.5pt] at (4.5, -2.02) {%
+      \textbf{Why $a_3 \ge 5$ is impossible:} By Lemma~\ref{lem:kk-fin5}, any $5$ triples in $[5]$ cover at least $8$ pairs in rank~$2$, forcing $a_2 + a_3 \ge 8 + 5 = 13 > 10$ and violating self-duality ($a_2 + a_3 = 10$). Hence $a_3 \in \{0,1,2,3,4\}$ and $T_n(m) = 6 - 2a_3 \in \{-2, 0, 2, 4, 6\}$.%
+    };
+  \end{tikzpicture}
+  \caption{The ranked Boolean lattice $2^{[5]}$ of divisors of a squarefree $\omega=5$ integer $m \in I_n$, split by $d \le n$ into a self-dual order ideal $\mathcal{F}$ (teal) and its complement $\mathcal{F}^c$ (gold). Exact complementarity $S \leftrightarrow S^c$ enforces $a_2 + a_3 = 10$, while downward closure forces $\partial_2(\mathcal{F}_3) \subseteq \mathcal{F}_2$.}
+  \label{fig:hypercube-fin5}
+\end{figure}
+
+Rather than invoking the full Kruskal--Katona theorem, we give a self-contained proof via one universal $2$-shadow lemma on three triples (already used in Theorem~\ref{thm:small-omega}(v)).
+
+\begin{lemma}[Universal $2$-Shadow of Two or Three Triples]\label{lem:shadow-23}
+  Let $T_1, T_2, T_3$ be pairwise distinct $3$-element sets in any universe, and write $\partial_2(T) = \{e \subseteq T : |e| = 2\}$. Then:
+  \begin{enumerate}[label=(\alph*), leftmargin=2em, nosep]
+    \item $|\partial_2(T_1) \cup \partial_2(T_2)| \ge 5$;
+    \item $|\partial_2(T_1) \cup \partial_2(T_2) \cup \partial_2(T_3)| \ge 6$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  For (a), $T_1 \ne T_2$ and $|T_1|=|T_2|=3$ imply $|T_1 \cap T_2| \le 2$, so $|\partial_2(T_1) \cap \partial_2(T_2)| = |\partial_2(T_1 \cap T_2)| \le 1$, giving $|\partial_2(T_1) \cup \partial_2(T_2)| \ge 3 + 3 - 1 = 5$. For (b), pick $x \in T_3 \setminus T_1$ and $y \in T_3 \setminus T_2$ (which exist since $T_3 \notin \{T_1, T_2\}$ and all have size $3$). If $x \ne y$, then $\{x,y\} \in \partial_2(T_3)$ lies in neither $\partial_2(T_1)$ nor $\partial_2(T_2)$; if $x = y$, pick any $z \in T_3 \setminus \{x\}$ so that $\{x,z\} \in \partial_2(T_3)$ lies in neither $\partial_2(T_1)$ nor $\partial_2(T_2)$. Adding this fresh pair increases the union cardinality from $\ge 5$ to $\ge 6$.
+\end{proof}
+
+\begin{lemma}[Kruskal--Katona Shadow Bound on $2^{[5]}$]\label{lem:kk-fin5}
+  Let $\mathcal{F} \subseteq 2^{[5]}$ be a downward-closed family with $a_j = |\{S \in \mathcal{F} : |S| = j\}|$. If $a_3 \ge 5$, then $a_2 \ge 8$.
+\end{lemma}
+
+\begin{proof}
+  Suppose for contradiction that $a_3 \ge 5$ and $a_2 \le 7$. Among the $\binom{5}{2} = 10$ pairs in $[5]$, at least $10 - 7 = 3$ lie outside $\mathcal{F}$; pick three pairwise distinct pairs $e_1, e_2, e_3 \notin \mathcal{F}$. Their complements $T_i = e_i^c \subseteq [5]$ are pairwise distinct $3$-element sets. By Lemma~\ref{lem:shadow-23}(b), $\mathcal{U} := \partial_2(T_1) \cup \partial_2(T_2) \cup \partial_2(T_3)$ has $|\mathcal{U}| \ge 6$, so its complement $\mathcal{U}^c = \{u^c : u \in \mathcal{U}\}$ consists of at least $6$ distinct $3$-element subsets of $[5]$.
+
+  Now $\mathcal{F}_3 = \{S \in \mathcal{F} : |S| = 3\}$ is \emph{disjoint} from $\mathcal{U}^c$: if $S = u^c \in \mathcal{F}_3$ with $u \in \partial_2(T_i)$, then $u \subseteq T_i = e_i^c$ implies $e_i \subseteq u^c = S$, so downward closure forces $e_i \in \mathcal{F}$, contradicting $e_i \notin \mathcal{F}$. Since $\mathcal{F}_3 \sqcup \mathcal{U}^c$ sits inside the $\binom{5}{3} = 10$ triples of $[5]$, we obtain $a_3 + 6 \le |\mathcal{F}_3| + |\mathcal{U}^c| \le 10$, hence $a_3 \le 4$, contradicting $a_3 \ge 5$.
+\end{proof}
+
+\begin{intuitionbox}[Complement-Triangle Duality in $K_5$]
+  Viewing each missing pair $e_i \notin \mathcal{F}$ as a triangle $T_i = e_i^c$ in $K_5$ reveals why Lemma~\ref{lem:kk-fin5} is sharp: any $3$ distinct triangles on $5$ vertices span at least $6$ edges, and each edge forbids its complementary triple from entering $\mathcal{F}$, leaving at most $10 - 6 = 4$ triples. The shadow bound itself is sharp at $a_3 = 5$: taking the four triples inside $\{1,2,3,4\}$ together with $\{1,2,5\}$ gives $5$ triples whose $2$-shadow consists of all $6$ pairs in $\{1,2,3,4\}$ plus $\{1,5\},\{2,5\}$ ($a_2 = 8$). Meanwhile, the extremal self-dual ideal has $a_3 = 4, a_2 = 6$ (all pairs and triples inside $\{1,2,3,4\}$)---realized arithmetically by $m = 2 \cdot 3 \cdot 5 \cdot 7 \cdot 53 = 11130 \in I_{105}$ ($\TM{105}{11130} = -2$).
+\end{intuitionbox}
+
+\begin{theorem}[Kruskal--Katona Self-Dual Order-Ideal Bound for $\omega = 5$]\label{thm:omega5-kk}
+  For every $n \ge 1$ and every squarefree integer $m \in I_n$ with $\omega(m) = 5$,
+  \[
+    \TM{n}{m} \;\in\; \{-2,\, 0,\, 2,\, 4,\, 6\},
+  \]
+  and all five values are realized in $I_1 \cup \cdots \cup I_{225}$ (inclusion proved in Lean; complete realization established by explicit witnesses).
+\end{theorem}
+
+\begin{proof}
+  If some prime $q \mid m$ satisfies $q > n$, Theorem~\ref{thm:rough-annihilation} yields $\TM{n}{m} = 0$. Otherwise all $5$ primes are $\le n$. Identifying $\mathcal{P}(m) \cong [5]$, $\mathcal{F}(n,m) \subseteq 2^{[5]}$ is downward-closed and, by Lemma~\ref{lem:no-middle}, self-dual ($S \in \mathcal{F} \iff S^c \notin \mathcal{F}$). Hence $a_0 = 1, a_5 = 0$, $a_1 = 5, a_4 = 0$, and $a_2 + a_3 = 10$. If $a_3 \ge 5$, Lemma~\ref{lem:kk-fin5} gives $a_2 \ge 8$, contradicting $a_2 + a_3 = 10$. Thus $0 \le a_3 \le 4$, and \eqref{eq:omega5-formula} yields $\TM{n}{m} = 6 - 2a_3 \in \{-2, 0, 2, 4, 6\}$. Realizations of all four nonzero values appear in Table~\ref{tab:witnesses} ($-2$ at $n=105$, $+2$ at $n=48$, $+4$ at $n=65$, $+6$ at $n=225$), and $0$ is realized both by the smooth witness $m = 6090 = 2\cdot 3\cdot 5\cdot 7\cdot 29 \in I_{78}$ and by rough $\omega=5$ products such as $m = 44310 = 2\cdot 3\cdot 5\cdot 7\cdot 211 \in I_{210}$ ($211 > 210$).
+\end{proof}
+
+\begin{table}[htbp]
+  \centering
+  \caption{Exact structural value ranges of $\TM{n}{m}$ on $I_n = (n^2, n^2+2n]$ for $\omega(m) \le 5$.}
+  \label{tab:small-omega-summary}
+  \footnotesize
+  \begin{tabularx}{\linewidth}{@{}cllX@{}}
+    \toprule
+    $\omega$ & Squarefree $m \in I_n$ & Non-squarefree $m \in I_n$ & Governing Mechanism \\
+    \midrule
+    $1$ & $\{+1\}$ (primes) & $\{0\}$ ($p^k,\, k \ge 2$) & $p > n$ vs.\ $p \le n$ \\
+    $2$ & $\{0\}$ & $\{-1, 0\}$ & Even-$\omega$ self-duality; $-1 \iff q \le n < pq$ \\
+    $3$ & $\{-2, 0\}$ & $\{-1, 0, +1\}$ (never $-2$) & Self-duality vs.\ $(p_1 p_2)(p_1 p_3) \le m < (n+1)^2$ \\
+    $4$ & $\{0\}$ & $\{-1, 0, +1, +2, +3\}$ & Even-$\omega$ self-duality vs.\ $a_2 \ge 3$ + Lemma~\ref{lem:shadow-23} \\
+    $5$ & $\{-2, 0, +2, +4, +6\}$ & $\{-3,\dots,+3\}$ ($\le 1000$) & Self-dual $2^{[5]}$ Kruskal--Katona (Theorem~\ref{thm:omega5-kk}) \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+% ============================================================================
+\section{First Positive-Defect Thresholds and Central-Binomial Growth}
+% ============================================================================
+
+For lower-bound sieving on $I_n$, a composite $m \in I_n$ with $\TM{n}{m} > 0$ constitutes a \emph{positive sieve defect}, as it pushes $\sum_{m \in I_n} \TM{n}{m}$ upward relative to $\pi(I_n)$. Theorem~\ref{thm:small-omega} yields completely conceptual, search-free proofs of the \emph{exact} first indices $n$ where positive defects appear.
+
+\begin{theorem}[Exact First Positive-Defect Thresholds]\label{thm:thresholds}
+  \begin{enumerate}[label=(\alph*), leftmargin=2em, itemsep=1.5pt]
+    \item \textbf{All composites:} For every $1 \le n \le 14$ and every composite $m \in I_n$, $\TM{n}{m} \le 0$. At $n = 15$, $m = 240 = 2^4 \cdot 3 \cdot 5 \in I_{15}$ attains $\TM{15}{240} = +1$.
+    \item \textbf{Squarefree composites:} For every $1 \le n \le 47$ and every squarefree composite $m \in I_n$, $\TM{n}{m} \le 0$. At $n = 48$, $m = 2310 = 2 \cdot 3 \cdot 5 \cdot 7 \cdot 11 \in I_{48}$ attains $\TM{48}{2310} = +2$.
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+  \textbf{(b)} For $1 \le n \le 47$ and squarefree composite $m \in I_n$, we have
+  \[
+    m \;\le\; 47^2 + 2 \cdot 47 \;=\; 2303 \;<\; 2310 \;=\; 2 \cdot 3 \cdot 5 \cdot 7 \cdot 11,
+  \]
+  forcing $\omega(m) \le 4$, hence $\omega(m) \in \{2, 3, 4\}$. For $\omega \in \{2,4\}$, Corollary~\ref{cor:even-omega} gives $\TM{n}{m} = 0$; for $\omega = 3$, Theorem~\ref{thm:small-omega}(iii) gives $\TM{n}{m} \in \{-2, 0\}$. At $n = 48$, $m = 2310 \in (2304, 2400]$ has $a_0 = 1, a_1 = 5, a_2 = 8$ (all pairs except $55$ and $77$), $a_3 = 2$ ($\{2,3,5\}, \{2,3,7\}$), $a_4 = a_5 = 0$, giving $\TM{48}{2310} = 1 - 5 + 8 - 2 = +2$.
+
+  \textbf{(a)} Let $1 \le n \le 14$ and let $m \in I_n$ be composite. Squarefree $m$ are handled by~(b). If $m$ is non-squarefree, then $m \le 14^2 + 2 \cdot 14 = 224 < 420 = 2 \cdot (2 \cdot 3 \cdot 5 \cdot 7)$, forcing $\omega(m) \le 3$. Cases $\omega = 1, 2$ yield $\TM{n}{m} \le 0$ by Theorem~\ref{thm:small-omega}(i)--(ii). If $\omega(m) = 3$ with $p_1 < p_2 < p_3$, then $p_2 \ge 3$ and $p_3 \ge 5$, so $p_2 p_3 \ge 15 > 14 \ge n$; by Theorem~\ref{thm:small-omega}(iv), $\TM{n}{m} \in \{-1, 0, 1\}$ with $+1$ occurring iff $p_2 p_3 \le n < p_1 p_2 p_3$, so $\TM{n}{m} \le 0$. At $n = 15$, $m = 240 = 2^4 \cdot 3 \cdot 5 \in I_{15}$ satisfies $p_2 p_3 = 15 \le 15 < 30 = p_1 p_2 p_3$, yielding $\TM{15}{240} = +1$.
+\end{proof}
+
+For larger odd $\omega = 2k+1$, the magnitude $|\TM{n}{m}|$ grows exponentially whenever the primes are tightly clustered around $n^{1/(k + 1/2)}$, so that $d \le n$ cuts $2^{[2k+1]}$ cleanly between rank $k$ and rank $k+1$.
+
+\begin{theorem}[Balanced Central-Binomial Family]\label{thm:balanced-cb}
+  Let $k \ge 0$, let $S$ be a set of $2k+1$ distinct primes, and let $m = \prod_{p \in S} p$. If $n \ge 1$ satisfies $\prod_{p \in T} p \le n$ for every $T \subseteq S$ with $|T| \le k$ and $\prod_{p \in T} p > n$ for every $T \subseteq S$ with $|T| \ge k+1$, then
+  \begin{equation}\label{eq:central-binom}
+    \TM{n}{m} \;=\; (-1)^k \binom{2k}{k}.
+  \end{equation}
+\end{theorem}
+
+\begin{proof}
+  By Proposition~\ref{prop:rad-bridge}, $\mathcal{F}(n,m) = \{T \subseteq S : |T| \le k\}$, so $\TM{n}{m} = \sum_{j=0}^{k} (-1)^j \binom{2k+1}{j}$. By Pascal's identity $\binom{N}{j+1} = \binom{N-1}{j} + \binom{N-1}{j+1}$, induction on $k$ proves $\sum_{j=0}^{k} (-1)^j \binom{N}{j} = (-1)^k \binom{N-1}{k}$ for all $N \ge 1$. Setting $N = 2k+1$ yields \eqref{eq:central-binom}.
+\end{proof}
+
+Along the balanced sequence $\omega = 1$, $3$, $5$, $7$, $9, \dots$, the values $\TM{n}{m}$ alternate as $+1$, $-2$, $+6$, $-20$, $+70, \dots$, growing asymptotically as $(-1)^k 4^k / \sqrt{\pi k}$. For any fixed $k \ge 1$, choosing $2k+1$ consecutive primes $q_1 < \cdots < q_{2k+1}$ with $q_1 > 4^{k^2}$ automatically satisfies the balanced cut hypothesis at $n = \lfloor \sqrt{m} \rfloor$: by Bertrand's postulate, $q_{2k+1} < 2^{2k} q_1$, whence $(q_{k+2}\cdots q_{2k+1})^2 / m = (q_{k+2}\cdots q_{2k+1})/(q_1\cdots q_{k+1}) < (2^{2k} q_1)^k / q_1^{k+1} = 4^{k^2}/q_1 < 1$, giving $q_{k+2}\cdots q_{2k+1} < \sqrt{m}$ (so $\le n$) and $q_1\cdots q_{k+1} = m/(q_{k+2}\cdots q_{2k+1}) > \sqrt{m} \ge n$! Thus every fixed odd $\omega = 2k+1$ produces infinitely many balanced Legendre intervals attaining $(-1)^k\binom{2k}{k}$.
+
+\paragraph{Skewed Positive Witnesses at $\omega = 7$: Constructive Subcube Interference.}
+Although balanced $\omega = 7$ products give $-\binom{6}{3} = -20 < 0$, skewing one prime factor flips the sign to a large \emph{positive} value. Taking six clustered primes $S' = \{11, 13, 17, 19, 23, 29\}$ and one heavy prime $q = 5209$ gives $m = 160{,}479{,}200{,}167 \in I_{400598}$. Splitting $2^{S' \cup \{q\}}$ into the two $6$-dimensional subcubes by membership of $q$ yields:
+\begin{align*}
+  q \notin T:&\quad T \subseteq S',\; \prod_{p \in T} p \le 400598 \iff |T| \le 4,
+    & \text{sum} &= \sum_{j=0}^{4} (-1)^j \binom{6}{j} = (-1)^4 \binom{5}{4} = +5,\\
+  q \in T:&\quad T = \{q\} \cup U,\; U \subseteq S',\\
+          &\quad 5209 \prod_{p \in U} p \le 400598 \iff |U| \le 1,
+    & \text{sum} &= -\sum_{j=0}^{1} (-1)^j \binom{6}{j} = -(-1)^1 \binom{5}{1} = +5.
+\end{align*}
+Because the two cut ranks $4$ (even) and $1$ (odd) have opposite parity while $q$ contributes an extra factor of $-1$, the two subcubes \emph{constructively interfere}: $\TM{400598}{160479200167} = 5 + 5 = +10$. Table~\ref{tab:extremal-witnesses} summarizes all certified extremal witnesses.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Certified extremal and balanced witnesses for $\TM{n}{m}$ on Legendre intervals $I_n$.}
+  \label{tab:extremal-witnesses}
+  \scriptsize
+  \setlength{\tabcolsep}{4.5pt}
+  \begin{tabularx}{\linewidth}{@{}lcrrcl>{\raggedright\arraybackslash}X@{}}
+    \toprule
+    Role & $\omega$ & $n$ & $m$ & $T$ & Factorization & Lean 4 / Script \\
+    \midrule
+    First pos.\ (all) & $3$ & $15$ & $240$ & $+1$ & $2^4 \cdot 3 \cdot 5$ & \texttt{\color{NavyBlue!85!black}first\_positive\_defect\_all} \\
+    First pos.\ (sqf) & $5$ & $48$ & $2{,}310$ & $+2$ & $2 \cdot 3 \cdot 5 \cdot 7 \cdot 11$ & \texttt{\color{NavyBlue!85!black}first\_positive\_defect\_squarefree} \\
+    Balanced $\omega=5$ & $5$ & $225$ & $51{,}051$ & $+6$ & $3 \cdot 7 \cdot 11 \cdot 13 \cdot 17$ & \texttt{\color{NavyBlue!85!black}witness\_balanced\_omega5} \\
+    Balanced $\omega=7$ & $7$ & $14{,}685$ & $215{,}656{,}441$ & $-20$ & $7 \cdot 11 \cdots 29$ & \texttt{\color{NavyBlue!85!black}witness\_balanced\_omega7} \\
+    Skewed $\omega=7$ & $7$ & $400{,}598$ & $160{,}479{,}200{,}167$ & $+10$ & $11 \cdots 29 \cdot 5209$ & \texttt{\color{NavyBlue!85!black}witness\_skewed\_omega7} \\
+    Balanced $\omega=9$ & $9$ & $2{,}379{,}817$ & $5{,}663{,}533{,}044{,}013$ & $+70$ & $13 \cdot 17 \cdots 43$ & Python verification script \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+% ============================================================================
+\section{Complete Computational Census (\texorpdfstring{$1 \le n \le 1000$}{1 <= n <= 1000})}
+% ============================================================================
+
+The script \texttt{scripts/verify\_02\_truncated\_mobius.py} evaluates $\TM{n}{m}$ across all $1{,}001{,}000$ integers in $\bigcup_{n=1}^{1000} I_n = [2, 1{,}002{,}000] \setminus \{k^2 : 2 \le k \le 1000\}$, cross-checks Proposition~\ref{prop:rad-bridge} directly against full divisor enumeration on $I_1 \cup \cdots \cup I_{60}$, exhaustively verifies Lemma~\ref{lem:kk-fin5} on all $2^{10} = 1024$ triple families in $[5]$, and checks every theorem above. Across $1 \le n \le 1000$:
+\begin{itemize}[leftmargin=1.7em, itemsep=1.5pt]
+  \item $78{,}650$ primes occur (all $\TM{n}{p} = +1$);
+  \item $530{,}493$ squarefree composites occur (all even; $479{,}561 = 90.40\%$ vanish, including all $304{,}688$ even-$\omega$ squarefree composites);
+  \item $391{,}857$ non-squarefree integers occur ($764{,}854 / 922{,}350 = 82.92\%$ of all composites vanish; all $654{,}482$ rough composites $q > n$ vanish);
+  \item every range in Theorems~\ref{thm:small-omega}--\ref{thm:omega5-kk} is sharp (Tables~\ref{tab:census-hist}--\ref{tab:witnesses}).
+\end{itemize}
+
+\begin{table}[htbp]
+  \centering
+  \caption{Exact census of $\TM{n}{m}$ by $(\omega(m), \text{squarefree})$ across all $1{,}001{,}000$ integers in $I_1 \cup \cdots \cup I_{1000}$.}
+  \label{tab:census-hist}
+  \footnotesize
+  \begin{tabularx}{\linewidth}{@{}ccr>{\raggedright\arraybackslash}X@{}}
+    \toprule
+    $\omega$ & Type & Total & Exact Value Histogram $\TM{n}{m}:\text{count}$ \\
+    \midrule
+    $1$ & sqf (prime) & $78{,}650$ & $+1:78{,}650$ \\
+    $1$ & non-sqf & $43$ & $0:43$ \\
+    \midrule
+    $2$ & sqf & $210{,}264$ & $0:210{,}264$ \;(100\% annihilated) \\
+    $2$ & non-sqf & $78{,}483$ & $-1:3{,}107,\; 0:75{,}376$ \\
+    \midrule
+    $3$ & sqf & $207{,}369$ & $-2:40{,}913,\; 0:166{,}456$ \\
+    $3$ & non-sqf & $172{,}830$ & $-1:29{,}908,\; 0:139{,}997,\; +1:2{,}925$ \\
+    \midrule
+    $4$ & sqf & $93{,}182$ & $0:93{,}182$ \;(100\% annihilated) \\
+    $4$ & non-sqf & $115{,}278$ & $-1:22{,}056,\; 0:62{,}000,\; +1:24{,}708,\; +2:6{,}075,\; +3:439$ \\
+    \midrule
+    $5$ & sqf & $18{,}428$ & $-2:2{,}868,\; 0:8{,}417,\; +2:6{,}003,\; +4:1{,}040,\; +6:100$ \\
+    $5$ & non-sqf & $24{,}172$ & $-3:28,\; -2:644,\; -1:4{,}803,\; 0:7{,}681,\; +1:8{,}018,\; +2:2{,}784,\; +3:214$ \\
+    \midrule
+    $6$ & sqf & $1{,}242$ & $0:1{,}242$ \;(100\% annihilated) \\
+    $6$ & non-sqf & $1{,}051$ & $-5:2,\; -4:47,\; -3:164,\; -2:213,\; -1:217,\; 0:196,\; +1:150,\; +2:58,\; +3:4$ \\
+    \midrule
+    $7$ & sqf & $8$ & $-8:1,\; -6:3,\; -4:2,\; -2:2$ \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\begin{table}[htbp]
+  \centering
+  \caption{First occurrences in $I_1 \cup \cdots \cup I_{1000}$ of every realized nonzero composite value for $\omega \le 4$ and squarefree $\omega \in \{5, 7\}$. (Non-squarefree $\omega = 5$ witnesses, such as $-3$ at $n=438, m=192{,}192$, are printed by the verification script.)}
+  \label{tab:witnesses}
+  \footnotesize
+  \begin{tabular}{@{}ccrrl|ccrrl@{}}
+    \toprule
+    $\omega$, type & $T$ & $n$ & $m$ & Factorization & $\omega$, type & $T$ & $n$ & $m$ & Factorization \\
+    \midrule
+    $2$, nsqf & $-1$ & $3$ & $12$ & $2^2\cdot 3$ & $5$, sqf & $-2$ & $105$ & $11{,}130$ & $2\cdot 3\cdot 5\cdot 7\cdot 53$ \\
+    $3$, sqf & $-2$ & $5$ & $30$ & $2\cdot 3\cdot 5$ & $5$, sqf & $+2$ & $48$ & $2{,}310$ & $2\cdot 3\cdot 5\cdot 7\cdot 11$ \\
+    $3$, nsqf & $-1$ & $7$ & $60$ & $2^2\cdot 3\cdot 5$ & $5$, sqf & $+4$ & $65$ & $4{,}290$ & $2\cdot 3\cdot 5\cdot 11\cdot 13$ \\
+    $3$, nsqf & $+1$ & $15$ & $240$ & $2^4\cdot 3\cdot 5$ & $5$, sqf & $+6$ & $225$ & $51{,}051$ & $3\cdot 7\cdot 11\cdot 13\cdot 17$ \\
+    $4$, nsqf & $-1$ & $31$ & $1{,}020$ & $2^2\cdot 3\cdot 5\cdot 17$ & $7$, sqf & $-2$ & $933$ & $870{,}870$ & $2\cdot 3\cdot 5\cdot 7\cdot 11\cdot 13\cdot 29$ \\
+    $4$, nsqf & $+1$ & $20$ & $420$ & $2^2\cdot 3\cdot 5\cdot 7$ & $7$, sqf & $-4$ & $863$ & $746{,}130$ & $2\cdot 3\cdot 5\cdot 7\cdot 11\cdot 17\cdot 19$ \\
+    $4$, nsqf & $+2$ & $25$ & $630$ & $2\cdot 3^2\cdot 5\cdot 7$ & $7$, sqf & $-6$ & $714$ & $510{,}510$ & $2\cdot 3\cdot 5\cdot 7\cdot 11\cdot 13\cdot 17$ \\
+    $4$, nsqf & $+3$ & $89$ & $8{,}085$ & $3\cdot 5\cdot 7^2\cdot 11$ & $7$, sqf & $-8$ & $755$ & $570{,}570$ & $2\cdot 3\cdot 5\cdot 7\cdot 11\cdot 13\cdot 19$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\paragraph{Macroscopic Interval Sums and Mod-2 Parity.}
+Table~\ref{tab:parity-snapshot} compares $\pi(I_n)$ with $S_{\text{sqf}}(n) = \sum_{m \in I_n,\, \text{sqf}} \TM{n}{m}$ and $S_{\text{all}}(n) = \sum_{m \in I_n} \TM{n}{m}$. For $1 \le n \le 47$, Theorem~\ref{thm:thresholds}(b) guarantees $S_{\text{sqf}}(n) \le \pi(I_n)$. Already at $n = 5$, however, $30 = 2 \cdot 3 \cdot 5 \in I_5$ cancels the two primes $\{29, 31\}$ to yield $S_{\text{sqf}}(5) = 0$; at $n = 67$, $S_{\text{sqf}}(67) = -1$ turns negative for the first time ($\pi(I_{67}) = 15$). Across $1 \le n \le 1000$, $S_{\text{sqf}}(n) > 0$ in $831$ intervals, while $S_{\text{sqf}}(n) \equiv \pi(I_n) \pmod 2$ holds in \emph{all} $1000$ intervals ($512$ odd). By contrast, $S_{\text{all}}(n)$ already breaks parity at $n = 3$ ($\pi(I_3) = 2$, $S_{\text{all}}(3) = 1$ via $12 = 2^2 \cdot 3$), confirming that squarefreeness is indispensable in Theorem~\ref{thm:mod2-parity}.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Mod-2 Prime-Count Parity Law across selected intervals $I_n$, decomposing $S_{\text{sqf}}(n) = \pi(I_n) + N^-(n) + N^+(n)$ into primes, negative squarefree composites, and positive squarefree composites.}
+  \label{tab:parity-snapshot}
+  \footnotesize
+  \begin{tabular}{@{}rrrrrrrr@{}}
+    \toprule
+    $n$ & $\pi(I_n)$ & $N^-(n)$ & $N^+(n)$ & $S_{\text{sqf}}(n)$ & $S_{\text{all}}(n)$ & $\pi(I_n)\bmod 2$ & $S_{\text{sqf}}(n)\bmod 2$ \\
+    \midrule
+    $1$ & $2$ & $0$ & $0$ & $2$ & $2$ & $0$ & $0$ \\
+    $3$ & $2$ & $0$ & $0$ & $2$ & $1$ & $0$ & $0$ \\
+    $4$ & $3$ & $0$ & $0$ & $3$ & $1$ & $1$ & $1$ \\
+    $5$ & $2$ & $-2$ & $0$ & $0$ & $0$ & $0$ & $0$ \\
+    $10$ & $5$ & $-2$ & $0$ & $3$ & $2$ & $1$ & $1$ \\
+    $15$ & $6$ & $-2$ & $0$ & $4$ & $2$ & $0$ & $0$ \\
+    $48$ & $15$ & $-10$ & $+2$ & $7$ & $1$ & $1$ & $1$ \\
+    $100$ & $23$ & $-16$ & $+4$ & $11$ & $6$ & $1$ & $1$ \\
+    $225$ & $38$ & $-24$ & $+10$ & $24$ & $18$ & $0$ & $0$ \\
+    $500$ & $71$ & $-98$ & $+24$ & $-3$ & $-14$ & $1$ & $1$ \\
+    $1000$ & $152$ & $-180$ & $+40$ & $12$ & $9$ & $0$ & $0$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+% ============================================================================
+\section{Lean 4 Formal Verification Ledger and Outlook}
+% ============================================================================
+
+Every general definition, structural identity, classification inclusion ($\omega \le 5$), $2^{[5]}$ shadow lemma, threshold theorem ($n \le 14$ and $n \le 47$), central-binomial formula, and the five headline extremal witnesses in Table~\ref{tab:extremal-witnesses} ($n \in \{15, 48, 225, 14685, 400598\}$) are machine-checked in Lean~4.36 inside the module \lean{LegendreConjecture.TruncatedMobiusDuality}. (The intermediate value realizations in Table~\ref{tab:witnesses}, such as $-2$ at $n=105$ and $+4$ at $n=65$ for $\omega=5$, and the bonus balanced $\omega=9$ witness $+70$, are verified computationally by \texttt{scripts/verify\_02\_truncated\_mobius.py}.) Both positive-defect thresholds ($n \le 14$ and $n \le 47$) and the $2^{[5]}$ shadow theorem are proved completely conceptually with zero brute-force interval search; explicit Lean witnesses reduce instantaneously via \lean{truncMobius\_prod\_primes}. The module compiles with zero errors and zero warnings under the repository's strict Mathlib linter flags (\texttt{-DrelaxedAutoImplicit=false}, \texttt{-Dweak.linter.\allowbreak mathlibStandardSet=true}, and \texttt{-Dweak.linter.style.header=false}), contains zero \texttt{sorry} and zero \texttt{native\_decide}, and an automated transitive axiom audit across all $36$ exported constants confirms dependence strictly on the standard axioms \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}.
+
+\begin{leanbox}[Theorem-to-Lean 4 Mapping (\texttt{LegendreConjecture.TruncatedMobiusDuality})]
+  \scriptsize
+  \renewcommand{\arraystretch}{1.04}
+  \begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X@{}}
+    \toprule
+    \textbf{Paper Result} & \textbf{Verified Lean 4 Declarations} \\
+    \midrule
+    Def.~\eqref{eq:def-TM} \& Radical & \texttt{truncMobius}, \texttt{rad} \\
+    Proposition~\ref{prop:rad-bridge} & \texttt{truncMobius\_eq\_rad}, \texttt{truncMobius\_prod\_primes}, \\
+                                      & \texttt{truncMobius\_eq\_sum\_primeFactors} \\
+    Lemma~\ref{lem:no-middle} & \texttt{no\_middle\_divisor} \\
+    Theorem~\ref{thm:self-duality} & \texttt{truncMobius\_squarefree\_self\_duality} \\
+    Corollary~\ref{cor:even-omega} & \texttt{truncMobius\_squarefree\_even\_omega\_eq\_zero} \\
+    Theorem~\ref{thm:mod2-parity} & \texttt{truncMobius\_prime\_eq\_one}, \texttt{truncMobius\_squarefree\_composite\_even}, \\
+                                  & \texttt{truncMobius\_squarefree\_odd\_composite\_even}, \\
+                                  & \texttt{prime\_count\_mod\_two\_eq\_sum\_truncMobius} \\
+    Theorem~\ref{thm:rough-annihilation} & \texttt{truncMobius\_rough\_composite\_eq\_zero} \\
+    Theorem~\ref{thm:small-omega}(i)--(v) & \texttt{truncMobius\_prime\_power\_eq\_zero}, \texttt{truncMobius\_omega\_two}, \\
+                                          & \texttt{truncMobius\_omega\_three\_squarefree}, \\
+                                          & \texttt{truncMobius\_omega\_three\_nonsquarefree}, \texttt{truncMobius\_omega\_four\_nonsquarefree} \\
+    Lemma~\ref{lem:kk-fin5}, Thm.~\ref{thm:omega5-kk} (range) & \texttt{shadow\_fin5\_card\_ge\_eight}, \texttt{self\_dual\_order\_ideal\_fin5\_a3\_le\_four}, \\
+                                                      & \texttt{truncMobius\_omega\_five\_squarefree} (realizations via Lean $+2/+6$ \& census) \\
+    Theorem~\ref{thm:thresholds} & \texttt{first\_positive\_defect\_all}, \texttt{first\_positive\_defect\_squarefree} \\
+    Theorem~\ref{thm:balanced-cb} & \texttt{alternating\_choose\_sum}, \texttt{truncMobius\_balanced\_central\_binomial} \\
+    Table~\ref{tab:extremal-witnesses} Witnesses & \texttt{witness\_balanced\_omega5}, \texttt{witness\_balanced\_omega7}, \texttt{witness\_skewed\_omega7} \\
+    \bottomrule
+  \end{tabularx}
+\end{leanbox}
+
+\paragraph{Outlook.}
+The exact self-duality of $\TM{n}{m}$ on $I_n$ refines our understanding of square-root divisor cutoffs in three directions:
+\begin{enumerate}[leftmargin=1.7em, itemsep=1.5pt]
+  \item \emph{Exact parity separation:} Locking the cutoff to the Legendre midpoint $d \le n$ annihilates every even-$\omega$ squarefree composite identically and recovers $\pi(I_n) \bmod 2$ with zero error.
+  \item \emph{The true obstacle at odd $\omega$:} Neither even-$\omega$ leakage nor rough composites interfere with $S_{\text{sqf}}(n)$; the sole barrier to a direct lower bound is the oscillating $n$-smooth odd-$\omega$ tail ($\omega = 3$ giving $-2$, $\omega = 5$ up to $+6$, balanced $\omega = 2k+1$ growing as $(-1)^k \binom{2k}{k}$).
+  \item \emph{Higher-$\omega$ self-dual order-ideal envelopes:} Determining the exact extremal range of $\sum_{j=0}^{2k+1} (-1)^j a_j$ over self-dual order ideals in $2^{[2k+1]}$ (and prime-product threshold cuts) for odd $\omega = 2k+1 \ge 7$---extending our sharp $\omega = 5$ envelope $\{-2, 0, 2, 4, 6\}$ beyond the $[-20, +10]$ witnesses already verified at $\omega = 7$---remains a compelling open problem linking extremal set theory to Legendre sieve defects.
+\end{enumerate}
+
+\end{document}

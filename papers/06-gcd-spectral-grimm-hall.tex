@@ -1,0 +1,528 @@
+\documentclass[11pt]{article}
+\usepackage{legendre-paper}
+\geometry{headheight=22pt}
+\input{t1lmr.fd}
+\input{ts1lmr.fd}
+\DeclareFontShape{T1}{lmr}{bx}{sc}{<->ssub * lmr/m/sc}{}
+\DeclareFontShape{TS1}{lmr}{bx}{sc}{<->ssub * lmr/bx/n}{}
+\hypersetup{pdftitle={GCD Matrix Prime-Decoupling and Grimm--Hall Core Contraction}}
+
+\papernumber{06}
+\runningtitle{GCD Matrix Spectrum \& Grimm--Hall Contraction}
+\leanmodule{LegendreConjecture.GcdSpectralHall}
+\reproscript{scripts/verify\_06\_gcd\_spectral\_hall.py}
+
+\newcommand{\In}{I_n}
+\newcommand{\Pin}{P_n}
+\newcommand{\Cn}{C_n}
+\newcommand{\Core}{\operatorname{Core}}
+\newcommand{\nul}{\operatorname{null}}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\ones}{\mathbf{1}}
+\newcommand{\floor}[1]{\left\lfloor #1\right\rfloor}
+
+\begin{document}
+
+\makebreakthroughtitle
+  {GCD Matrix Prime-Decoupling, Linear Excess-Nullity of Truncated Totient Gram Matrices, and Exact Grimm--Hall Core Contraction on \(\boldsymbol{I_n}\)}
+  {Private diagonal terms, missing odd divisors, and distinct prime representatives}
+  {Between consecutive squares, every off-diagonal GCD is at most the interval
+  width \(2n\). This gives an exact diagonal-plus-Gram decomposition and
+  isolates each prime as a scalar block after the constant feature is
+  removed. The truncated totient Gram matrix has nullity at least
+  \(\lfloor 3n/35\rfloor-3\) for \(n\ge 2\). The full log-GCD matrix first
+  becomes singular at \(n=34\), with an explicit prime-power balance and
+  exact rank checks at smaller indices. Independently, contracting the
+  large-prime buckets preserves matching deficiency exactly. At \(n=2856\)
+  two small primes share a single core neighbor, giving a concrete
+  obstruction to saturating the small-prime side.}
+
+\section{Three views of the same interval}
+
+Write
+\[
+  \In=(n^2,(n+1)^2)\cap\N=\{n^2+1,\ldots,n^2+2n\},\qquad n\ge1.
+\]
+Let \(\Pin\) be its prime points, \(\pi_n=|\Pin|\), and
+\(\Cn=\In\setminus\Pin\). We write \(\pi(n)\) for the number of primes at
+most \(n\). In the GCD matrix \(G_n(a,b)=\gcd(a,b)\), divisors determine the
+interaction of any two points. Smith's determinant for the index set
+\(\{1,\ldots,N\}\) illustrates the power of expanding those interactions
+in divisor-incidence vectors \cite{smith}. A square interval omits almost
+all the divisors of its entries as row labels, so the useful decomposition
+here keeps the shared divisor features and collects the private features
+on the diagonal.
+
+After discarding the private features, prime coordinates enter the kernel,
+and missing odd multiples bound the rank independently of \(\pi_n\).
+In the full logarithmic model, a signed relation among prime-power
+features can also force singularity.
+
+The third view uses individual primes as possible representatives of the
+rows. Grimm's conjecture asks for distinct prime representatives for each
+block of consecutive composites \cite{grimm}. In this matching problem
+\cite{hall}, using each large prime in its own bucket gives an exact
+reduction to a smaller graph.
+
+\begin{intuitionbox}[Two consequences of the square boundary]
+A common divisor of distinct rows divides their difference. A row also
+lies below the product of any two integers greater than \(n\). The first
+observation controls off-diagonal GCDs. The second keeps the large-prime
+buckets disjoint.
+\end{intuitionbox}
+
+\clearpage
+\section{The totient expansion and positive definiteness}\label{sec:gram}
+
+For \(d\ge1\) set \(v_d(a)=\ones_{d\mid a}\). Write \(J_n=\ones\ones^{\mathsf T}\)
+and \(E_n=G_n-J_n\). The truncated Gram matrix and the diagonal reserve are
+\[
+   B_n=\sum_{d=2}^{2n}\varphi(d)v_dv_d^{\mathsf T},
+   \qquad
+   D_n(a)=a-\sum_{\substack{1\le d\le 2n\\d\mid a}}\varphi(d).
+\]
+Here and below, the empty determinant is one and an empty sum is zero.
+Over \(\R\), positive definite means that the symmetric quadratic form
+is strictly positive on every nonzero vector.
+
+\begin{keyresult}[Exact Gram decomposition]
+For every \(n\ge1\),
+\[
+  G_n=\operatorname{diag}(D_n)+\sum_{d=1}^{2n}\varphi(d)v_dv_d^{\mathsf T},
+  \qquad E_n=\operatorname{diag}(D_n)+B_n.
+\]
+Both \(E_n\) and \(G_n\) are positive definite.
+\end{keyresult}
+
+\begin{proof}
+The divisor-sum identity \(\sum_{d\mid k}\varphi(d)=k\) follows by
+partitioning the residues \(1,\ldots,k\) by their GCD with \(k\). For
+\(a\ne b\) the positive integer \(\gcd(a,b)\) divides \(|a-b|\), so every
+common divisor is at most \(2n\). The corresponding Gram entry is
+therefore \(\gcd(a,b)\). At \(a=b\), the displayed definition of \(D_n(a)\)
+supplies the difference between the truncated divisor sum and \(a\).
+Since \(v_1=\ones\) and \(\varphi(1)=1\), subtracting \(J_n\) deletes the
+\(d=1\) term.
+
+For \(n\ge2\) every row \(a\) exceeds \(2n\). The full totient sum on the
+divisors of \(a\) includes \(\varphi(a)>0\) outside the truncation.
+Consequently \(D_n(a)\ge\varphi(a)>0\). For a real vector \(x\) we get
+\[
+  x^{\mathsf T}E_nx
+   = \sum_{a\in\In}D_n(a)x_a^2
+       +\sum_{d=2}^{2n}\varphi(d)
+         \left(\sum_{\substack{a\in\In\\d\mid a}}x_a\right)^2 .
+\]
+The first term is positive for \(x\ne0\) and the remaining terms are
+nonnegative. For \(n=1\) the rows are \(2,3\) and
+\(E_1=\operatorname{diag}(1,2)\). Adding \(J_n\) adds the square
+\((\sum_a x_a)^2\) in every case.
+\end{proof}
+
+There is also a full Gram decomposition, with the same identity and
+\(1\le d\le n^2+2n\). No interval member divides a distinct member, since
+\(a\ge n^2+1\) implies \(2a>n^2+2n\). The column for \(d=a\) in the full
+Gram matrix is therefore precisely the coordinate vector at \(a\). The
+private term \(\varphi(a)e_ae_a^{\mathsf T}\) explains why \(E_n\) can stay
+positive definite even when \(B_n\) has substantial nullity.
+
+\begin{intuitionbox}[The prime row in the two matrices]
+An interval prime shares only the divisor \(1\) with every other row.
+Hence it sees the other rows in \(G_n\) through one common feature and
+has a single diagonal entry in \(E_n\).
+\end{intuitionbox}
+
+\clearpage
+\section{Prime decoupling and a scalar Schur correction}\label{sec:det}
+
+If \(p\in\Pin\) and \(a\ne p\), primality and the divisibility antichain
+give \(\gcd(p,a)=1\). Hence \(E_n(p,p)=p-1\) and \(E_n(p,a)=0\) for
+\(a\ne p\). With the prime rows first, this says
+\[
+ E_n=\begin{pmatrix}
+       \operatorname{diag}(p-1:p\in\Pin)&0\\
+       0&E_C
+     \end{pmatrix},
+ \qquad E_C=E_n[\Cn,\Cn].
+\]
+The composite principal block is positive definite, by extending a
+vector on \(\Cn\) by zero. In particular it is invertible, including
+the empty-block convention.
+
+\begin{keyresult}[Determinant with the prime factor separated]
+Let \(u=\sum_{p\in\Pin}(p-1)^{-1}\). Then
+\[
+ \det G_n
+  =\left(\prod_{p\in\Pin}(p-1)\right)\det E_C
+       \bigl(1+u+\ones_C^{\mathsf T} E_C^{-1}\ones_C\bigr).
+\]
+\end{keyresult}
+
+\begin{proof}
+For any invertible real matrix \(M\), the matrix
+\(
+\left(\begin{smallmatrix}M&v\\-w^{\mathsf T}&1\end{smallmatrix}\right)
+\)
+has two Schur complements. Taking the bottom-right pivot gives
+\(\det(M+vw^{\mathsf T})\). Taking the top-left pivot gives
+\(\det M\,(1+w^{\mathsf T}M^{-1}v)\). Both computations follow by
+multiplication by triangular block matrices with diagonal identities.
+
+Apply the rank-one identity to \(M=E_n\) and \(v=w=\ones\).
+The block form yields
+\[
+  \det E_n = \left(\prod_{p\in\Pin}(p-1)\right)\det E_C,\qquad
+  \ones^{\mathsf T}E_n^{-1}\ones = u+\ones_C^{\mathsf T}E_C^{-1}\ones_C.
+\]
+Combining these identities proves the formula.
+\end{proof}
+
+For example, the rows at \(n=2\) are \(5,6,7,8\). The block on \(6,8\)
+is \(E_C=\left(\begin{smallmatrix}5&1\\1&7\end{smallmatrix}\right)\), with
+determinant \(34\) and \(\ones_C^{\mathsf T}E_C^{-1}\ones_C=5/17\). The
+prime contribution to the inverse sum is \(1/4+1/6\). The correction
+factor is \(349/204\), and \(\det G_2=4\cdot6\cdot34\cdot349/204=1396\).
+
+\begin{table}[htbp]
+\centering
+\begin{tabular}{rrrr}
+\toprule
+\(n\) & \(\det G_n\) & \(\det E_C\) & \(\det G_n/\det E_n\)\\
+\midrule
+2 & \(1396\) & \(34\) & \(349/204\)\\
+3 & \(2593600\) & \(15040\) & \(1621/1128\)\\
+5 & \(561608877579264\) & \(517391083008\) & \(1069095847/827334060\)\\
+\bottomrule
+\end{tabular}
+\caption{Exact determinants and rational corrections from the replay.}\label{tab:det}
+\end{table}
+
+\clearpage
+\section{Linear nullity from missing odd divisors}\label{sec:nullity}
+
+For \(n\ge2\), a prime \(p\in\In\) exceeds \(2n\) and is divisible by none of
+the indices of \(B_n\). Its coordinate vector \(e_p\) therefore belongs
+to \(\ker B_n\). Those coordinate vectors are linearly independent,
+giving \(\nul B_n\ge\pi_n\).
+
+Let \(A_n\) be the odd divisors \(d\in[2,2n]\) that have an odd multiple
+in \(\In\), and let \(H_n\) be the odd integers in \((7n/5,2n]\) with no
+odd multiple there. There are exactly \(n\) odd rows. On vectors supported
+on those rows, the equations \(v_d^{\mathsf T}x=0\) need only be imposed
+for \(d\in A_n\). Their solution space has dimension at least
+\(n-|A_n|\) by rank--nullity, and its extension by zero is a subspace of
+\(\ker B_n\). Since there are \(n-1\) odd divisors from \(2\) to \(2n\),
+\[
+      \nul B_n\ge n-|A_n|\ge |H_n|+1 .
+\]
+
+\begin{keyresult}[Uniform count and nullity bounds]
+For every \(n\ge2\),
+\[
+ |H_n|\ge \floor{3n/35}-3,\qquad
+ \nul B_n\ge \floor{3n/35}-3,\qquad
+ 35\,\nul B_n\ge 3n-140 .
+\]
+In particular \(\nul B_n-\pi_n\ge \floor{3n/35}-3-\pi_n\).
+The prime-coordinate space and the odd-supported space can overlap.
+\end{keyresult}
+
+\begin{proof}
+Write \(d=2i+1\). The upper window for \(d\) corresponds to
+\(\floor{(7n+5)/10}\le i<n\). If a row \(dk\) is odd, then \(k\) is odd.
+The inequalities \(n^2<dk\le n^2+2n\) give \(n<2k\) from \(d\le2n\) and
+\(7k<5n+10\) from \(5d>7n\). Thus the index \(j=(k-1)/2\) lies in
+\[
+        \floor{(n+2)/4}\ \le j <\ \floor{(5n+16)/14}.
+\]
+For each hit divisor choose one such \(k\). Two distinct divisors with
+the same quotient and the same parity of \(i\) are at least four apart,
+so their odd multiples differ by at least \(4k>2n\). Thus the map
+\(i\mapsto(j,i\bmod 2)\) is injective on the hit divisors. Subtracting the
+number of available pairs from the size of the upper window gives
+\[
+ |H_n|\ge F(n):=n-\floor{(7n+5)/10}
+       -2\bigl(\floor{(5n+16)/14}-\floor{(n+2)/4}\bigr).
+\]
+Both \(F(n)\) and \(\floor{3n/35}\) increase by \(12\) when \(n\)
+increases by \(140\). Their difference can therefore be checked on the
+residues \(0,\ldots,139\). For \(\floor{3n/35}-F(n)\), counting the
+residues at the values \(-1,0,1,2,3\) gives \(13,46,56,24,1\),
+respectively. This checks the bound by integer arithmetic. Finally,
+\(\floor{3n/35}-3 \ge (3n-139)/35\), using that \(3n\) is integral.
+\end{proof}
+
+\clearpage
+\section{The first singular full log-GCD matrix}\label{sec:log}
+
+For \(a,b\in\In\), set \(L_n(a,b)=\log\gcd(a,b)\). For a prime \(p\), write
+\(\lambda_p(a)\) for the exponent of \(p\) in \(a\). The log-GCD
+expansion is
+\[
+  L_n(a,b)=\sum_p(\log p)\min(\lambda_p(a),\lambda_p(b))
+          =\sum_{p^j\le n^2+2n,\ j\ge1}(\log p)v_{p^j}(a)v_{p^j}(b).
+\]
+All weights are strictly positive. Thus the nullity is the dimension
+of the signed vectors whose coefficient sum on multiples of each prime
+power is zero.
+
+\begin{keyresult}[A ten-point witness at \(n=34\)]
+With \(A\) and \(B\) given by the two columns of points below,
+\(v=\ones_A-\ones_B\) is nonzero and \(L_{34}v=0\). The same incidence
+matrix has full row rank for every \(1\le n\le33\), as checked by exact
+rational elimination.
+\end{keyresult}
+
+\begin{center}
+\begin{tabular}{r l @{\qquad} r l}
+\toprule
+\(a\in A\)&Factorization & \(b\in B\)&Factorization\\
+\midrule
+1161 & \(3^3\cdot43\) & 1159 & \(19\cdot61\)\\
+1166 & \(2\cdot11\cdot53\) & 1170 & \(2\cdot3^2\cdot5\cdot13\)\\
+1196 & \(2^2\cdot13\cdot23\) & 1188 & \(2^2\cdot3^3\cdot11\)\\
+1197 & \(3^2\cdot7\cdot19\) & 1204 & \(2^2\cdot7\cdot43\)\\
+1220 & \(2^2\cdot5\cdot61\) & 1219 & \(23\cdot53\)\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{proof}
+All ten points are in \(\{1157,\ldots,1224\}\) and the two sets are
+disjoint. In each column the multiplicity of \(2\) is three, those of
+\(3,4,9\) are two, and those of
+\[
+                 5,\ 7,\ 11,\ 13,\ 19,\ 23,\ 27,\ 43,\ 53,\ 61
+\]
+are one. Every other prime power has multiplicity zero. Thus
+\(v_{p^j}^{\mathsf T}v=0\) for all prime powers, yielding \(L_{34}v=0\)
+in the expansion. Equivalently, for each interval point \(m\),
+\(\prod_{a\in A}\gcd(m,a)=\prod_{b\in B}\gcd(m,b)\), by equality of the
+exponents of every prime in the products.
+
+For the minimal index, let \(U\) have rows indexed by \(\In\) and columns
+indexed by the prime powers occurring in those rows. Each entry is
+\(0\) or \(1\). Positive weights give \(\ker L_n=\ker U^{\mathsf T}\).
+The rank of \(U\) over \(\R\) equals its rank over \(\Q\), since a
+nonzero maximal minor has a nonzero rational determinant. The
+replay constructs \(U\) by trial division and performs rational
+row elimination, proving the stated finite claim without rounding.
+\end{proof}
+
+\begin{intuitionbox}[What the witness balances]
+Equal products of two sets would only balance the total exponent of
+each prime. The witness balances the count at each exponent threshold
+separately. That property survives taking GCDs with any fixed row.
+\end{intuitionbox}
+
+\clearpage
+\section{Large-prime buckets and exact contraction}\label{sec:hall}
+
+For a finite set \(J\subseteq\N\), a prime matching chooses a subset \(M\)
+of \(J\) and assigns distinct prime divisors to its members. Let \(\nu(J)\)
+be the greatest possible \(|M|\), and put \(\delta(J)=|J|-\nu(J)\).
+The contracted graph uses the cutoff \(n\) even when a prime is present
+in both a smooth row and a large-prime bucket.
+
+If primes \(p,q>n\) both divide \(a\in\In\) and \(p\ne q\), their product
+divides \(a\), but \(pq\ge(n+1)^2>a\). The same inequality for \(p^2\)
+rules out multiplicity greater than one. For a fixed \(p>n\), any three
+distinct multiples span at least \(2p>2n\), so its bucket has size at
+most two. All nonempty buckets are therefore disjoint singletons or
+doublets. Write \(S,b_1,T\) for the counts of smooth rows, singleton
+buckets, and doublet buckets, and set \(b=b_1+T\).
+
+\begin{definition}
+The left side of \(\Core_n\) consists of the \(S\) smooth rows and one
+vertex for each of the \(T\) doublets. The right side is the primes at
+most \(n\). A smooth row keeps its prime support. A doublet has the
+union of the small-prime supports of its two members. Let \(r\) be the
+maximum matching size of this core.
+\end{definition}
+
+\begin{keyresult}[Exact contraction]
+\[
+       \nu(\In)=b+r,\qquad \delta(\In)=S+T-r .
+\]
+\end{keyresult}
+
+\begin{proof}
+Lift a core matching by using its chosen small prime at the smooth row
+or at a member of its matched doublet that contains the prime. Every
+matched doublet has one unused member. Assign each large prime to an
+unused member of its bucket, including each singleton. Distinct buckets
+have disjoint rows, and the large primes are different from all core
+primes. This produces \(b+r\) matches.
+
+Conversely, start with any full-graph matching. From each bucket that
+has a matched row, remove one matched edge. Remove its large-prime edge
+if present. At most \(b\) edges are removed. A singleton has no matched
+row left, a doublet has at most one, and all surviving edges use small
+primes. These edges give a matching in the core. Thus the original
+matching has at most \(b+r\) edges. The row partition gives
+\(|\In|=S+b_1+2T=b+S+T\); subtracting proves the deficiency identity.
+\end{proof}
+
+\begin{intuitionbox}[A doublet keeps one opportunity]
+When a doublet gets a small-prime match, the large prime can go to the
+other member. Either member can furnish the small edge, so the core
+retains the union of their supports. A singleton has already furnished
+its one available row.
+\end{intuitionbox}
+
+\clearpage
+\section{Deficient subintervals and the saturation obstruction}\label{sec:saturation}
+
+\begin{proposition}[Disjoint deficiency packing]
+Assume that every composite subinterval of \(\In\) has a prime matching
+of all its rows. If \(J_1,\ldots,J_k\) are pairwise disjoint subintervals
+with \(\delta(J_i)>0\), then \(\pi_n\ge k\).
+\end{proposition}
+
+\begin{proof}
+If \(J_i\) consisted entirely of composites, the hypothesis would give
+\(\nu(J_i)=|J_i|\), contrary to its positive deficiency. Choose a prime
+in each \(J_i\). Disjointness guarantees that these primes are different.
+\end{proof}
+
+\begin{keyresult}[Small-prime saturation fails at \(n=2856\)]
+The only core neighbor of either \(2011\) or \(2029\) is the smooth row
+\(8160638=2\cdot2011\cdot2029\). Consequently \(r\le\pi(2856)-1\).
+\end{keyresult}
+
+\begin{proof}
+The row range is \(8156737,\ldots,8162448\). All four labels in the
+following table are prime by trial division through their square roots.
+The rows of the table list all quotients for multiples in the interval.
+\begin{center}
+\begin{tabular}{rll}
+\toprule
+\(p\) & Quotients \(a/p\) in the interval & Corresponding rows \(a\)\\
+\midrule
+\(2011\) & \(4057,4058\) & \(8158627,\ 8160638\)\\
+\(2029\) & \(4021,4022\) & \(8158609,\ 8160638\)\\
+\(4057\) & \(2011\) & \(8158627\)\\
+\(4021\) & \(2029\) & \(8158609\)\\
+\bottomrule
+\end{tabular}
+\end{center}
+For example, the first quotient is \(\lfloor n^2/p\rfloor+1\) and the
+last is \(\lfloor(n^2+2n)/p\rfloor\). The two large primes have singleton
+buckets. Removing them leaves the common smooth neighbor, whose only
+prime divisors are \(2,2011,2029\). At most one of \(2011,2029\) can be
+used in any core matching.
+\end{proof}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  every node/.style={font=\small},
+  row/.style={draw=NavyBlue, rounded corners=2pt, fill=SoftBg,
+    minimum width=17mm, minimum height=6mm},
+  prime/.style={draw=TealAccent, rounded corners=2pt, fill=IntuitionBg,
+    minimum width=11mm, minimum height=6mm},
+  edge/.style={draw=MutedGray, line width=0.65pt},
+  gone/.style={draw=MutedGray!65, dashed, line width=0.65pt}]
+  \node[font=\small\bfseries,text=NavyBlue] at (1.55,0.65) {Original incidences};
+  \node[font=\small\bfseries,text=NavyBlue] at (8.85,0.65) {Core incidences};
+  \node[row] (a) at (0,0) {\(8158627\)};
+  \node[row] (c) at (0,-0.75) {\(8160638\)};
+  \node[row] (b) at (0,-1.5) {\(8158609\)};
+  \node[prime] (q1) at (3.3,0) {\(4057\)};
+  \node[prime] (p1) at (3.3,-0.55) {\(2011\)};
+  \node[prime] (p2) at (3.3,-1.1) {\(2029\)};
+  \node[prime] (q2) at (3.3,-1.65) {\(4021\)};
+  \draw[gone] (a) -- (q1) (b) -- (q2) (a) -- (p1) (b) -- (p2);
+  \draw[edge] (c) -- (p1) (c) -- (p2);
+  \draw[-{Stealth[length=2mm]},thick,NavyBlue] (4.1,-0.78) --
+    node[above,font=\scriptsize] {remove} node[below,font=\scriptsize] {singletons} (6.1,-0.78);
+  \node[row] (cs) at (7.2,-0.78) {\(8160638\)};
+  \node[prime] (ps1) at (10.4,-0.42) {\(2011\)};
+  \node[prime] (ps2) at (10.4,-1.14) {\(2029\)};
+  \draw[edge] (cs) -- (ps1) (cs) -- (ps2);
+\end{tikzpicture}
+\caption{The incidences involving the four witness primes. Dashed edges
+leave with the two singleton buckets.}\label{fig:collapse}
+\end{figure}
+
+\begin{intuitionbox}[The Double Cunningham connection]
+Paper 04 uses these same four primes and three rows for its Type II
+Cunningham lock. Here the two outer rows consume their large-prime
+matches, leaving the two inner primes competing for the center.
+\end{intuitionbox}
+
+\clearpage
+\section{Reproduction and formal verification}\label{sec:replay}
+
+Run \texttt{python3 scripts/verify\_06\_gcd\_spectral\_hall.py} from the
+repository root. The script uses integer Bareiss determinants and
+rational linear solves for \(2\le n\le15\). For \(2\le n\le150\) it
+computes the rank of the truncated Gram matrix from the exact divisor
+incidence matrix, using positivity of the totient weights. It checks
+the prime-power balance, the GCD-product equalities, and the exact
+incidence ranks for \(1\le n\le34\). It compares full and core matching
+sizes for \(1\le n\le150\), then checks the specific saturation witness.
+
+\begin{center}
+\begin{tabular}{rrrrr @{\qquad} rrrrr}
+\toprule
+\(n\) & \(\rk B_n\) & \(\nul B_n\)&\(\pi_n\)&\(|H_n|\)&
+ \(S\)&\(T\)&\(r\)&\(\nu(\In)\)&\(\delta(\In)\)\\
+\midrule
+10 & 14 & 6 & 5 & 1 & 4 & 2 & 4 & 18 & 2\\
+34 & 44 & 24 & 9 & 5 & 17 & 5 & 11 & 57 & 11\\
+50 & 60 & 40 & 11 & 7 & 26 & 3 & 15 & 86 & 14\\
+100 & 121 & 79 & 23 & 12 & 54 & 8 & 25 & 163 & 37\\
+150 & 176 & 124 & 32 & 16 & 86 & 7 & 35 & 242 & 58\\
+\bottomrule
+\end{tabular}
+\end{center}
+At \(n=2856\), the replay gives \(S=1576\), \(T=130\), \(r=413\),
+and \(\pi(2856)=414\). It computes matching sizes by searching for
+augmenting paths.
+
+\begin{leanbox}[Lean declarations in \texttt{LegendreConjecture.GcdSpectralHall}]
+\small
+\renewcommand{\arraystretch}{0.96}
+\begin{tabularx}{\linewidth}{@{}lX@{}}
+Totient Gram decomposition & \lean{gcd\_matrix\_totient\_decomp}\\
+Removal of the constant feature & \lean{excess\_gcd\_matrix\_totient\_decomp}\\
+Strict definiteness & \lean{gcd\_matrix\_posDef}, \lean{excess\_gcd\_matrix\_posDef}\\
+Prime blocks & \lean{excess\_gcd\_prime\_decoupling}\\
+Determinant formula & \lean{gcd\_det\_schur\_prime\_ratio}\\
+Prime-coordinate kernel & \lean{truncated\_gram\_ker\_contains\_primes}\\
+Prime-count nullity bound & \lean{truncated\_gram\_prime\_count\_le\_nullity}\\
+Odd-supported nullity bound & \lean{truncated\_gram\_odd\_rank\_bound}\\
+Missing odd divisors & \lean{odd\_holes\_linear\_bound}\\
+Linear nullity bound & \lean{truncated\_gram\_linear\_excess\_nullity}\\
+Balanced prime powers & \lean{full\_log\_gcd\_prime\_power\_balance\_34}\\
+Full log-GCD kernel witness & \lean{full\_log\_gcd\_singular\_witness\_34}\\
+Large-prime bucket geometry & \lean{large\_prime\_unique\_and\_mult\_le\_two}\\
+Exact contraction & \lean{grimm\_hall\_core\_contraction}\\
+Conditional prime-count lower bound & \lean{grimm\_deficient\_packing\_lower\_bound}\\
+Two primes with one core neighbor & \lean{small\_prime\_saturation\_counterexample\_2856}
+\end{tabularx}
+
+Lean checks exact GCD products for the singular witness. The replay
+verifies the smaller log-GCD ranks and the exact core matching size \(413\).
+\end{leanbox}
+
+\begingroup
+\small
+\begin{thebibliography}{9}
+\setlength{\itemsep}{1pt}
+\bibitem{smith}
+H.~J.~S. Smith, \href{https://doi.org/10.1112/plms/s1-7.1.208}
+{\emph{On the value of a certain arithmetical determinant}},
+Proc. London Math. Soc. \textbf{7} (1875), 208--213.
+\bibitem{hall}
+P. Hall, \href{https://doi.org/10.1112/jlms/s1-10.37.26}
+{\emph{On representatives of subsets}},
+J. London Math. Soc. \textbf{10} (1935), 26--30.
+\bibitem{grimm}
+C.~A. Grimm, \href{https://doi.org/10.1080/00029890.1969.12000430}
+{\emph{A conjecture on consecutive composite numbers}},
+Amer. Math. Monthly \textbf{76} (1969), 1126--1128.
+\end{thebibliography}
+\endgroup
+\end{document}

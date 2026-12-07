@@ -1,0 +1,676 @@
+\documentclass[11pt]{article}
+\usepackage{legendre-paper}
+
+\papernumber{09}
+\runningtitle{Mirror Duality, Lorentzian Layers \& Quadratic Jacobsthal}
+\leanmodule{LegendreConjecture.MirrorLorentzianLayers}
+\reproscript{scripts/verify\_09\_mirror\_lorentzian.py}
+\hypersetup{pdftitle={Pronic Mirror Duality, Lorentzian Hyperbolic Layer Phase Transition, and the Quadratic Jacobsthal Obstruction}}
+
+\newcommand{\Jsq}{J_{\square}}
+\newcommand{\QR}{\mathrm{QR}}
+
+\begin{document}
+
+\makebreakthroughtitle%
+  {Pronic Mirror Duality, Lorentzian Hyperbolic Layer Phase Transition at $\sqrt{2}-1$, and the Quadratic Jacobsthal Obstruction on $I_n$}%
+  {How the Two Square Endpoints of $(n^2,(n+1)^2)$ Induce Arithmetic Duality, Light-Cone Geometry, and a Square-Anchored Sieve Separation}%
+  {Generic short intervals $(x, x+2\sqrt{x}+1)$ have no algebraic landmarks at their endpoints, whereas an open Legendre interval $I_n = (n^2,(n+1)^2)$ is pinned at both ends by consecutive squares. We show that this two-sided quadratic framing generates three rigid, interlocked structures on $I_n$, whose exact algebraic, combinatorial, and finite-modulus theorems are formally proved without \texttt{sorry} in Lean~4. First, reflection across $P_n+\frac{1}{2}=n(n+1)+\frac{1}{2}$ defines an exact involution $m \mapsto m^* = C_n - m$ ($C_n = n^2+(n+1)^2$) whose pairwise GCDs have prime divisors exclusively $\equiv 1\pmod 4$, satisfy the exact pair-count identity $\lfloor(\lfloor(2n-1)/d\rfloor+1)/2\rfloor$ for every $d\mid C_n$, and obey the sharp bound $2n \le (2n-D+1)(2n-D+2)$ for $D=\gcd(m,m^*)$, with equality characterized identically by the infinite even-index triangular (second hexagonal) family $n=(c+1)(c+2)/2$, $D=(c+1)^2+1$ ($c$ odd). Every prime $p\mid n^2+k$ with $p\nmid n(n+1)$ satisfies $\leg{-k}{p}=\leg{2n+1-k}{p}=1$, and the mirror of the Fermat slice $n^2+t^2$ is composite whenever $t<n$ (in particular, across the full slice for $n\ge 3$). Second, nontrivial factorizations $m=ab\in I_n$ biject onto lattice points $(r,d)$ in the Lorentzian shell $4n^2 < (2n+r)^2-d^2 \le 4(n^2+2n)$ with $r,d \ge 1$, $r \equiv d \pmod 2$, and $d + 4 \le 2n + r$: every layer has size at most $\lfloor\sqrt{2n}\rfloor$, attained at $r=2$ by the Fermat mirror slice ($n\ge 3$); the $n$ mirror products of $I_n$ coincide identically with layer $r=1$ of $I_{P_n}$; each $m\in I_n$ inhabits exactly $d(m)/2-1$ distinct layers; and the null-ray rows exhibit a sharp bulk-merge/disjointness transition at $b_0=\min\{a\ge 2 : a(a+2n+1)\ge n^2\}\sim (\sqrt{2}-1)n$ (rows $a \ge b_0$ overlap or touch into one contiguous bulk, while rows $a < b_0$ are strictly pairwise disjoint), yielding a Lean-verified exact closed formula for the occupied-layer count $L(n)$ and (on paper) the unconditional two-term asymptotic $L(n)=2n\ln n + 2(\sqrt{2}-2+\gamma+\ln(\sqrt{2}-1))n + O(n^{2/3}\log n)$. Third, restricting Jacobsthal's covering function to square shifts $a^2+1,\dots,a^2+L$ defines $\Jsq(P) \le j(P)-1$: we characterize its vanishing locus ($\Jsq(P)=0$ iff every $p\mid P$ satisfies $p\equiv 3\pmod 4$), prove $\Jsq(P_k)\ge p_{k+1}-2$, and establish the strict primorial separation $\Jsq(2310)=12 < 13 = j(2310)-1$ via a modulo-$3$ nonresidue obstruction (confirmed to be the first primorial separation by checking $P_1,\dots,P_4$).}
+
+% ============================================================================
+\section{Introduction: Why Two Square Endpoints Change Everything}
+\label{sec:intro}
+% ============================================================================
+
+Most analytic attacks on Legendre's conjecture---that every open interval $I_n = (n^2, (n+1)^2)$ of length $2n$ contains a prime---treat $I_n$ simply as a generic short interval $(x, x+2\sqrt{x}+1)$ evaluated at $x = n^2$. That abstraction discards the single most distinctive feature of $I_n$: \emph{both} boundary points $n^2$ and $(n+1)^2$ are perfect squares.
+
+This paper investigates what happens when we keep the square endpoints intact. Three seemingly disparate arithmetic phenomena---an involution symmetry with sharp GCD ceilings, a Lorentzian hyperbolic foliation of the multiplication table with a sharp phase transition at $\sqrt{2}-1$, and a strict obstruction separating square-anchored sieves from classical Jacobsthal coverings---turn out to be three projections of the same two-square geometry.
+
+\begin{intuitionbox}[One Geometric Root, Three Arithmetic Consequences]
+Writing an element of $I_n$ simultaneously from the left square as $m = n^2 + k$ and from the right square as $m = (n+1)^2 - k^*$ ($k + k^* = 2n+1$) triggers a cascade of rigid identities:
+\begin{enumerate}
+  \item \textbf{Mirror Duality (Section~\ref{sec:mirror}):} Swapping $k \leftrightarrow k^*$ reflects $I_n$ across the midpoint $P_n + \frac{1}{2}$, where $P_n = n(n+1)$. Because $m + m^* = n^2 + (n+1)^2 = C_n$ is an odd sum of coprime squares, every common prime factor of a mirror pair must be $\equiv 1 \pmod 4$, and any large $\gcd(m,m^*)$ is squeezed by a quadratic divisibility condition against $2n$.
+  \item \textbf{Lorentzian Hyperbolic Geometry (Section~\ref{sec:lorentz}):} Writing $4ab = (a+b)^2 - (b-a)^2 = (2n+r)^2 - d^2$ maps every nontrivial factorization in $I_n$ into a thin hyperbolic strip in $(1+1)$-dimensional Minkowski space. Fixed small factors $a$ trace $45^\circ$ null rays $d - r = 2n - 2a$. Near the hyperbola's vertex ($a \ge (\sqrt{2}-1)n$), adjacent rays overlap or touch and fuse into a solid band of layers; farther out along the asymptote ($a < (\sqrt{2}-1)n$), the rays become strictly pairwise disjoint (and separate by empty gaps once $\mathrm{lo}_n(a) - \mathrm{hi}_n(a+1) \ge 2$). Even more surprisingly, the mirror products $m m^*$ of $I_n$ reappear verbatim as the ground layer $r=1$ of the next-level interval $I_{P_n}$.
+  \item \textbf{Quadratic Jacobsthal Obstruction (Section~\ref{sec:jacobsthal}):} Sifting $I_n$ by the primorial $P_k = \prod_{i=1}^k p_i$ asks how many consecutive integers $n^2+1,\dots,n^2+L$ can all share a prime factor with $P_k$. Classical Jacobsthal theory allows \emph{any} starting shift $x\pmod{P_k}$, whereas Legendre intervals force $x \equiv n^2 \pmod{P_k}$ to lie in the exponentially shrinking set $\QR(P_k)$ of squares modulo $P_k$, which has exact density $2^{-(k-1)}\prod_{i=2}^{k}(1 + p_i^{-1})$. At $P_5 = 2310$ (proved in Lean) and also at $P_6, P_7$ (verified by replay), every classical extremal shift is knocked out by quadratic nonresidue obstructions.
+\end{enumerate}
+\end{intuitionbox}
+
+\paragraph{Formal verification boundary.}
+All exact algebraic, combinatorial, bijective, divisibility, phase-transition, and modulus-$2310$ separation theorems in this paper---22 headline results plus supporting lemmas---are formally proved in Lean~4.36 in \lean{LegendreConjecture.MirrorLorentzianLayers} with zero \texttt{sorry}, zero \texttt{native\_decide}, and only the standard axioms \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}. Four paper-level enrichments sit cleanly outside the Lean kernel: (i)~the real-analytic two-term asymptotic expansion for $L(n)$ (Theorem~\ref{thm:L-asymptotic}) together with the asymptotic estimate $b_0(n) = (\sqrt{2}-1)n + O(1)$, proved on paper from our Lean-verified integer threshold and exact formula (Theorem~\ref{thm:L-exact}); (ii)~the algebraic number-field splitting interpretation of the two Lean-proved Legendre-symbol identities in Theorem~\ref{thm:biquad-fermat}(i); (iii)~the elementary CRT primorial square-residue density product $|\QR(P_k)|/P_k$; and (iv)~checking $J_\square(P_k) = j(P_k)-1$ on the four smaller primorials $P_1,\dots,P_4$ to confirm that $P_5 = 2310$ is the \emph{first} primorial separation. All numerical tables and sanity checks up to $n = 10^6$ and $P_7 = 510510$ are reproduced by \texttt{scripts/verify\_09\_mirror\_lorentzian.py}.
+
+% ============================================================================
+\section{Pronic Mirror Duality and the Exact Sharp GCD Law}
+\label{sec:mirror}
+% ============================================================================
+
+For every $n \in \N$, define the $n$-th \emph{pronic number}, the \emph{mirror center sum}, and the \emph{pronic mirror map} by
+\[
+  P_n := n(n+1), \qquad C_n := 2P_n + 1 = n^2 + (n+1)^2 = 2n^2 + 2n + 1, \qquad m^* := \mathrm{mirror}_n(m) := C_n - m.
+\]
+Since $C_n$ is always odd, $\mathrm{mirror}_n$ has no fixed points; it partitions the $2n$ integers of $I_n = \{n^2+1, \dots, n^2+2n\}$ into $n$ unordered mirror pairs $\{n^2+k, \, n^2+(2n+1-k)\}$ ($1 \le k \le n$) symmetrically placed around $P_n + \frac{1}{2}$.
+
+\begin{theorem}[Mirror Involution, Product Identity, and Exact GCD Law]
+\label{thm:mirror-basics}
+For every $n \in \N$ and $m = n^2 + k$ with $1 \le k \le 2n$:
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item \emph{Involution and preservation:} $(m^*)^* = m$, $m \in I_n \iff m^* \in I_n$, and $m + m^* = C_n$.
+  \item \emph{Pronic product identity:} $m \cdot m^* = P_n^2 + k(2n+1-k)$.
+  \item \emph{Exact mirror GCD law:} $\gcd(m, m^*) = \gcd\bigl(C_n,\, |2k - (2n+1)|\bigr)$.
+  \item \emph{$1\pmod 4$ prime filter:} Every prime $p \mid \gcd(m, m^*)$ satisfies $p \equiv 1 \pmod 4$.
+  \item \emph{Exact divisor pair-count identity:} For every positive divisor $d \mid C_n$,
+  \[
+    \#\bigl\{1 \le k \le n : d \mid \gcd(n^2+k, (n^2+k)^*)\bigr\} = \left\lfloor \frac{\lfloor (2n-1)/d \rfloor + 1}{2} \right\rfloor.
+  \]
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Parts~(i) and~(ii) are direct algebra: $m^* = (n+1)^2 - k$, so
+\[
+  m m^* = (n^2+k)((n+1)^2-k) = n^2(n+1)^2 + k\bigl((n+1)^2-n^2\bigr) - k^2 = P_n^2 + k(2n+1-k).
+\]
+For~(iii), $m + m^* = C_n$ implies $\gcd(m,m^*) = \gcd(C_n, m)$. Because $C_n = 2P_n+1$ is odd, $\gcd(C_n, m) = \gcd(C_n, 2m)$. Now $2m - C_n = 2(n^2+k) - (2n^2+2n+1) = 2k - (2n+1)$, so $\gcd(C_n, 2m) = \gcd(C_n, |2k-(2n+1)|)$.
+
+For~(iv), any prime $p \mid \gcd(m, m^*)$ divides $m + m^* = C_n = n^2 + (n+1)^2$. Since $C_n$ is odd, $p \neq 2$. Also $p \nmid n$ (otherwise $p \mid (n+1)^2$, forcing $p \mid 1$). In $\F_p$, $((n+1)n^{-1})^2 = -1$, so $-1$ is a square modulo $p$, which forces $p \equiv 1 \pmod 4$.
+
+For~(v), let $1 \le k \le n$ and set $u = 2n+1-2k$. As $k$ runs over $\{1,\dots,n\}$, $u$ runs bijectively over all odd integers in $[1, 2n-1]$. Because $d \mid C_n$ and $C_n$ is odd, $d$ itself is odd, and by~(iii) we have $d \mid \gcd(n^2+k,(n^2+k)^*) \iff d \mid u$. The multiples of $d$ in $[1, 2n-1]$ are $q d$ with $1 \le q \le \lfloor (2n-1)/d \rfloor$, and $qd$ is odd iff $q$ is odd. The count of odd $q \in [1, Q]$ is precisely $\lfloor (Q+1)/2 \rfloor$.
+\end{proof}
+
+Notice what part~(iii) gives naively: since $1 \le |2k - (2n+1)| \le 2n - 1$, we immediately have $D := \gcd(m, m^*) \le 2n - 1$. Surprisingly, $D$ can \emph{never} approach $2n - 1$ closely except with a rigid $\sqrt{2n}$ cushion, and the boundary is attained along an explicit quadratic sequence of even-index triangular (second hexagonal) indices.
+
+\begin{keyresult}[Headline Result 1: Sharp Mirror GCD Bound \& Second-Hexagonal Equality Law]
+\begin{theorem}[Sharp Mirror GCD Bound and Exact Equality Family]
+\label{thm:sharp-gcd}
+Let $n \ge 1$, let $m \in I_n$, set $D := \gcd(m, m^*)$, and define the deficit $c := 2n - D$. Then
+\begin{equation}
+\label{eq:sharp-gcd}
+  D \le 2n - 1 \qquad\text{and}\qquad 2n \le (c+1)(c+2),
+\end{equation}
+which in particular implies $D \le 2n - \frac{\sqrt{8n+1}-3}{2} = 2n - \sqrt{2n} + \frac{3}{2} - O(n^{-1/2})$. Moreover, equality $2n = (2n-D+1)(2n-D+2)$ is attained by some $m \in I_n$ with $\gcd(m,m^*) = D$ \emph{if and only if} there exists an odd integer $c \ge 1$ such that
+\[
+  n = \frac{(c+1)(c+2)}{2}, \qquad D = (c+1)^2 + 1 = 2n - c.
+\]
+Writing $c = 2j-1$ ($j \ge 1$), these are precisely the even-index triangular (second hexagonal) indices $n = j(2j+1)$ with $D = 4j^2+1$, $k = j$, and the algebraic factorization $C_{j(2j+1)} = (4j^2+1)\,C_j$.
+\end{theorem}
+\end{keyresult}
+
+\begin{proof}
+By Theorem~\ref{thm:mirror-basics}(iii), $D \mid |2k-(2n+1)| \in [1, 2n-1]$, so $D \le 2n-1$ and $c = 2n - D \ge 1$. Moreover $D \mid C_n$, hence $D \mid 2C_n = 4n^2 + 4n + 2 = (2n)^2 + 2(2n) + 2$. Substituting $2n = D + c$ yields the exact identity
+\[
+  2C_n = (D+c)^2 + 2(D+c) + 2 = D(D + 2c + 2) + \bigl((c+1)^2 + 1\bigr).
+\]
+Since $D \mid 2C_n$, it follows that $D \mid (c+1)^2 + 1$. Because $(c+1)^2 + 1 \ge 1$, we obtain $D \le (c+1)^2 + 1$. Adding $c$ to both sides produces
+\[
+  2n = D + c \le (c+1)^2 + 1 + c = c^2 + 3c + 2 = (c+1)(c+2),
+\]
+proving~\eqref{eq:sharp-gcd}.
+
+For the equality characterization, if $2n = (c+1)(c+2)$ with $c = 2n-D$, then $D \mid C_n$ is odd, so $c = 2n - D$ is odd, $n = (c+1)(c+2)/2$, and $D = (c+1)(c+2) - c = (c+1)^2 + 1$. Conversely, given any odd $c = 2j-1 \ge 1$, set $n = (c+1)(c+2)/2 = j(2j+1)$ and $D = (c+1)^2 + 1 = 4j^2+1$. Then $2n = (c+1)(c+2) = D + c$, so $D = 2n - c$, and $D$ is odd. The identity above simplifies to $2C_n = D(D + 2c + 3)$, and since $\gcd(D,2)=1$ we have $D \mid C_n$ (in fact $C_n = (4j^2+1)(2j^2+2j+1) = D \cdot C_j$). Taking $k = (c+1)/2 = j \in [1,n]$ and $m = n^2 + j \in I_n$, we get $|2k - (2n+1)| = 2n - c = D$, hence $\gcd(m, m^*) = \gcd(C_n, D) = D$ by Theorem~\ref{thm:mirror-basics}(iii).
+\end{proof}
+
+\begin{table}[ht]
+\centering
+\caption{Exact mirror-GCD equality family $2n = (c+1)(c+2)$ and record values of $D = \max_{m\in I_n} \gcd(m,m^*)$ for $1 \le n \le 200$ (\texttt{scripts/verify\_09\_mirror\_lorentzian.py}). Every equality instance satisfies $C_n / D = C_k = 2k^2+2k+1$.}
+\label{tab:mirror-gcd}
+\footnotesize\renewcommand{\arraystretch}{0.95}
+\begin{tabular}{@{}rrrrrrl@{}}
+\toprule
+$n$ & $D$ & $c = 2n-D$ & $k$ & $C_n = 2n^2+2n+1$ & $C_n / D$ & Sharp bound $2n \le (c+1)(c+2)$ \\
+\midrule
+3 & 5 & 1 & 1 & 25 & $5 = C_1$ & \textbf{Equality} ($6 = 2\cdot 3$) \\
+10 & 17 & 3 & 2 & 221 & $13 = C_2$ & \textbf{Equality} ($20 = 4\cdot 5$) \\
+20 & 29 & 11 & 6 & 841 & 29 & Strict ($40 < 156$) \\
+21 & 37 & 5 & 3 & 925 & $25 = C_3$ & \textbf{Equality} ($42 = 6\cdot 7$) \\
+36 & 65 & 7 & 4 & 2{,}665 & $41 = C_4$ & \textbf{Equality} ($72 = 8\cdot 9$) \\
+55 & 101 & 9 & 5 & 6{,}161 & $61 = C_5$ & \textbf{Equality} ($110 = 10\cdot 11$) \\
+78 & 145 & 11 & 6 & 12{,}325 & $85 = C_6$ & \textbf{Equality} ($156 = 12\cdot 13$) \\
+92 & 157 & 27 & 14 & 17{,}113 & 109 & Strict ($184 < 812$) \\
+105 & 197 & 13 & 7 & 22{,}261 & $113 = C_7$ & \textbf{Equality} ($210 = 14\cdot 15$) \\
+118 & 205 & 31 & 16 & 28{,}085 & 137 & Strict ($236 < 1056$) \\
+136 & 257 & 15 & 8 & 37{,}265 & $145 = C_8$ & \textbf{Equality} ($272 = 16\cdot 17$) \\
+163 & 289 & 37 & 19 & 53{,}465 & 185 & Strict ($326 < 1482$) \\
+171 & 325 & 17 & 9 & 58{,}825 & $181 = C_9$ & \textbf{Equality} ($342 = 18\cdot 19$) \\
+197 & 353 & 41 & 21 & 78{,}013 & 221 & Strict ($394 < 1806$) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Two additional mirror consequences link quadratic reciprocity and deterministic compositeness directly to the two square endpoints.
+
+\begin{theorem}[Dual Quadratic Splitting and Fermat Mirror Slice Compositeness]
+\label{thm:biquad-fermat}
+\leavevmode
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item \emph{Dual Legendre-symbol splitting:} For every $m = n^2 + k \in I_n$ ($1 \le k \le 2n$) and every prime $p \mid m$ with $p \nmid n(n+1)$ (automatically odd), both $-k$ and $2n+1-k$ are nonzero squares modulo $p$:
+  $\leg{-k}{p} = \leg{2n+1-k}{p} = 1$. On paper, this implies that $p$ splits completely in $\Q(\sqrt{-k},\,\sqrt{2n+1-k})$ (a biquadratic field whenever $-k$, $2n+1-k$, and $-k(2n+1-k)$ are non-squares, and a quadratic extension otherwise, e.g., $n=2,k=1$ gives $\Q(i)$).
+  \item \emph{Fermat mirror slice:} For every $n \ge 2$ and $1 \le t \le \lfloor\sqrt{2n}\rfloor$ with $t < n$ (automatic across the full slice for $n \ge 3$), $\mathrm{mirror}_n(n^2 + t^2) = (n+1-t)(n+1+t)$ is composite.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For~(i), $p \mid n^2 + k$ gives $-k \equiv n^2 \pmod p$. Because $m + (2n+1-k) = (n+1)^2$, we likewise have $2n+1-k \equiv (n+1)^2 \pmod p$. Since $p \nmid n(n+1)$, both $n$ and $n+1$ are nonzero in $\F_p$, so $-k$ and $2n+1-k$ are nonzero squares in $\F_p$, making both Legendre symbols equal to $+1$. For~(ii), $\mathrm{mirror}_n(n^2+t^2) = (n+1)^2 - t^2 = (n+1-t)(n+1+t)$; the hypotheses $1 \le t < n$ and $n \ge 2$ ensure $n+1-t \ge 2$ and $n+1+t \ge 4$.
+\end{proof}
+
+Notice the striking contrast in Theorem~\ref{thm:biquad-fermat}(ii): for every $n \ge 3$ (the two smaller boundary exceptions are $n=1, t=1$, where $1^2+1^2=2$ has prime mirror $3$, and $n=2, t=2$, where $2^2+2^2=8$ has prime mirror $5$), whereas the \emph{Fermat slice} $\{n^2+t^2 : 1 \le t \le \lfloor\sqrt{2n}\rfloor\}$ can contain primes (though some small slices are completely composite, e.g., $n=12$ gives $\{145,148,153,160\}$), its mirror image inside $I_n$ is $100\%$ composite---and in Section~\ref{sec:lorentz} we will see that for $n \ge 3$ this exact composite slice is Lorentzian layer $r=2$!
+
+% ============================================================================
+\section{Lorentzian Hyperbolic Layers and the \texorpdfstring{$\sqrt{2}-1$}{sqrt(2)-1} Phase Transition}
+\label{sec:lorentz}
+% ============================================================================
+
+Every composite integer $m \in I_n$ admits one or more ordered nontrivial factorizations $m = ab$ with $2 \le a \le b$ and $n^2 < ab \le n^2 + 2n$. Let
+\[
+  \mathcal{F}_n := \bigl\{(a,b) \in \N^2 : 2 \le a \le b,\; n^2 < ab \le n^2 + 2n\bigr\}.
+\]
+Clearly every $(a,b) \in \mathcal{F}_n$ satisfies $a \le n < b$, hence $a < b$ and $a+b > 2n$ (by AM--GM: $(a+b)^2 \ge 4ab > 4n^2$). Passing to rotated coordinates $(r, d) := (a+b-2n,\, b-a)$ transforms the multiplicative condition $m = ab$ into a $(1+1)$-dimensional Minkowski norm:
+\[
+  4ab = (a+b)^2 - (b-a)^2 = (2n+r)^2 - d^2.
+\]
+Accordingly, define the \emph{Lorentzian hyperbolic shell}
+\[
+  \mathcal{L}_n := \Bigl\{(r,d) \in \N^2 : r \ge 1,\; d \ge 1,\; d+4 \le 2n+r,\; 2 \mid (r+d),\;
+  4n^2 < (2n+r)^2 - d^2 \le 4(n^2+2n)\Bigr\},
+\]
+and for each layer $r \ge 1$ let $\mathcal{L}_n(r) := \{d \in \N : (r,d) \in \mathcal{L}_n\}$.
+
+\clearpage
+\subsection{Exact Bijection, Uniform Layer Bound, and Next-Level Mirror Lifting}
+
+\begin{theorem}[Lorentzian Bijection, Layer Cap, Layer $r=2$, Mirror Lifting, and Multiplicity]
+\label{thm:lorentz-structure}
+\leavevmode
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item \emph{Exact bijection:} The maps $(a,b) \mapsto (a+b-2n,\, b-a)$ and $(r,d) \mapsto \bigl(\frac{2n+r-d}{2}, \frac{2n+r+d}{2}\bigr)$ are mutually inverse bijections between $\mathcal{F}_n$ and $\mathcal{L}_n$, sending $ab$ to $\bigl((2n+r)^2 - d^2\bigr)/4$.
+  \item \emph{Uniform $\lfloor\sqrt{2n}\rfloor$ layer cap:} For every $n \ge 1$ and every layer $r \ge 1$, $|\mathcal{L}_n(r)| \le \lfloor \sqrt{2n} \rfloor$.
+  \item \emph{Extremality of layer $r=2$:} For every $n \ge 3$, $|\mathcal{L}_n(2)| = \lfloor\sqrt{2n}\rfloor$, and its products are precisely the Fermat mirror slice:
+  $\bigl\{\frac{(2n+2)^2 - d^2}{4} : d \in \mathcal{L}_n(2)\bigr\} = \bigl\{\mathrm{mirror}_n(n^2+t^2) : 1 \le t \le \lfloor\sqrt{2n}\rfloor\bigr\}$.
+  \item \emph{Next-level pronic layer identity:} For every $n \ge 2$, the $n$ unordered mirror products of $I_n$ coincide identically with the products of Lorentzian layer $r = 1$ of the next-level interval $I_{P_n}$:
+  \[
+    \bigl\{m \cdot \mathrm{mirror}_n(m) : n^2 < m \le n^2 + n\bigr\}
+    = \left\{\frac{(2P_n+1)^2 - d^2}{4} : d \in \mathcal{L}_{P_n}(1)\right\}.
+  \]
+  \item \emph{Exact multiplicity law:} Every $m \in I_n$ appears as a product in precisely $d(m)/2 - 1$ distinct Lorentzian layers (in particular, primes occupy $0$ layers, semiprimes and prime cubes occupy $1$ layer).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Part~(i) is immediate once we observe $2a = 2n+r-d \ge 4 \iff d+4 \le 2n+r$ and $r+d = 2(b-n)$ is even.
+
+For~(ii), let $s = \lfloor\sqrt{2n}\rfloor \ge 1$, so $2n \le (s+1)^2 - 1 = s^2 + 2s$, i.e., $8n \le 4s^2 + 8s$. Suppose for contradiction that $|\mathcal{L}_n(r)| \ge s+1$, and let $d_{\min} \le d_{\max}$ be its extreme elements. Because every $d \in \mathcal{L}_n(r)$ shares the parity of $r$, consecutive elements differ by at least $2$, forcing $d_{\max} \ge d_{\min} + 2s$. The shell inequalities rewrite as
+\[
+  4n(r-2) + r^2 \le d^2 < 4nr + r^2.
+\]
+If $r = 1$, then $d_{\min} \ge 1$ gives $d_{\max} \ge 1 + 2s$, so $d_{\max}^2 \ge 4s^2 + 4s + 1 > 2s^2 + 4s + 1 \ge 4n + 1$, contradicting $d_{\max}^2 < 4n+1$. If $r \ge 2$, then $d_{\min} \ge 2$ (for $r=2$, $d_{\min}$ is positive and even; for $r \ge 3$, $d_{\min}^2 \ge 4n + 9 \ge 13$), while $d_{\max}^2 - d_{\min}^2 < 8n$. Yet $d_{\max}^2 - d_{\min}^2 \ge (d_{\min}+2s)^2 - d_{\min}^2 = 4s d_{\min} + 4s^2 \ge 8s + 4s^2 \ge 8n$, contradiction.
+
+For~(iii), setting $r=2$ forces $d = 2t$ even, and $4n^2 < (2n+2)^2 - 4t^2 \le 4(n^2+2n)$ reduces to $1 \le t^2 \le 2n$, i.e., $1 \le t \le \lfloor\sqrt{2n}\rfloor$. For $n \ge 3$, $\lfloor\sqrt{2n}\rfloor \le n-1$, so $d+4 = 2t+4 \le 2n+2$ holds automatically, and $((2n+2)^2 - 4t^2)/4 = (n+1)^2 - t^2 = \mathrm{mirror}_n(n^2+t^2)$.
+
+For~(iv), put $N = P_n = n(n+1)$ and observe the key identity $4N + 1 = 4n^2 + 4n + 1 = (2n+1)^2$. Layer $r=1$ of $I_N$ consists of odd $d \ge 1$ with $d+4 \le 2N+1$ and $d^2 < 4N + 1 = (2n+1)^2$, which holds iff $d \in \{1, 3, \dots, 2n-1\}$, i.e., $d = 2n+1-2k$ for $1 \le k \le n$. For each such $d$, the factor pair in $I_{P_n}$ is literally
+\[
+  \left(\frac{2P_n+1-d}{2},\, \frac{2P_n+1+d}{2}\right) = \bigl(n^2+k,\; n^2+2n+1-k\bigr) = \bigl(m, \, \mathrm{mirror}_n(m)\bigr),
+\]
+whose product is $m \cdot \mathrm{mirror}_n(m)$! Thus the mirror pairs of $I_n$ \emph{are} the ground-layer factor pairs of $I_{P_n}$.
+
+For~(v), no $m \in I_n$ is a perfect square, so $a \mapsto m/a$ bijects divisors $a \le n$ with divisors $b > n$, giving $\#\{2 \le a \le n : a \mid m\} = d(m)/2 - 1$. On this set, $a \mapsto a + m/a - 2n$ is strictly decreasing: for $2 \le a_1 < a_2 \le n$ dividing $m$,
+\[
+  a_1 a_2 \bigl((a_1 + m/a_1) - (a_2 + m/a_2)\bigr) = (a_2 - a_1)(m - a_1 a_2) > 0,
+\]
+since $a_1 a_2 < n^2 < m$. Injectivity implies that distinct nontrivial divisors $a \le n$ always land in distinct Lorentzian layers.
+\end{proof}
+
+\begin{table}[ht]
+\centering
+\caption{Lorentzian multiplicity distribution across $I_n$ for representative $n$, verified exhaustively against $d(m)/2 - 1$ for all $2 \le n \le 100$ in \texttt{scripts/verify\_09\_mirror\_lorentzian.py}.}
+\label{tab:multiplicity}
+\small
+\begin{tabular}{@{}rrrrrrr@{}}
+\toprule
+$n$ & $|I_n| = 2n$ & $\text{mult}=0$ (primes) & $\text{mult}=1$ & $\text{mult}\ge 2$ & $\max \text{mult}$ & Total factor pairs $|\mathcal{F}_n|$ \\
+\midrule
+10 & 20 & 5 & 5 & 10 & 7 & 40 \\
+25 & 50 & 8 & 12 & 30 & 11 & 141 \\
+50 & 100 & 11 & 29 & 60 & 23 & 349 \\
+100 & 200 & 23 & 50 & 127 & 35 & 838 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{The Exact \texorpdfstring{$\sqrt{2}-1$}{sqrt(2)-1} Phase Transition and Closed Occupied-Layer Formula \texorpdfstring{$L(n)$}{L(n)}}
+
+Fix $n \ge 2$ and consider the set of all \emph{occupied Lorentzian layers}
+\[
+  \mathcal{O}_n := \bigl\{r \ge 1 : \mathcal{L}_n(r) \neq \emptyset\bigr\}, \qquad L(n) := |\mathcal{O}_n|.
+\]
+In Minkowski coordinates $(r,d)$, fixing the smaller factor $a \in [2,n]$ constrains $2a = 2n + r - d$, i.e., $d = r + (2n - 2a)$---a $45^\circ$ \emph{null ray}. Intersecting this ray with the hyperbolic strip gives $b \in \bigl[\lfloor n^2/a\rfloor + 1,\, \lfloor(n^2+2n)/a\rfloor\bigr]$, so row $a$ illuminates the exact contiguous layer interval
+\[
+  J_n(a) := \bigl[\mathrm{lo}_n(a),\, \mathrm{hi}_n(a)\bigr],
+  \qquad
+  \mathrm{lo}_n(a) := a + \left\lfloor\frac{n^2}{a}\right\rfloor + 1 - 2n,
+  \qquad
+  \mathrm{hi}_n(a) := a + \left\lfloor\frac{n^2+2n}{a}\right\rfloor - 2n.
+\]
+Observe the miraculous cancellation in the spacing between adjacent rows $a+1$ and $a$:
+\[
+  \mathrm{lo}_n(a) - \mathrm{hi}_n(a+1)
+  = \left\lfloor\frac{n^2}{a}\right\rfloor - \left\lfloor\frac{n^2+2n}{a+1}\right\rfloor.
+\]
+The continuous difference $\frac{n^2}{a} - \frac{n^2+2n}{a+1} = \frac{n^2 - 2na}{a(a+1)}$ equals $1$ precisely when $a(a+2n+1) = n^2$, i.e., $a \approx (\sqrt{2}-1)n$. Consequently, the exact integer threshold $b_0$ partitions the rows into two regimes whose one-sided inequalities yield an exact layer count: every adjacent pair with $a \ge b_0$ overlaps or touches ($\mathrm{lo}_n(a) \le \mathrm{hi}_n(a+1)+1$, fusing $\bigcup_{a=b_0}^n J_n(a)$ into $[1, \mathrm{hi}_n(b_0)]$), while every adjacent pair with $a < b_0$ is strictly disjoint ($\mathrm{hi}_n(a+1) < \mathrm{lo}_n(a)$, so their cardinalities add with zero overlap---note that the boundary pair $a = b_0 - 1$ can satisfy both $\mathrm{hi}_n(b_0) < \mathrm{lo}_n(b_0-1)$ and adjacency $\mathrm{lo}_n(b_0-1) = \mathrm{hi}_n(b_0) + 1$, as occurs at $n=8$ where $b_0=4$, $J_8(4)=[5,8]$, and $J_8(3)=[9,13]$).
+
+\begin{keyresult}[Headline Result 2: Exact $\sqrt{2}-1$ Phase Transition \& Closed Formula for $L(n)$]
+\begin{theorem}[Phase Transition at $b_0 \sim (\sqrt{2}-1)n$ and Exact Formula for $L(n)$]
+\label{thm:L-exact}
+For every $n \ge 2$, define the exact integer threshold
+\[
+  b_0(n) := \min\bigl\{a \in [2, n] : a(a + 2n + 1) \ge n^2\bigr\} = (\sqrt{2}-1)n + O(1).
+\]
+Then:
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item \emph{Row intervals:} For every $2 \le a \le n$, the layers $r$ arising from factor pairs $(a,b)\in\mathcal{F}_n$ form the exact contiguous interval $J_n(a) = [\mathrm{lo}_n(a), \mathrm{hi}_n(a)]$.
+  \item \emph{Contiguous merged bulk ($a \ge b_0$):} For every $b_0 \le a < n$, $\mathrm{lo}_n(a) \le \mathrm{hi}_n(a+1) + 1$, whence $\bigcup_{a=b_0}^{n} J_n(a) = [1,\, \mathrm{hi}_n(b_0)]$.
+  \item \emph{Strictly disjoint discrete islands ($2 \le a < b_0$):} For every $2 \le a < b_0$, we have $\mathrm{hi}_n(a+1) < \mathrm{lo}_n(a)$, so the intervals $J_n(2), \dots, J_n(b_0-1)$ are strictly pairwise disjoint and lie strictly above $\mathrm{hi}_n(b_0)$.
+  \item \emph{Exact closed formula:}
+  \begin{equation}
+  \label{eq:L-exact}
+    L(n) = \left(b_0 + \left\lfloor\frac{n^2+2n}{b_0}\right\rfloor - 2n\right)
+           + \sum_{a=2}^{b_0 - 1} \left(\left\lfloor\frac{n^2+2n}{a}\right\rfloor - \left\lfloor\frac{n^2}{a}\right\rfloor\right).
+  \end{equation}
+\end{enumerate}
+\end{theorem}
+\end{keyresult}
+
+\begin{proof}
+Part~(i) is Euclidean division: for $2 \le a \le n$, $n^2 < ab \le n^2 + 2n$ holds iff $\lfloor n^2/a\rfloor + 1 \le b \le \lfloor(n^2+2n)/a\rfloor$, and automatically forces $b > n \ge a$. Also $\mathrm{lo}_n(a) \ge 1$ by AM--GM, and $\mathrm{lo}_n(a) \le \mathrm{hi}_n(a)$ because $2n \ge 2a > a$. Moreover $\mathrm{hi}_n(a+1) \le \mathrm{hi}_n(a)$ for $1 \le a < n$: letting $q = \lfloor(n^2+2n)/(a+1)\rfloor$, we have $(a+1)\cdot a(q+1) \le a(n^2+2n) + a(a+1) \le (a+1)(n^2+2n)$ since $a(a+1) < n^2+2n$, hence $q+1 \le \lfloor(n^2+2n)/a\rfloor$.
+
+The zero-slop heart of parts~(ii) and~(iii) is a pair of cross-multiplied inequalities:
+\begin{itemize}
+  \item \emph{Merge ($b_0 \le a < n$):} Here $a(a+2n+1) \ge n^2$. Set $q_1 = \lfloor n^2/a\rfloor \ge 1$, so $a q_1 \le n^2$. Then
+  \[
+    a \cdot (a+1)(q_1 - 1) = (a+1)(a q_1) - a(a+1) \le (a+1)n^2 - a^2 - a = a n^2 + \bigl(n^2 - a^2 - a\bigr) \le a(n^2 + 2n),
+  \]
+  because $n^2 - a^2 - a \le 2na$. Cancelling $a > 0$ yields $(a+1)(q_1-1) \le n^2+2n$, so $q_1 - 1 \le \lfloor(n^2+2n)/(a+1)\rfloor$, i.e., $\mathrm{lo}_n(a) \le \mathrm{hi}_n(a+1) + 1$. Since $\mathrm{lo}_n(n) = 1$ and $\mathrm{hi}_n$ is nonincreasing, downward induction from $a = n$ to $a = b_0$ proves $\bigcup_{a=b_0}^n J_n(a) = [1, \mathrm{hi}_n(b_0)]$.
+  \item \emph{Strict separation ($2 \le a < b_0$):} By minimality of $b_0$, $a(a+2n+1) < n^2$. Set $q_2 = \lfloor(n^2+2n)/(a+1)\rfloor$, so $(a+1)q_2 \le n^2+2n$. Then
+  \[
+    (a+1)\cdot a(q_2 + 1) = a\bigl((a+1)q_2\bigr) + a(a+1) \le a n^2 + a(a+2n+1) < (a+1)n^2.
+  \]
+  Cancelling $a+1 > 0$ gives $a(q_2+1) < n^2$, so $q_2+1 \le \lfloor n^2/a\rfloor$, i.e., $\mathrm{hi}_n(a+1) < \mathrm{lo}_n(a)$.
+\end{itemize}
+When $b_0 > 2$, combining $\mathrm{hi}_n(a+1) < \mathrm{lo}_n(a) \le \mathrm{hi}_n(a)$ for $2 \le a < b_0$ gives a strictly ordered chain $\mathrm{hi}_n(b_0) < \mathrm{lo}_n(b_0-1) \le \mathrm{hi}_n(b_0-1) < \dots < \mathrm{lo}_n(2) \le \mathrm{hi}_n(2)$; when $b_0 = 2$ (as at $n=2$), the island sum is empty and $\mathcal{O}_n = [1,\mathrm{hi}_n(2)]$. Thus $\mathcal{O}_n = [1,\mathrm{hi}_n(b_0)] \sqcup \bigsqcup_{a=2}^{b_0-1} J_n(a)$ for all $n \ge 2$, and summing cardinalities yields~\eqref{eq:L-exact}.
+\end{proof}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=1.0]
+  % Coordinate scaling: x = r * 0.27 (0..44 -> 0..11.88cm), y = d * 0.082 (0..64 -> 0..5.25cm)
+  \def\xscale{0.27}
+  \def\yscale{0.082}
+
+  % Shaded merged bulk zone (r in [1, 14])
+  \fill[TealAccent!10] ({1*\xscale}, 0) rectangle ({14*\xscale}, {62*\yscale});
+  % Shaded empty gap 1 (r in (14, 17))
+  \fill[MutedGray!12] ({14.35*\xscale}, 0) rectangle ({16.65*\xscale}, {62*\yscale});
+  % Shaded empty gap 2 (r in (23, 33))
+  \fill[MutedGray!12] ({23.35*\xscale}, 0) rectangle ({32.65*\xscale}, {62*\yscale});
+
+  % Axes
+  \draw[-{Latex[length=2.2mm]}, thick, NavyBlue!80] (0,0) -- (12.2,0) node[right, font=\small] {$r = a+b-2n$};
+  \draw[-{Latex[length=2.2mm]}, thick, NavyBlue!80] (0,0) -- (0,5.48) node[above, font=\small] {$d = b-a$};
+
+  % Axis ticks
+  \foreach \r in {2,5,10,14,17,23,33,42} {
+    \draw[NavyBlue!60] ({\r*\xscale}, 0) -- ({\r*\xscale}, -0.1)
+      node[below, font=\scriptsize, color=NavyBlue!85] {\r};
+  }
+  \foreach \d in {10,20,30,40,50,60} {
+    \draw[NavyBlue!60] (0, {\d*\yscale}) -- (-0.1, {\d*\yscale})
+      node[left, font=\scriptsize, color=NavyBlue!85] {\d};
+  }
+
+  % Hyperbolic strip boundaries for n = 10:
+  \draw[NavyBlue, thick, domain=0.2:43.5, samples=120, smooth]
+    plot ({\x*\xscale}, {sqrt(40*\x + \x*\x)*\yscale});
+  \draw[NavyBlue, thick, domain=1.91:43.5, samples=120, smooth]
+    plot ({\x*\xscale}, {sqrt(40*\x + \x*\x - 80)*\yscale});
+
+  % Highlight vertical column r = 2 (Fermat mirror slice, height floor(sqrt(20)) = 4)
+  \draw[WarmGold, line width=1.8pt, opacity=0.45] ({2*\xscale}, {1*\yscale}) -- ({2*\xscale}, {9*\yscale});
+
+  % Null-ray segments for each factor row a = 2..10
+  \draw[TealAccent!75, thick] ({1*\xscale},{1*\yscale}) -- ({2*\xscale},{2*\yscale});
+  \draw[TealAccent!75, thick] ({1*\xscale},{3*\yscale}) -- ({2*\xscale},{4*\yscale});
+  \draw[TealAccent!75, thick] ({1*\xscale},{5*\yscale}) -- ({3*\xscale},{7*\yscale});
+  \draw[TealAccent!75, thick] ({2*\xscale},{8*\yscale}) -- ({4*\xscale},{10*\yscale});
+  \draw[TealAccent!75, thick] ({3*\xscale},{11*\yscale}) -- ({6*\xscale},{14*\yscale});
+  \draw[TealAccent!75, thick] ({6*\xscale},{16*\yscale}) -- ({9*\xscale},{19*\yscale});
+  % Phase-transition critical ray a = b_0 = 4
+  \draw[WarmGold!90!black, very thick] ({10*\xscale},{22*\yscale}) -- ({14*\xscale},{26*\yscale});
+  % Discrete island rows a = 3 and a = 2
+  \draw[NavyBlue!90, very thick] ({17*\xscale},{31*\yscale}) -- ({23*\xscale},{37*\yscale});
+  \draw[NavyBlue!90, very thick] ({33*\xscale},{49*\yscale}) -- ({42*\xscale},{58*\yscale});
+
+  % Phase-transition vertical divider at r = hi(b_0) = 14
+  \draw[WarmGold!90!black, dashed, thick] ({14*\xscale}, 0) -- ({14*\xscale}, {62*\yscale});
+
+  % Exact lattice points for n = 10
+  \foreach \r/\d in {1/1,2/2, 1/3,2/4, 1/5,2/6,3/7, 2/8,3/9,4/10, 3/11,4/12,5/13,6/14, 6/16,7/17,8/18,9/19} {
+    \fill[TealAccent!90!black] ({\r*\xscale},{\d*\yscale}) circle (1.5pt);
+  }
+  \foreach \r/\d in {10/22,11/23,12/24,13/25,14/26} {
+    \fill[WarmGold!90!black] ({\r*\xscale},{\d*\yscale}) circle (1.8pt);
+  }
+  \foreach \r/\d in {17/31,18/32,19/33,20/34,21/35,22/36,23/37} {
+    \fill[NavyBlue] ({\r*\xscale},{\d*\yscale}) circle (1.7pt);
+  }
+  \foreach \r/\d in {33/49,34/50,35/51,36/52,37/53,38/54,39/55,40/56,41/57,42/58} {
+    \fill[NavyBlue] ({\r*\xscale},{\d*\yscale}) circle (1.7pt);
+  }
+  \foreach \d in {2,4,6,8} {
+    \draw[WarmGold!95!black, thick] ({2*\xscale},{\d*\yscale}) circle (2.8pt);
+  }
+
+  % Non-overlapping labels & callout arrows
+  \node[font=\scriptsize\bfseries, color=TealAccent!90!black, align=center] at ({7.2*\xscale}, {54*\yscale})
+    {Merged Bulk\\$a \ge b_0 = 4$\\$r \in [1, 14]$};
+
+  \node[font=\scriptsize\bfseries, color=WarmGold!85!black, anchor=west] at ({14.6*\xscale}, {20.5*\yscale})
+    {$a = b_0 = 4$ (transition)};
+  \draw[-{Latex[length=1.5mm]}, WarmGold!85!black, thin] ({15.0*\xscale}, {22.2*\yscale}) -- ({12.6*\xscale}, {24.2*\yscale});
+
+  \node[font=\scriptsize\bfseries, color=NavyBlue, align=center] at ({19.0*\xscale}, {45.5*\yscale})
+    {Island $a = 3$\\$r \in [17,23]$};
+  \draw[-{Latex[length=1.5mm]}, NavyBlue!80, thin] ({19.5*\xscale}, {41.2*\yscale}) -- ({20.0*\xscale}, {34.0*\yscale});
+
+  \node[font=\scriptsize\bfseries, color=NavyBlue, anchor=east] at ({32.3*\xscale}, {59.8*\yscale})
+    {Island $a = 2$: $r \in [33,42]$};
+  \draw[-{Latex[length=1.5mm]}, NavyBlue!80, thin] ({32.5*\xscale}, {58.8*\yscale}) -- ({36.0*\xscale}, {52.0*\yscale});
+
+  \node[font=\scriptsize, color=MutedGray, align=center] at ({28.0*\xscale}, {13.0*\yscale})
+    {Empty gap\\$r \in [24,32]$};
+
+  \node[font=\scriptsize, color=WarmGold!85!black, anchor=west, align=left] at ({4.4*\xscale}, {5.2*\yscale})
+    {$r=2$: Fermat\\mirrors ($4$ pts)};
+  \draw[-{Latex[length=1.5mm]}, WarmGold!85!black, thin] ({4.3*\xscale}, {5.2*\yscale}) -- ({2.5*\xscale}, {5.2*\yscale});
+
+  % Strip boundary labels placed cleanly in open whitespace with exact-curve leader arrows
+  \node[font=\scriptsize, color=NavyBlue!85, anchor=west] at ({33.2*\xscale}, {37.5*\yscale})
+    {$(20+r)^2 - d^2 = 480$};
+  \draw[-{Latex[length=1.5mm]}, NavyBlue!70, thin] ({36.8*\xscale}, {40.0*\yscale}) -- ({35.5*\xscale}, {sqrt((20+35.5)^2 - 480)*\yscale});
+
+  \node[font=\scriptsize, color=NavyBlue!85, anchor=center] at ({28.2*\xscale}, {51.5*\yscale})
+    {$(20+r)^2 - d^2 = 400$};
+  \draw[-{Latex[length=1.5mm]}, NavyBlue!70, thin] ({28.2*\xscale}, {49.2*\yscale}) -- ({28.2*\xscale}, {sqrt((20+28.2)^2 - 400)*\yscale});
+
+  % Brackets along bottom for the 3 occupied blocks
+  \draw[decorate, decoration={brace, amplitude=3pt, mirror}, TealAccent!90!black, thick]
+    ({1*\xscale}, -0.48) -- ({14*\xscale}, -0.48)
+    node[midway, below=3pt, font=\scriptsize\color{TealAccent!90!black}] {$14$ layers};
+  \draw[decorate, decoration={brace, amplitude=3pt, mirror}, NavyBlue, thick]
+    ({17*\xscale}, -0.48) -- ({23*\xscale}, -0.48)
+    node[midway, below=3pt, font=\scriptsize\color{NavyBlue}] {$7$};
+  \draw[decorate, decoration={brace, amplitude=3pt, mirror}, NavyBlue, thick]
+    ({33*\xscale}, -0.48) -- ({42*\xscale}, -0.48)
+    node[midway, below=3pt, font=\scriptsize\color{NavyBlue}] {$10$};
+\end{tikzpicture}
+\caption{Exact Lorentzian hyperbolic shell $\mathcal{L}_{10}$ ($n=10$, $b_0=4$, all $40$ lattice points plotted with separate horizontal and vertical axis scales) inside $400 < (20+r)^2 - d^2 \le 480$. Each factor row $a$ lies on a slope-$1$ null ray $d - r = 20 - 2a$ in $(r,d)$-coordinates. Rows $a \ge b_0 = 4$ merge contiguously across $r \in [1, 14]$, while rows $a = 3$ ($r \in [17,23]$) and $a = 2$ ($r \in [33,42]$) detach into discrete islands separated by empty gaps, giving $L(10) = 14 + 7 + 10 = 31$. Gold rings mark layer $r=2$ (size $\lfloor\sqrt{20}\rfloor = 4$, the Fermat mirror slice $\{105,112,117,120\}$).}
+\label{fig:lorentz-shell}
+\end{figure}
+
+\subsection{Two-Term Analytic Asymptotic for \texorpdfstring{$L(n)$}{L(n)}}
+
+Equation~\eqref{eq:L-exact} is an exact arithmetic identity (formally verified in Lean~4). Combining it with standard exponential-sum cancellation for fractional parts yields a sharp two-term asymptotic law whose secondary constant encodes $\sqrt{2}-1$ explicitly.
+
+\begin{theorem}[Unconditional Two-Term Asymptotic for $L(n)$ --- Analytic Paper Theorem]
+\label{thm:L-asymptotic}
+As $n \to \infty$, the number of occupied Lorentzian layers in $I_n$ satisfies
+\begin{equation}
+\label{eq:L-asymp}
+  L(n) = 2n \ln n + c_L n + O\bigl(n^{2/3}\log n\bigr),
+\end{equation}
+where $c_L := 2\bigl(\sqrt{2} - 2 + \gamma + \ln(\sqrt{2} - 1)\bigr) = -1.779888719490\dots$ and $\gamma = 0.5772156649\dots$ is the Euler--Mascheroni constant.
+\end{theorem}
+
+\begin{proof}
+Let $\alpha := \sqrt{2}-1$, so $\alpha^{-1} = \sqrt{2}+1$ and $b_0(n) = \alpha n + O(1)$. The first term of~\eqref{eq:L-exact} evaluates immediately to
+\[
+  b_0 + \left\lfloor\frac{n^2+2n}{b_0}\right\rfloor - 2n
+  = \bigl(\alpha + \alpha^{-1} - 2\bigr)n + O(1)
+  = 2(\sqrt{2}-1)n + O(1).
+\]
+For the island sum in~\eqref{eq:L-exact}, write $\lfloor u \rfloor = u - \frac{1}{2} - \psi(u)$ where $\psi(u) = \{u\} - \frac{1}{2}$ is the sawtooth function. The $-\frac{1}{2}$ constants cancel identically between the two floors:
+\begin{equation}
+\label{eq:island-split}
+  \sum_{a=2}^{b_0-1} \left(\left\lfloor\frac{n^2+2n}{a}\right\rfloor - \left\lfloor\frac{n^2}{a}\right\rfloor\right)
+  = 2n \sum_{a=2}^{b_0-1} \frac{1}{a}
+    + \sum_{a=2}^{b_0-1} \psi\!\left(\frac{n^2}{a}\right)
+    - \sum_{a=2}^{b_0-1} \psi\!\left(\frac{n^2+2n}{a}\right).
+\end{equation}
+By Euler's harmonic expansion,
+\[
+  2n \sum_{a=2}^{b_0-1} \frac{1}{a}
+  = 2n\bigl(\ln(\alpha n) + \gamma - 1 + O(n^{-1})\bigr)
+  = 2n\ln n + 2\bigl(\ln(\sqrt{2}-1) + \gamma - 1\bigr)n + O(1).
+\]
+Adding the two linear coefficients gives $2(\sqrt{2}-1) + 2(\ln(\sqrt{2}-1) + \gamma - 1) = 2(\sqrt{2}-2+\gamma+\ln(\sqrt{2}-1)) = c_L$.
+
+It remains to bound $S(X, Y) := \sum_{a=2}^{Y} \psi(X/a)$ for $X \in \{n^2, n^2+2n\}$ and $Y = b_0 - 1 \le \sqrt{X}$. Split $[2,Y]$ into $[2, X^{1/3}]$ (contributing $O(X^{1/3})$ trivially) and $O(\log X)$ dyadic intervals $I_A = (A, \min(2A, Y)]$ with $X^{1/3} \le A \le \sqrt{X}$. On $I_A$, $f(a) = h X / a$ ($h \ge 1$) has second derivative $f''(a) = 2hX/a^3 \asymp hX/A^3$. By van der Corput's second-derivative test,
+\[
+  \left|\sum_{a \in I_A} e\!\left(\frac{hX}{a}\right)\right|
+  \ll A\left(\frac{hX}{A^3}\right)^{1/2} + \left(\frac{A^3}{hX}\right)^{1/2}
+  \ll \left(\frac{hX}{A}\right)^{1/2},
+\]
+since $A \le \sqrt{X}$ and $h \ge 1$ imply $A^3/(hX) \le hX/A$. Applying Vaaler's trigonometric approximation (or Erd\H{o}s--Tur\'an) to $\psi$ with truncation $H \ge 1$ gives
+\[
+  \left|\sum_{a \in I_A} \psi\!\left(\frac{X}{a}\right)\right|
+  \ll \frac{A}{H} + \sum_{h=1}^{H} \frac{1}{h}\left(\frac{hX}{A}\right)^{1/2}
+  \ll \frac{A}{H} + \left(\frac{HX}{A}\right)^{1/2}.
+\]
+Choosing $H = \lceil A / X^{1/3} \rceil \ge 1$ balances both terms at $O(X^{1/3})$. Summing over the $O(\log X)$ dyadic blocks yields $|S(X, Y)| \ll X^{1/3}\log X \ll n^{2/3}\log n$, completing the proof.
+\end{proof}
+
+\begin{table}[t]
+\centering
+\caption{Exact values of $b_0(n)$ and $L(n)$ computed via Theorem~\ref{thm:L-exact} up to $n = 10^6$ (\texttt{scripts/verify\_09\_mirror\_lorentzian.py}), showing rapid convergence of $(L(n)-2n\ln n)/n$ to $c_L = -1.779888719490\dots$.}
+\label{tab:L-asymp}
+\footnotesize\renewcommand{\arraystretch}{0.94}
+\begin{tabular}{@{}rrrrrrr@{}}
+\toprule
+$n$ & $b_0(n)$ & $b_0(n)/n$ & $L(n)$ & $(L(n)-2n\ln n)/n$ & $\Delta c$ & $\text{Err}/n^{2/3}$ \\
+\midrule
+10 & 4 & 0.40000 & 31 & $-1.505170186$ & $+0.274718534$ & $+0.591863$ \\
+50 & 21 & 0.42000 & 303 & $-1.764046011$ & $+0.015842709$ & $+0.058365$ \\
+100 & 42 & 0.42000 & 746 & $-1.750340372$ & $+0.029548348$ & $+0.137151$ \\
+1{,}000 & 415 & 0.41500 & 12{,}034 & $-1.781510558$ & $-0.001621838$ & $-0.016218$ \\
+5{,}000 & 2{,}071 & 0.41420 & 76{,}256 & $-1.783186383$ & $-0.003297663$ & $-0.056389$ \\
+10{,}000 & 4{,}142 & 0.41420 & 166{,}347 & $-1.785980744$ & $-0.006092024$ & $-0.131249$ \\
+100{,}000 & 41{,}422 & 0.41422 & 2{,}124{,}713 & $-1.778720930$ & $+0.001167790$ & $+0.054204$ \\
+500{,}000 & 207{,}107 & 0.41421 & 12{,}232{,}410 & $-1.779906755$ & $-0.000018035$ & $-0.001431$ \\
+1{,}000{,}000 & 414{,}214 & 0.41421 & 25{,}850{,}560 & $-1.780461116$ & $-0.000572396$ & $-0.057240$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ============================================================================
+\section{The Quadratic Jacobsthal Obstruction and Separation at \texorpdfstring{$P_5 = 2310$}{P5 = 2310}}
+\label{sec:jacobsthal}
+% ============================================================================
+
+For any modulus $P \ge 1$, the classical \emph{Jacobsthal function} $j(P)$ is the least integer $m$ such that every block of $m$ consecutive integers contains an element coprime to $P$; equivalently, $j(P)-1$ is the largest $L \ge 0$ admitting a classical covering shift $x \in \N$. When sifting a Legendre interval $I_n = \{n^2 + 1, \dots, n^2 + 2n\}$ by $P$, however, the shift $x = n^2$ must be a \emph{square}. We therefore define
+\begin{align*}
+  \mathrm{IsClassicalCovered}(P, L) &:\Longleftrightarrow \exists x \in \N,\;\forall k \in \{1,\dots,L\},\; \gcd(x+k, P) > 1,\\
+  \mathrm{IsQuadCovered}(P, L) &:\Longleftrightarrow \exists a \in \N,\;\forall k \in \{1,\dots,L\},\; \gcd(a^2+k, P) > 1,
+\end{align*}
+and the \emph{Quadratic Jacobsthal function} $\Jsq(P) := \max\{L \ge 0 : \mathrm{IsQuadCovered}(P, L)\}$. Immediately $\mathrm{IsQuadCovered}(P, L) \implies \mathrm{IsClassicalCovered}(P, L)$ (via $x = a^2$), so $\Jsq(P) \le j(P)-1$. Whenever $\Jsq(P_k) < j(P_k)-1$, square-anchored sifting strictly outperforms generic Jacobsthal bounds.
+
+\begin{intuitionbox}[Why Square Shifts Cannot Mimic Classical Jacobsthal Coverings]
+A classical Jacobsthal covering of length $L$ chooses one residue $x \pmod p$ for each prime $p \mid P$ via the Chinese Remainder Theorem, optimizing over all $P$ residue classes. A quadratic covering must choose $x \equiv a^2 \pmod P$ from the subset $\QR(P)$ of quadratic residues. For the $k$-th primorial $P_k = \prod_{i=1}^k p_i$, the density of squares modulo $P_k$ decays exponentially in $k$:
+\[
+  \frac{|\QR(P_k)|}{P_k} = \prod_{i=2}^{k} \frac{p_i + 1}{2p_i} = 2^{-(k-1)} \prod_{i=2}^{k}\left(1 + p_i^{-1}\right).
+\]
+At $k = 5$ ($P_5 = 2310$), square density drops to $288/2310 \approx 12.47\%$, and the two classical extremal runs of length $13$ both start at $x \equiv 2 \pmod 3$---already outside $\QR(3) = \{0,1\}$!
+\end{intuitionbox}
+
+\begin{theorem}[Vanishing Characterization, Unbounded Gap, and Primorial Lower Bound]
+\label{thm:quad-jac-general}
+\leavevmode
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item \emph{Exact vanishing law:} For every $P \ge 1$,
+  \[
+    \mathrm{IsQuadCovered}(P, 1) \;\Longleftrightarrow\; \bigl(2 \mid P \;\lor\; \exists p \text{ prime},\; p \mid P \land p \equiv 1 \pmod 4\bigr).
+  \]
+  Hence $\Jsq(P) = 0$ if and only if every prime divisor of $P$ satisfies $p \equiv 3 \pmod 4$.
+  \item \emph{Arbitrarily large separation:} For any finite set $S$ of primes all congruent to $3\pmod 4$, letting $P = \prod_{p\in S} p$, we have $\Jsq(P) = 0$ while $j(P) - 1 \ge |S|$.
+  \item \emph{Primorial lower bound:} For every $k \ge 0$, the primorial $P_k = \prod_{i=1}^k p_i$ is quadratically covered of length $p_{k+1}-2$ via $a = 1$ (i.e., $\mathrm{IsQuadCovered}(P_k,\, p_{k+1}-2)$), so $\Jsq(P_k) \ge p_{k+1} - 2$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For~(i), $\mathrm{IsQuadCovered}(P,1)$ states that some prime $p \mid P$ divides $a^2 + 1$ for some $a \in \N$, which holds iff $p = 2$ or $p \equiv 1 \pmod 4$. For~(ii), part~(i) yields $\Jsq(P) = 0$; enumerating $S = \{q_1, \dots, q_m\}$, the Chinese Remainder Theorem produces $x \in \N$ with $x \equiv -i \pmod{q_i}$ ($1 \le i \le m$), so $q_i \mid \gcd(x+i, P)$ and $\mathrm{IsClassicalCovered}(P, |S|)$ holds. For~(iii), taking $a = 1$ gives $1^2 + j = j + 1 \in [2, p_{k+1}-1]$ for every $1 \le j \le p_{k+1}-2$, so its least prime factor $q < p_{k+1}$ lies in $\{p_1,\dots,p_k\}$ and divides $\gcd(1^2+j, P_k)$.
+\end{proof}
+
+For the first four primorials $P_1 = 2, P_2 = 6, P_3 = 30, P_4 = 210$, the trivial witness $a = 1$ already achieves $p_{k+1}-2 = j(P_k)-1$, so $\Jsq(P_k) = j(P_k)-1$. At $k = 5$ ($P_5 = 2310$), $j(P_5)-1 = 13$ exceeds $p_6 - 2 = 11$ for the first time---and immediately separates from $\Jsq(P_5)$.
+
+\begin{keyresult}[Headline Result 3: Exact First Primorial Separation at $P_5 = 2310$]
+\begin{theorem}[Exact Separation $\Jsq(2310) = 12 < 13 = j(2310) - 1$]
+\label{thm:sep-2310}
+For the fifth primorial $P_5 = 2 \cdot 3 \cdot 5 \cdot 7 \cdot 11 = 2310$:
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item $\mathrm{IsQuadCovered}(2310, 12)$ holds, witnessed by $a = 1872$ (where $1872^2 \equiv 108^2 \equiv 114 \pmod{2310}$).
+  \item $\neg\,\mathrm{IsQuadCovered}(2310, 13)$ holds: every shift $x \in [0, 2309]$ with $\gcd(x+k, 2310) > 1$ for all $1 \le k \le 13$ lies in $\{113, 2183\}$ (both realized by symmetry $x \mapsto 2310 - 14 - x$, and both satisfying $x \equiv 2 \pmod 3$, hence neither is a square modulo $2310$).
+  \item $\mathrm{IsClassicalCovered}(2310, 13)$ holds (with $x = 113$) while $\neg\,\mathrm{IsClassicalCovered}(2310, 14)$.
+\end{enumerate}
+Consequently, $\Jsq(2310) = 12 < 13 = j(2310) - 1$.
+\end{theorem}
+\end{keyresult}
+
+\begin{proof}
+Direct evaluation verifies $\gcd(1872^2+k, 2310) \in \{5,2,3,2,7,30,11,2,3,2,5,42\}$ for $k = 1,\dots,12$ (giving~(i)) and $\gcd(113+k, 2310) > 1$ for $k = 1,\dots,13$ (giving the first half of~(iii)). Exhaustive kernel-checked verification over all $2310$ residue classes $x \in \{0,\dots,2309\}$ proves that every $x$ covering $\{x+1,\dots,x+13\}$ satisfies $x \in \{113, 2183\}$. Now $a^2 \bmod 3 \in \{0,1\}$ for all $a \in \N$, whereas $113 \equiv 2183 \equiv 2 \pmod 3$ and $3 \mid 2310$; thus no square $a^2$ can satisfy $a^2 \bmod 2310 \in \{113, 2183\}$, proving~(ii). Finally, at $k = 14$, both $113 + 14 = 127$ and $2183 + 14 = 2197 = 13^3$ are coprime to $2310$, proving $\neg\,\mathrm{IsClassicalCovered}(2310, 14)$.
+\end{proof}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=0.88]
+  % Strip of integers 113..127 showing the classical run of 13 vs quadratic run of 12
+  \def\w{0.92}
+  % Draw boxes for x = 113 .. 127
+  % 113: classical anchor (non-square mod 3)
+  \fill[WarmGold!22] (0, 0) rectangle (\w, 0.9);
+  \draw[WarmGold!85!black, very thick] (0, 0) rectangle (\w, 0.9);
+  \node[font=\footnotesize\bfseries, color=WarmGold!80!black] at (0.5*\w, 0.56) {113};
+  \node[font=\tiny, color=WarmGold!80!black] at (0.5*\w, 0.22) {$\equiv 2\,(3)$};
+
+  % 114: covered in classical (gcd 6), AND IS the quadratic anchor (1872^2 == 114 mod 2310)
+  \fill[TealAccent!22] (\w, 0) rectangle (2*\w, 0.9);
+  \draw[TealAccent!90!black, very thick] (\w, 0) rectangle (2*\w, 0.9);
+  \node[font=\footnotesize\bfseries, color=TealAccent!85!black] at (1.5*\w, 0.56) {114};
+  \node[font=\tiny, color=TealAccent!85!black] at (1.5*\w, 0.22) {$g=6$};
+
+  % 115..126: shared covered block of length 12
+  \foreach \idx/\val/\gv in {2/115/5, 3/116/2, 4/117/3, 5/118/2, 6/119/7, 7/120/30, 8/121/11, 9/122/2, 10/123/3, 11/124/2, 12/125/5, 13/126/42} {
+    \fill[SoftBg] (\idx*\w, 0) rectangle ({(\idx+1)*\w}, 0.9);
+    \draw[NavyBlue!55] (\idx*\w, 0) rectangle ({(\idx+1)*\w}, 0.9);
+    \node[font=\footnotesize, color=NavyBlue] at ({(\idx+0.5)*\w}, 0.56) {\val};
+    \node[font=\tiny, color=MutedGray] at ({(\idx+0.5)*\w}, 0.22) {$g=\gv$};
+  }
+
+  % 127: coprime escape!
+  \fill[red!8] (14*\w, 0) rectangle (15*\w, 0.9);
+  \draw[red!65!black, thick] (14*\w, 0) rectangle (15*\w, 0.9);
+  \node[font=\footnotesize\bfseries, color=red!70!black] at (14.5*\w, 0.56) {127};
+  \node[font=\tiny\bfseries, color=red!70!black] at (14.5*\w, 0.22) {$g=1$};
+
+  % Top brace: Classical covering from x = 113 (length 13)
+  \draw[decorate, decoration={brace, amplitude=4pt}, WarmGold!85!black, thick]
+    (\w, 1.05) -- (14*\w, 1.05)
+    node[midway, above=4pt, font=\footnotesize\bfseries\color{WarmGold!85!black}]
+      {Classical extremal shift $x = 113$ ($\notin \QR(3)$): covers $13$ consecutive integers ($114 \dots 126$)};
+
+  % Bottom brace: Quadratic covering from 1872^2 == 114 (length 12)
+  \draw[decorate, decoration={brace, amplitude=4pt, mirror}, TealAccent!90!black, thick]
+    (2*\w, -0.15) -- (14*\w, -0.15)
+    node[midway, below=5pt, font=\scriptsize\bfseries\color{TealAccent!90!black}, align=center]
+      {Quadratic shift $1872^2 \equiv 108^2 \equiv 114 \pmod{2310}$ ($\in \QR(2310)$):\\covers $12$ consecutive integers ($115 \dots 126$)};
+
+  % Pointer arrow to blocked anchor 113 placed cleanly on bottom-left with zero overlap
+  \draw[-{Latex[length=1.8mm]}, WarmGold!85!black, thick] (0.5*\w, -0.55) -- (0.5*\w, -0.04);
+  \node[font=\scriptsize\bfseries, color=WarmGold!80!black, align=center] at (0.5*\w, -0.92) {Blocked\\(NQR mod 3)};
+\end{tikzpicture}
+\caption{Anatomy of the first primorial separation at $P_5 = 2310$. The unique classical extremal shifts modulo $2310$ are $x = 113$ and its reflection $2183$, both $\equiv 2 \pmod 3$ and therefore unreachable by $a^2$. Stepping one unit right lands on $114 \equiv 108^2 \equiv 1872^2 \pmod{2310} \in \QR(2310)$, truncating the run to length $\Jsq(2310) = 12$ before the coprime escape at $127$.}
+\label{fig:sep-2310}
+\end{figure}
+
+Table~\ref{tab:jacobsthal} tracks the separation across the first seven primorials $P_1,\dots,P_7$. Once the square-residue density falls below $15\%$, the gap $j(P_k)-1 - \Jsq(P_k)$ opens and remains positive ($1$ at $P_5$, $4$ at $P_6$, $3$ at $P_7$), while $\Jsq(P_k)$ strictly exceeds the $a=1$ lower bound $p_{k+1}-2$ at the computed indices $k \in \{5, 6, 7\}$ (Theorem~\ref{thm:quad-jac-general}(iii) proves the general non-strict bound $\Jsq(P_k) \ge p_{k+1}-2$ for all $k \ge 0$).
+
+\begin{table}[!ht]
+\centering
+\caption{Exact values of $\Jsq(P_k)$ versus $j(P_k)-1$ and $p_{k+1}-2$ for primorials $P_1,\dots,P_7$, with smallest witnesses and square-residue density $|\QR(P_k)|/P_k$ (\texttt{scripts/verify\_09\_mirror\_lorentzian.py}).}
+\label{tab:jacobsthal}
+\footnotesize\renewcommand{\arraystretch}{0.92}
+\begin{tabular}{@{}rrrrrrrrr@{}}
+\toprule
+$k$ & $P_k$ & $p_{k+1}-2$ & $\Jsq(P_k)$ & $j(P_k)-1$ & Gap & Least $a$ & Least $x$ & $|\QR(P_k)|/P_k$ \\
+\midrule
+1 & 2 & 1 & 1 & 1 & 0 & 1 & 1 & 100.00\% \\
+2 & 6 & 3 & 3 & 3 & 0 & 1 & 1 & 66.67\% \\
+3 & 30 & 5 & 5 & 5 & 0 & 1 & 1 & 40.00\% \\
+4 & 210 & 9 & 9 & 9 & 0 & 1 & 1 & 22.86\% \\
+\textbf{5} & \textbf{2{,}310} & \textbf{11} & \textbf{12} & \textbf{13} & \textbf{1} & \textbf{108} & \textbf{113} & \textbf{12.47\%} \\
+6 & 30{,}030 & 15 & 17 & 21 & 4 & 263 & 9{,}439 & 6.71\% \\
+7 & 510{,}510 & 17 & 22 & 25 & 3 & 1{,}362 & 217{,}127 & 3.55\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ============================================================================
+\section{Formal Verification Ledger and Open Directions}
+\label{sec:lean}
+% ============================================================================
+
+Every exact algebraic, combinatorial, bijective, divisibility, phase-transition, and modulus-$2310$ separation theorem in Sections~\ref{sec:mirror}--\ref{sec:jacobsthal} (apart from the analytic asymptotic Theorem~\ref{thm:L-asymptotic} and the number-field splitting remark in Theorem~\ref{thm:biquad-fermat}(i), as noted in Section~\ref{sec:intro}) is machine-checked in Lean~4.36, as mapped below.
+
+\begin{leanbox}[Lean 4 Verification Ledger: \texttt{LegendreConjecture.MirrorLorentzianLayers}]
+{\footnotesize\raggedright Compiled with the repository's strict linter options (\texttt{-DrelaxedAutoImplicit=false}, \texttt{-Dweak.linter.\allowbreak mathlibStandardSet=true}, \texttt{-Dweak.linter.style.header=false}): zero errors, zero warnings, zero \texttt{sorry}, zero \texttt{native\_decide}, and standard axioms \texttt{[propext, Classical.choice, Quot.sound]} only.\par}
+
+\smallskip
+\noindent\renewcommand{\arraystretch}{0.92}\begin{tabularx}{\linewidth}{@{}>{\footnotesize}l>{\footnotesize\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Paper Result} & \textbf{Lean 4 Declaration(s)} \\
+\midrule
+Thm.~\ref{thm:mirror-basics}(i)--(iii) & \lean{mirror\_involution}, \lean{mirror\_mem\_legendre}, \lean{mirror\_add\_self}, \lean{mirror\_add\_eq\_C\_of\_mem}, \lean{mirror\_product\_identity}, \lean{mirror\_gcd\_eq} \\
+Thm.~\ref{thm:mirror-basics}(iv)--(v) & \lean{mirror\_gcd\_prime\_one\_mod\_four}, \lean{mirror\_gcd\_pair\_count} \\
+Thm.~\ref{thm:sharp-gcd} & \lean{mirror\_max\_gcd\_bound}, \lean{mirror\_max\_gcd\_equality\_family}, \lean{mirror\_max\_gcd\_equality\_iff} \\
+Thm.~\ref{thm:biquad-fermat}(i)--(ii) & \lean{mirror\_biquadratic\_splitting}, \lean{mirror\_fermat\_slice\_composite} \\
+Thm.~\ref{thm:lorentz-structure}(i)--(iii) & \lean{lorentz\_layer\_bijection}, \lean{lorentz\_layer\_size\_le\_sqrt}, \lean{lorentz\_layer\_two\_eq\_fermat\_mirrors} \\
+Thm.~\ref{thm:lorentz-structure}(iv)--(v) & \lean{mirror\_products\_eq\_pronic\_layer\_one},\newline \lean{lorentz\_multiplicity\_eq\_divisors} \\
+Thm.~\ref{thm:L-exact}(i)--(iv) & \lean{lorentz\_row\_layer\_interval}, \lean{lorentz\_phase\_transition\_merge}, \lean{lorentz\_occupied\_layers\_exact} \\
+Thm.~\ref{thm:quad-jac-general}(i)--(iii) & \lean{quadCovered\_imp\_classicalCovered}, \lean{quadCovered\_one\_iff}, \lean{quadCovered\_arbitrarily\_large\_gap}, \lean{quadCovered\_primorial\_lower} \\
+Thm.~\ref{thm:sep-2310} & \lean{quad\_jacobsthal\_strict\_separation\_2310} (Lean proves $\subseteq\{113,2183\}$ and witness $113$; replay also checks witness $2183$) \\
+\midrule
+Thm.~\ref{thm:L-asymptotic} & Analytic paper theorem (van der Corput $B$-process on Lean-verified~\eqref{eq:L-exact}) \\
+\bottomrule
+\end{tabularx}
+\end{leanbox}
+
+\paragraph{Outlook.}
+Three natural directions emerge from this work:
+\begin{enumerate}[itemsep=1pt,topsep=2pt]
+  \item \emph{Asymptotic growth of $\Jsq(P_k)$:} Known bounds give $k\frac{\log k\log\log\log k}{\log\log k} \ll j(P_k) \ll (k\log k)^2$~\cite{Iwaniec1978,FGKMT2018}. Since $|\QR(P_k)|/P_k = 2^{-(k-1)}\prod_{i=2}^k (1+p_i^{-1}) = 2^{-(1+o(1))k}$ decays exponentially in $k$, we ask whether $\Jsq(P_k)/j(P_k) \to 0$ as $k \to \infty$, quantifying the exact sieve gain of square-anchored intervals.
+  \item \emph{Sharp error term for $L(n)$:} Theorem~\ref{thm:L-asymptotic} applies van der Corput's $(\frac{1}{2},\frac{1}{2})$ test to give $O(n^{2/3}\log n)$~\cite{GK1991,Vaaler1985}; sharper exponent pairs lower $2/3$, while Table~\ref{tab:L-asymp} points toward $O(n^{1/2+\varepsilon})$.
+  \item \emph{Iterated pronic lifting:} Iterating $n \mapsto P_n = n(n+1)$ via Theorem~\ref{thm:lorentz-structure}(iv) embeds the mirror pairs of $I_n$ into layer $r=1$ of $I_{P_n}$, forming a recursive tower of Legendre intervals whose ground layers inherit the mirror-GCD arithmetic below.
+\end{enumerate}
+
+{\small
+\begin{thebibliography}{9}
+\setlength{\itemsep}{1pt}
+\bibitem{GK1991}
+S.~W. Graham and G.~Kolesnik, \emph{Van der Corput's Method of Exponential Sums}, LMS Lecture Note Series, vol.~126, Cambridge Univ.\ Press, 1991.
+
+\bibitem{Iwaniec1978}
+H.~Iwaniec, On the problem of Jacobsthal, \emph{Demonstratio Math.} \textbf{11} (1978), 225--231.
+
+\bibitem{FGKMT2018}
+K.~Ford, B.~Green, S.~Konyagin, J.~Maynard, and T.~Tao, Long gaps between primes, \emph{J. Amer. Math. Soc.} \textbf{31} (2018), 65--105.
+
+\bibitem{Vaaler1985}
+J.~D. Vaaler, Some extremal functions in Fourier analysis, \emph{Bull. Amer. Math. Soc. (N.S.)} \textbf{12} (1985), 183--216.
+\end{thebibliography}
+}
+
+\end{document}

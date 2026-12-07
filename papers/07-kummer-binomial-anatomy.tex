@@ -1,0 +1,690 @@
+\documentclass[11pt]{article}
+\usepackage{legendre-paper}
+
+\papernumber{07}
+\runningtitle{Kummer Carry-Split Anatomy of $\binom{n^2+2n}{2n}$}
+\leanmodule{LegendreConjecture.KummerBinomialAnatomy}
+\reproscript{scripts/verify\_07\_kummer\_binomial.py}
+\hypersetup{pdftitle={Exact Kummer Carry-Split Anatomy and Elementary Zero-Epsilon Large-Prime-Factor Mass in Legendre Intervals}}
+\setlength{\headheight}{25pt}
+\addtolength{\topmargin}{-11pt}
+\addtolength{\textheight}{18pt}
+\setlength{\parskip}{2pt}
+\setlist[itemize]{itemsep=1pt,topsep=2.5pt}
+\setlist[enumerate]{itemsep=1pt,topsep=2.5pt}
+
+\begin{document}
+
+\makebreakthroughtitle
+  {Exact Kummer Carry-Split Anatomy of $\binom{n^2+2n}{2n}$ and Elementary Zero-Epsilon Large-Prime-Factor Mass in $I_n$}
+  {Three-Regime $p$-adic Structure, Identical $\theta(2n)$-Cancellation, and an All-$n$ Erd\H{o}s-Constant Bound on $P^+(I_n)$}
+  {Erd\H{o}s's celebrated 1932 proof of Bertrand's postulate dissects the prime factorization of the central binomial coefficient $\binom{2n}{n}$. We perform the analogous---yet structurally far richer---exact $p$-adic dissection of the \emph{Legendre binomial coefficient} $B_n := \binom{n^2+2n}{2n} = \frac{1}{(2n)!}\prod_{m \in I_n} m$, where $I_n = (n^2, (n+1)^2) \cap \N = (n^2, n^2+2n]$. Splitting Kummer's carry count into its first-order carry $c_1(n,p) \in \{0,1\}$ and higher carries $v_{\mathrm{hi}}(n,p) := v_p(B_n) - c_1(n,p)$ reveals an exact three-regime anatomy: large primes $p > 2n$ satisfy $v_p(B_n) \in \{0,1\}$, and those dividing $B_n$ correspond bijectively via $m \mapsto P^+(m)$ to the non-$2n$-smooth integers $S_n := \{m \in I_n : P^+(m) > 2n\} \subseteq I_n$; mid-regime primes $n < p \le 2n$ satisfy $v_p(B_n) = 1 \iff 2p - 2n \le (n^2 \bmod p)$, with sharp arithmetic edge exclusions at $p = n+1$ and $p = 2n-1$ ($n \ge 4$, unique exception $(3,5)$) and a forced-divisibility band $p = n+a$ for $a \ge 2$ and $a^2 - a < n$; and small primes $p \le n$ obey the strict prime-power bound $p^{v_p(B_n)} \le n^2 + 2n - 1$. Crucially, isolating $c_1(n,p)$ cancels Chebyshev's $\theta(2n)$ \emph{identically}, yielding $\log B_n \le \theta(P^+(I_n)) + E(n)$ with $E(n) = O(n^{2/3}\log n)$ proved purely from unit-width spacing of square multiples $jp^2 \in I_n$. Combining a three-band carry split with Erd\H{o}s's elementary $\theta(x) \le (\log 4)\,x$ and a degree-$12$ positive polynomial certificate at $s = n^{1/12} \ge 2$ drops the analytic threshold to $n \ge 4096$, uniting with the repository's kernel-checked prefix to establish the \emph{zero-epsilon} bound $P^+(I_n) > (\log 2)^{-1} n \log n$ for \emph{every} integer $n \ge 1$, alongside $|S_n| > n/2$ for $n \ge 4096$ and $|S_n| \ge (1-\varepsilon)n$ asymptotically. Every theorem is formally verified in Lean~4.36 with zero \texttt{sorry} and standard axioms only.}
+
+% ==============================================================================
+\section{Introduction: From Bertrand's \texorpdfstring{$\binom{2n}{n}$}{C(2n,n)} to Legendre's \texorpdfstring{$\binom{n^2+2n}{2n}$}{C(n\^{}2+2n,2n)}}
+\label{sec:intro}
+
+In 1932, a nineteen-year-old Paul Erd\H{o}s~\cite{erdos1932} gave his iconic elementary proof of Bertrand's postulate by analyzing the prime factorization of the central binomial coefficient $\binom{2n}{n} = \frac{1}{n!}\prod_{m=n+1}^{2n} m$. Three clean features made Erd\H{o}s's argument work:
+\begin{enumerate}[leftmargin=2.2em]
+  \item Every prime $p$ satisfies $p^{v_p(\binom{2n}{n})} \le 2n$ by Kummer's carry theorem~\cite{kummer1852}, and every prime $p > \sqrt{2n}$ divides $\binom{2n}{n}$ at most once.
+  \item For $n \ge 3$, every prime in the ``desert'' $(\frac{2}{3}n, n]$ has $v_p(\binom{2n}{n}) = 0$ (the sole smaller exception is $n=2$, $p=2$ with $v_2(\binom{4}{2}) = 1$), leaving a visible gap below the target interval $(n, 2n]$.
+  \item Because $\binom{2n}{n} \ge 4^n/(2n)$ grows exponentially while the primorial bound $\prod_{p \le x} p \le 4^x$ suppresses small primes $p \le \frac{2}{3}n$ by $4^{2n/3}$, the remaining logarithmic mass forces a prime in $(n, 2n]$.
+\end{enumerate}
+
+For Legendre's conjecture---the existence of a prime in the open square interval
+\[
+  I_n := (n^2, (n+1)^2) \cap \N = \{n^2 + 1, n^2 + 2, \dots, n^2 + 2n\}
+\]
+of length $2n$---the natural binomial analogue is the \emph{Legendre binomial coefficient}
+\begin{equation}\label{eq:Bn-def}
+  B_n := \binom{n^2 + 2n}{2n} = \frac{1}{(2n)!} \prod_{m \in I_n} m.
+\end{equation}
+Superficially, $B_n$ behaves very differently from $\binom{2n}{n}$: its logarithm grows \emph{superlinearly},
+\[
+  \log B_n = 2n \log n + (2 - 2\log 2)\,n - \tfrac{1}{2}\log(4\pi n) + 2 + O(n^{-1}),
+\]
+whereas the denominator $(2n)!$ is supported on primes $p \le 2n$, whose Chebyshev weight $\theta(2n) \sim 2n$ is only linear in $n$. Yet a naive Erd\H{o}s-style dissection of $B_n$ runs into two immediate obstacles:
+\begin{itemize}[leftmargin=2em]
+  \item Bounding each small prime $p \le n$ naively by $p^{v_p(B_n)} \le n^2 + 2n$ gives $\sum_{p \le n} v_p(B_n)\log p \le \pi(n)\log(n^2+2n) \sim 2n$, which is already \emph{linear} in $n$ and overwhelms the delicate positive linear drift $(2 - 2\log 2)\,n \approx 0.6137\,n$ of $\log B_n$.
+  \item Estimating the rough part $R_n := \prod_{p \mid B_n,\, p > 2n} p$ via $\log R_n \ge \log B_n - \sum_{p \le 2n} v_p(B_n)\log p$ and then discarding the lower endpoint in $\log R_n \le \theta(P^+(I_n))$ loses another full $\theta(2n) \sim 2n$ (or $(4\log 2)\,n \approx 2.773\,n$ using Chebyshev's elementary bound $\theta(2n) \le 2n\log 4$).
+\end{itemize}
+Both losses destroy the positive linear term $(2 - 2\log 2)n$, degrading the Erd\H{o}s-primorial ($\theta(x) \le (\log 4)\,x$) bound on the largest prime factor $P^+(I_n) := \max_{m \in I_n} P^+(m)$ to $(1-\varepsilon)(\log 2)^{-1} n \log n$ with an awkward $\varepsilon > 0$ loss.
+
+\begin{intuitionbox}[Why the Kummer Carry-Split Cancels $\theta(2n)$ Identically]
+By Kummer's theorem, $v_p(B_n)$ counts the base-$p$ carries in the addition $n^2 + 2n$. Rather than grouping $B_n$ by prime size alone, split $v_p(B_n)$ \emph{horizontally by digit position}:
+\[
+  v_p(B_n) = c_1(n, p) + v_{\mathrm{hi}}(n, p), \qquad c_1(n, p) := \left\lfloor\frac{n^2+2n}{p}\right\rfloor - \left\lfloor\frac{n^2}{p}\right\rfloor - \left\lfloor\frac{2n}{p}\right\rfloor \in \{0, 1\}.
+\]
+The first-order carry $c_1(n, p)$ is \emph{at most $1$ for every prime $p$}, whether small ($p \le n$), mid ($n < p \le 2n$), or rough ($p > 2n$). Summing $c_1(n, p)\log p$ over \emph{all} $p \mid B_n$ at once therefore stays inside a \emph{single} Chebyshev sum $\theta(P^+(B_n))$! Meanwhile, the higher-carry remainder $v_{\mathrm{hi}}(n, p)$ vanishes identically for $p > n$ and has total logarithmic weight
+\[
+  E(n) := \sum_{\substack{p \mid B_n \\ p \le n}} v_{\mathrm{hi}}(n, p)\log p = O(n^{2/3}\log n) \ll (2 - 2\log 2)\,n.
+\]
+Equivalently, the $-\theta(2n)$ subtracted in $\log R_n \ge \log B_n - \theta(2n) - E(n)$ and the $-\theta(2n)$ sitting inside $\log R_n \le \theta(P^+(I_n)) - \theta(2n)$ \textbf{cancel identically}, preserving the full positive linear surplus $(2 - 2\log 2)\,n > 0$ and delivering a \emph{zero-epsilon} bound $P^+(I_n) > (\log 2)^{-1} n \log n$!
+\end{intuitionbox}
+
+\subsection{Summary of Main Results}
+
+Throughout this paper, let $N := n^2 + 2n$, let $B_n := \binom{N}{2n}$, let
+\[
+  S_n := \{m \in I_n : \exists p \text{ prime},\; p > 2n \text{ and } p \mid m\}, \qquad
+  R_n := \prod_{\substack{p \mid B_n \\ p > 2n}} p,
+\]
+and let $P^+(m)$ denote the largest prime factor of $m$ (with $P^+(m) = 0$ for $m \le 1$) and $P^+(I_n) := \max_{m \in I_n} P^+(m)$.
+
+\begin{keyresult}[Headline Results of Breakthrough 07]
+All finite structural, carry-split, cutoff, and all-$n$ lower-bound theorems below are proved elementarily and formally verified in Lean~4.36 (module \texttt{KummerBinomialAnatomy}) with zero \texttt{sorry} and standard axioms only (while big-$O$ asymptotic summaries such as $E(n) = O(n^{2/3}\log n)$ are immediate paper corollaries of the Lean-verified pointwise cutoff bounds).
+\begin{enumerate}[leftmargin=2em]
+  \item \textbf{Exact Three-Regime $p$-adic Anatomy (Theorems~\ref{thm:rough}, \ref{thm:mid}, \ref{thm:small} and Corollary~\ref{thm:mid-edges}).} For every $n \ge 1$:
+  \begin{itemize}
+    \item \emph{Rough regime ($p > 2n$):} $v_p(B_n) \in \{0,1\}$, $v_p(B_n) = 1 \iff \exists! m \in I_n,\; p \mid m$, $R_n$ is squarefree, and $m \mapsto P^+(m)$ is a bijection $S_n \xrightarrow{\sim} \{p \mid B_n : p > 2n\}$.
+    \item \emph{Mid regime ($n < p \le 2n$):} $v_p(B_n) = |\{m \in I_n : p \mid m\}| - 1 \in \{0,1\}$ and $v_p(B_n) = 1 \iff 2p - 2n \le (n^2 \bmod p)$. In particular: $v_{n+1}(B_n) = 0$ whenever $n+1$ is prime; $v_{n+a}(B_n) = 1$ for every prime $p = n+a$ with $a \ge 2$ and $a^2 - a < n$; and $v_{2n-1}(B_n) = 0$ for every prime $2n-1$ with $n \ge 4$, with the unique exception $(n,p) = (3,5)$.
+    \item \emph{Small regime ($p \le n$):} $p^{v_p(B_n)} \le n^2 + 2n - 1$ strictly.
+  \end{itemize}
+  \item \textbf{Carry-Split, $O(n^{2/3}\log n)$ Higher-Carry Bound, and $\theta(2n)$-Cancellation (Proposition~\ref{thm:carry-split} and Theorems~\ref{thm:higher-carry}, \ref{thm:theta-cancel}).}
+  Every $n \ge 2$ and $L \ge 1$ with $L^3 > n^2 + 2n$ satisfy
+  \[
+    E(n) \le \pi(L)\log(n^2+2n) + \left\lfloor\frac{n^2+2n}{L^2}\right\rfloor \log n,
+  \]
+  and every $n \ge 1$ satisfies $\log B_n \le \theta(P^+(I_n)) + E(n)$ with $P^+(B_n) = P^+(I_n)$.
+  \item \textbf{All-$n$ Zero-Epsilon Erd\H{o}s-Constant Bound and Non-$2n$-Smooth Density (Corollary~\ref{thm:rough-mass} and Theorem~\ref{thm:Pmax-all}).}
+  For \emph{every} integer $n \ge 1$,
+  \[
+    P^+(I_n) > \frac{1}{\log 2}\, n \log n \approx 1.442695\, n \log n.
+  \]
+  Moreover, for every $n \ge 4096$, $\log R_n > 2n\log n - (4\log 2)\,n$ and $|S_n| > n/2$, and for every $\varepsilon > 0$, $|S_n| \ge (1 - \varepsilon)\,n$ for all sufficiently large $n$.
+\end{enumerate}
+\end{keyresult}
+
+Notice how sharp our elementary analytic threshold is: by upgrading the two-band higher-carry bound to a three-band split ($p \le M$, $M < p \le L$, $L < p \le n$ with $M = \lfloor\sqrt{n+2}\rfloor + 1$, $L_1 \approx 1.001\,n^{2/3}$, $L = 2L_1$), the elementary analytic regime holds for all $n \ge 4096 = 2^{12}$ via a single explicit degree-$12$ polynomial certificate $P(2+u) > 0$ at $s = n^{1/12} \ge 2$. Since \lean{LegendreConjecture.legendreThrough\_4096} already certifies a prime $p \in I_n$ for every $1 \le n \le 4096$, and $p > n^2 > (\log 2)^{-1} n \log n$ follows immediately from $n < 2^n$, the analytic and finite regimes meet with \emph{zero gap} at $n = 4096$.
+
+% ==============================================================================
+\section{Exact Three-Regime \texorpdfstring{$p$}{p}-adic Anatomy of \texorpdfstring{$B_n$}{Bn}}
+\label{sec:anatomy}
+
+We begin with the elementary uniqueness property for prime factors exceeding the square root $n$, followed by the carry-split identity that unifies all three regimes.
+
+\begin{lemma}[Unique Large Prime Factor]
+\label{lem:unique-large}
+Let $n \ge 0$ and $m \in I_n = (n^2, n^2 + 2n]$.
+\begin{enumerate}[label=(\alph*)]
+  \item For every prime $q > n$, $v_q(m) \le 1$.
+  \item If $p_1, p_2 > n$ are primes with $p_1 \mid m$ and $p_2 \mid m$, then $p_1 = p_2$.
+\end{enumerate}
+In particular, if $m \in I_n$ has a prime factor $p > n$, then $P^+(m) = p$.
+\end{lemma}
+
+\begin{proof}
+Since $m \in I_n$, we have $0 < n^2 < m \le n^2 + 2n < (n+1)^2$.
+For~(a), if $v_q(m) \ge 2$, then $q^2 \mid m$ and hence $(n+1)^2 \le q^2 \le m < (n+1)^2$, a contradiction.
+For~(b), if $p_1 \ne p_2$, then $\gcd(p_1, p_2) = 1$, so $p_1 p_2 \mid m$ and hence $(n+1)^2 \le p_1 p_2 \le m < (n+1)^2$, again a contradiction.
+Finally, if $p > n$ is prime and $p \mid m$, then every prime $q \mid m$ either satisfies $q \le n < p$ or $q > n$, in which case $q = p$ by~(b); hence $P^+(m) = p$.
+\end{proof}
+
+\begin{proposition}[Kummer Carry-Split Identity]
+\label{thm:carry-split}
+For every $n \ge 0$ and every prime $p$, define
+\[
+  c_1(n, p) := \left\lfloor\frac{n^2+2n}{p}\right\rfloor - \left\lfloor\frac{n^2}{p}\right\rfloor - \left\lfloor\frac{2n}{p}\right\rfloor,
+  \qquad
+  v_{\mathrm{hi}}(n, p) := v_p(B_n) - c_1(n, p).
+\]
+Then:
+\begin{enumerate}[label=(\alph*)]
+  \item $c_1(n, p) = \mathbf{1}_{\{p \,\le\, (2n \bmod p) + (n^2 \bmod p)\}} \in \{0, 1\}$.
+  \item $v_p(B_n) = c_1(n, p) + v_{\mathrm{hi}}(n, p)$, where (taking $\operatorname{natlog}_p(0) := 0$ and $\operatorname{natlog}_p(N) := \lfloor\log_p N\rfloor$ for $N \ge 1$)
+  \[
+    v_{\mathrm{hi}}(n, p) = \#\bigl\{i \in [2, \operatorname{natlog}_p(n^2+2n)] : p^i \le (2n \bmod p^i) + (n^2 \bmod p^i)\bigr\}.
+  \]
+  \item Whenever $p > n$, we have $v_{\mathrm{hi}}(n, p) = 0$ and hence $v_p(B_n) = c_1(n, p)$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Part~(a) follows immediately from the Euclidean division identity
+$\lfloor(a+b)/p\rfloor = \lfloor a/p\rfloor + \lfloor b/p\rfloor + \mathbf{1}_{\{p \le (a\bmod p)+(b\bmod p)\}}$
+applied to $a = n^2$ and $b = 2n$.
+For~(b), Kummer's theorem (in Mathlib, \lean{Nat.factorization\_choose'}) states that for $b = \lfloor\log_p(n^2+2n)\rfloor$,
+\[
+  v_p(B_n) = v_p\!\left(\binom{n^2 + 2n}{2n}\right)
+  = \#\bigl\{i \in [1, b] : p^i \le (2n \bmod p^i) + (n^2 \bmod p^i)\bigr\}.
+\]
+If $b = 0$, then $n^2 + 2n < p$, so all three quotients in $c_1(n,p)$ vanish and both sides equal $0$. If $b \ge 1$, peeling off $i = 1$ from $[1, b] = \{1\} \sqcup [2, b]$ yields $v_p(B_n) = c_1(n,p) + \#\{i \in [2, b] : \cdots\}$, establishing~(b) with no natural-number underflow.
+For~(c), if $p > n$, then $p \ge n+1$, so $p^2 \ge (n+1)^2 > n^2 + 2n$, whence $b = \lfloor\log_p(n^2+2n)\rfloor \le 1$ and the index set $[2, b]$ is empty.
+\end{proof}
+
+With Proposition~\ref{thm:carry-split} in hand, the exact anatomy across all three prime regimes unfolds rapidly.
+
+\begin{theorem}[Rough Regime, $p > 2n$]
+\label{thm:rough}
+Let $n \ge 1$. For every prime $p > 2n$:
+\begin{enumerate}[label=(\alph*)]
+  \item $v_p(B_n) \in \{0, 1\}$, and $v_p(B_n) = 1$ if and only if there exists a unique $m \in I_n$ with $p \mid m$.
+  \item The rough product $R_n = \prod_{p \mid B_n,\, p > 2n} p$ is squarefree and equals $\prod_{p \mid B_n,\, p > 2n} p^{v_p(B_n)}$.
+  \item The map $m \mapsto P^+(m)$ is a bijection from $S_n$ onto $\{p \in \operatorname{primeFactors}(B_n) : p > 2n\}$. Consequently, $|S_n| = \#\{p \mid B_n : p > 2n\}$ and $\prod_{m \in S_n} P^+(m) = R_n$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Since $p > 2n \ge n$, Proposition~\ref{thm:carry-split}(c) gives $v_p(B_n) = c_1(n,p) \in \{0,1\}$. Because $\lfloor 2n/p \rfloor = 0$, we have
+\[
+  v_p(B_n) = \left\lfloor\frac{n^2+2n}{p}\right\rfloor - \left\lfloor\frac{n^2}{p}\right\rfloor
+  = \#\{m \in I_n : p \mid m\}.
+\]
+Thus $v_p(B_n) = 1$ iff $\{m \in I_n : p \mid m\}$ is a singleton, proving~(a). Part~(b) follows because $R_n$ is a product of distinct primes and every prime $p > 2n$ dividing $B_n$ has $v_p(B_n) = 1$.
+
+For~(c), take $m \in S_n$, so $m \in I_n$ is divisible by some prime $p > 2n$. By Lemma~\ref{lem:unique-large}, $P^+(m) = p$. Since any two distinct elements of $I_n$ differ by at most $2n - 1 < p$, $m$ is the unique multiple of $p$ in $I_n$; by~(a), $v_p(B_n) = 1$, so $p \in \operatorname{primeFactors}(B_n)$ with $p > 2n$. Injectivity follows from the same spacing argument: if $P^+(m_1) = P^+(m_2) = p > 2n$, then $p \mid |m_1 - m_2| < 2n < p$, so $m_1 = m_2$. Surjectivity: if $p \mid B_n$ with $p > 2n$, then $v_p(B_n) = 1$, so~(a) supplies $m \in I_n$ with $p \mid m$; hence $m \in S_n$ and $P^+(m) = p$ by Lemma~\ref{lem:unique-large}.
+\end{proof}
+
+\begin{theorem}[Mid Regime, $n < p \le 2n$]
+\label{thm:mid}
+For every $n \ge 1$ and every prime $p$ with $n < p \le 2n$:
+\[
+  v_p(B_n) = \#\{m \in I_n : p \mid m\} - 1 \le 1,
+  \qquad\text{and}\qquad
+  v_p(B_n) = 1 \iff 2p - 2n \le (n^2 \bmod p).
+\]
+\end{theorem}
+
+\begin{proof}
+Since $n < p \le 2n$, we have $\lfloor 2n/p \rfloor = 1$ and $(2n \bmod p) = 2n - p$. By Proposition~\ref{thm:carry-split}(c),
+\[
+  v_p(B_n) = c_1(n,p) = \left(\left\lfloor\frac{n^2+2n}{p}\right\rfloor - \left\lfloor\frac{n^2}{p}\right\rfloor\right) - 1
+  = \#\{m \in I_n : p \mid m\} - 1 \le 1.
+\]
+Moreover, by Proposition~\ref{thm:carry-split}(a), $v_p(B_n) = 1$ iff $p \le (2n - p) + (n^2 \bmod p)$, which rearranges in $\N$ (since $2n < 2p$) to $2p - 2n \le (n^2 \bmod p)$.
+\end{proof}
+
+Unlike Erd\H{o}s's central binomial coefficient $\binom{2n}{n}$---which has a complete desert $(\frac{2}{3}n, n]$ of zero valuations for $n \ge 3$---the mid regime $(n, 2n]$ of $B_n$ has a striking \emph{quadratic-residue window}: as $p = \alpha n$ ranges over $(n, 2n]$, the condition $n^2 \bmod p \ge 2p - 2n$ occupies a residue fraction of
+\[
+  1 - \frac{2p - 2n}{p} = \frac{2}{\alpha} - 1,
+\]
+dropping from $1$ near $p = n^+$ to $0$ near $p = 2n^-$. Under the heuristic that $\{n^2/p\}$ is equidistributed as $p$ varies across $(n, 2n]$ (a prime-weighted discrepancy estimate such as that in \texttt{docs/\allowbreak 07-prime-\allowbreak factors-\allowbreak in-the-\allowbreak square-\allowbreak strip.md} is required to make this rigorous), this predicts a mid-regime logarithmic mass of
+\[
+  \sum_{n < p \le 2n} v_p(B_n)\log p \approx \left(\int_1^2 \left(\frac{2}{\alpha} - 1\right) d\alpha\right) n = (2\log 2 - 1)\,n \approx 0.386294\,n.
+\]
+Our rigorous proofs below do not rely on this heuristic at all. At the two edges of $(n, 2n]$, however, the arithmetic of $n^2 \bmod p$ becomes completely deterministic.
+
+\begin{corollary}[Exact Mid-Regime Edge Laws]
+\label{thm:mid-edges}
+\begin{enumerate}[label=(\alph*)]
+  \item \textbf{Lower exclusion:} For every $n \ge 1$, if $n + 1$ is prime, then $v_{n+1}(B_n) = 0$.
+  \item \textbf{Forced band:} For every $a \ge 2$ and $n > a^2 - a$, if $p = n + a$ is prime, then $v_p(B_n) = 1$.
+  \item \textbf{Upper exclusion and unique exception:} For every $n \ge 2$ such that $p = 2n - 1$ is prime,
+  \[
+    v_{2n-1}(B_n) = 1 \iff n = 3.
+  \]
+  In particular, $v_{2n-1}(B_n) = 0$ for all $n \ge 4$ with $2n-1$ prime, while $(n, p) = (3, 5)$ is the unique exception ($B_3 = \binom{15}{6} = 5005 = 5 \cdot 7 \cdot 11 \cdot 13$).
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+For~(a), $n^2 = (n-1)(n+1) + 1$ gives $n^2 \bmod (n+1) = 1 < 2 = 2(n+1) - 2n$, so $v_{n+1}(B_n) = 0$ by Theorem~\ref{thm:mid}. (Equivalently, the only multiple of $n+1$ in $I_n$ is $n(n+1)$, as $(n+1)^2 \notin I_n$.)
+
+For~(b), since $a \ge 2$ we have $2a \le a^2$, hence $a \le a^2 - a < n$, so $p = n+a$ satisfies $n < p < 2n$. The identity $n^2 = (n-a)(n+a) + a^2$ together with $a^2 < n + a = p$ implies $n^2 \bmod p = a^2$. Since $a \ge 2$, $2p - 2n = 2a \le a^2 = n^2 \bmod p$, so Theorem~\ref{thm:mid} forces $v_p(B_n) = 1$.
+
+For~(c), let $p = 2n - 1$ be prime with $n \ge 2$. Then $2p - 2n = 2n - 2 = p - 1$. By Theorem~\ref{thm:mid}, $v_p(B_n) = 1$ iff $n^2 \bmod p = p - 1$, i.e., $p \mid (n^2 + 1)$. Multiplying by $4$ gives
+\[
+  4(n^2 + 1) = (2n - 1)(2n + 1) + 5,
+\]
+so $p \mid (n^2 + 1)$ implies $p \mid 5$. Since $p = 2n - 1$ is prime and $n \ge 2$, this forces $2n - 1 = 5$, i.e., $n = 3$. Conversely, at $(n, p) = (3, 5)$, $n^2 \bmod 5 = 4 = 2\cdot 5 - 2\cdot 3$, so $v_5(B_3) = 1$. (Remarkably, $(3,5)$ lies at the exact intersection of the forced band $p = n + 2$ with $a^2 - a = 2 < 3$ and the upper edge $p = 2n - 1$!)
+\end{proof}
+
+\begin{theorem}[Small Regime Strict Bound, $p \le n$]
+\label{thm:small}
+For every $n \ge 1$ and every prime $p \le n$,
+\[
+  p^{v_p(B_n)} \le n^2 + 2n - 1.
+\]
+\end{theorem}
+
+\begin{proof}
+By Kummer's bound (\lean{Nat.factorization\_choose\_le\_log}), $v_p(B_n) \le \lfloor\log_p(n^2+2n)\rfloor$, so $p^{v_p(B_n)} \le n^2 + 2n$. Suppose for contradiction that equality $p^{v_p(B_n)} = n^2 + 2n = n(n+2)$ held. Since $2 \le p \le n$, we have $n \ge 2$, so $n$'s least prime factor $q$ divides $n \mid p^{v_p(B_n)}$; hence $q = p$ and $p \mid n \mid 2n$, giving $v_p(2n) \ge 1$. However, the disjointness of carries from powers dividing $k$ (\lean{Nat.factorization\_add\_factorization\_choose\_le\_log}) asserts
+\[
+  1 + v_p(B_n) \le v_p(2n) + v_p(B_n) \le \lfloor\log_p(n^2 + 2n)\rfloor = \lfloor\log_p(p^{v_p(B_n)})\rfloor = v_p(B_n),
+\]
+a contradiction. Thus $p^{v_p(B_n)} \le n^2 + 2n - 1$.
+\end{proof}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[scale=0.92, every node/.style={font=\small}]
+  \node[font=\bfseries\small, text=NavyBlue] at (7.0, 5.45)
+    {Three-Regime Logarithmic Anatomy of $\log B_n = \log\binom{n^2+2n}{2n} \sim 2n\log n + (2 - 2\ln 2)n$};
+
+  % Main first-order strip (y = 2.55..3.95): 100% c_1 carries across [0, 14.0]
+  % Small c_1 (p <= n)
+  \fill[NavyBlue!18, draw=NavyBlue, thick] (0, 2.55) rectangle (5.0, 3.95);
+  \node[align=center, font=\footnotesize\bfseries, text=NavyBlue] at (2.50, 3.45)
+    {Small $c_1$\\($p \le n$)};
+  \node[align=center, font=\scriptsize, text=NavyBlue!90!black] at (2.50, 2.85)
+    {heuristic $\approx 0.459\,n$};
+
+  % Higher-carry cap E(n) stacked ABOVE Small c_1 (p <= n only; excluded from c_1 strip)
+  \fill[WarmGold!28, draw=WarmGold!90!black, thick] (0, 4.08) rectangle (5.0, 4.92);
+  \node[align=center, font=\scriptsize\bfseries, text=WarmGold!75!black] at (2.50, 4.65)
+    {Higher Carries $E(n)$ ($p \le n$)};
+  \node[align=center, font=\scriptsize, text=WarmGold!75!black] at (2.50, 4.30)
+    {$O(n^{2/3}\log n)$, outside $c_1$ strip};
+
+  % Mid regime c_1 (n < p <= 2n)
+  \fill[TealAccent!20, draw=TealAccent, thick] (5.0, 2.55) rectangle (8.6, 3.95);
+  \node[align=center, font=\footnotesize\bfseries, text=TealAccent!90!black] at (6.80, 3.45)
+    {Mid $c_1$\\($n < p \le 2n$)};
+  \node[align=center, font=\scriptsize, text=TealAccent!90!black] at (6.80, 2.85)
+    {heuristic $\approx 0.386\,n$};
+
+  % Large-prime regime c_1 = v_p (p > 2n)
+  \fill[NavyBlue!8, draw=NavyBlue, thick] (8.6, 2.55) rectangle (14.0, 3.95);
+  \node[align=center, font=\footnotesize\bfseries, text=NavyBlue] at (11.30, 3.45)
+    {Large-Prime Part $\log R_n$\\($p > 2n$, $v_p(B_n) \in \{0,1\}$)};
+  \node[align=center, font=\scriptsize, text=NavyBlue!85!black] at (11.30, 2.85)
+    {heuristic $\approx 2n\log n - 0.232\,n$};
+
+  % Clean annotation above Mid+Large-Prime (completely clear of gold cap [0, 5.0])
+  \draw[decorate, decoration={brace, amplitude=4pt, raise=3pt}, thick, TealAccent]
+    (5.0, 4.02) -- (14.0, 4.02)
+    node[midway, yshift=18pt, align=center, font=\scriptsize\bfseries, text=TealAccent!90!black]
+    {No higher carries ($v_{\mathrm{hi}} = 0$ for $p > n$)\\{\normalfont\scriptsize Small $c_1 +$ Mid $c_1 \le \theta(2n) \sim 2n$ ($E(n)$ excluded)}};
+
+  % Lower brace for total first-order strip (y = 2.55..3.95, excluding E(n) cap above)
+  \draw[decorate, decoration={brace, mirror, amplitude=5pt, raise=4pt}, thick, NavyBlue]
+    (0, 2.48) -- (14.0, 2.48)
+    node[midway, yshift=-14pt, font=\footnotesize\bfseries, text=NavyBlue]
+    {First-Order Strip ($c_1$ only): $\sum_{p \mid B_n} c_1(n,p)\log p \le \theta(P^+(I_n)) \implies \log B_n \le \theta(P^+(I_n)) + E(n)$};
+
+  % Regime scale axis below (schematic, aligned at p = n and p = 2n)
+  \draw[->, thick, MutedGray] (0, 0.55) -- (14.0, 0.55) node[right, font=\scriptsize] {$p$};
+  \foreach \x/\lbl in {0/$2$, 1.6/$M\!\sim\!\sqrt{n}$, 3.3/$L_1\!\sim\!n^{2/3}$, 5.0/$n$, 8.6/$2n$, 13.4/$P^+(I_n)$} {
+    \draw[thick, MutedGray] (\x, 0.45) -- (\x, 0.65);
+    \node[below, font=\scriptsize, text=MutedGray] at (\x, 0.42) {\lbl};
+  }
+  \draw[TealAccent, thick] (5.0, 0.55) -- (8.6, 0.55);
+  \draw[dashed, MutedGray!55] (5.0, 0.65) -- (5.0, 1.50);
+  \draw[dashed, MutedGray!55] (8.6, 0.65) -- (8.6, 1.50);
+  \node[above, font=\scriptsize, text=WarmGold!80!black] at (2.45, 0.68) {$v_{\mathrm{hi}} \le 2$};
+  \node[above, font=\scriptsize, text=WarmGold!80!black] at (4.15, 0.68) {$v_{\mathrm{hi}} \le 1$};
+  \node[above, align=center, font=\scriptsize, text=TealAccent!90!black] at (6.80, 0.66)
+    {$n{+}1\text{: }0$,\; $2n{-}1\text{: }0$ ($n{\ge}4$)\\$n{+}a\text{: }1$ ($a{\ge}2,\, a^2{-}a < n$)};
+  \node[above, align=center, font=\scriptsize, text=NavyBlue!85!black] at (11.30, 0.68)
+    {$v_p(B_n) \in \{0,1\}$, bijects onto $S_n$};
+\end{tikzpicture}
+\caption{Three-regime logarithmic anatomy of $B_n = \binom{n^2+2n}{2n}$ aligned horizontally with the prime-size axis $p$ at $p = n$ and $p = 2n$ (schematic, not to linear scale). Splitting $v_p(B_n) = c_1(n,p) + v_{\mathrm{hi}}(n,p)$ keeps every first-order carry $\le 1$ across all three regimes so that $\sum_{p \mid B_n} c_1(n,p)\log p \le \theta(P^+(I_n))$, cancelling $\theta(2n) \sim 2n$ identically and leaving only the $O(n^{2/3}\log n)$ higher-carry error $E(n)$ supported on $p \le n$. Heuristic reference constants: $3 - 2\gamma - 2\ln 2 \approx 0.459$ (small $c_1$) and $2\ln 2 - 1 \approx 0.386$ (mid $c_1$).}
+\label{fig:anatomy}
+\end{figure}
+
+% ==============================================================================
+\section{Elementary \texorpdfstring{$O(n^{2/3}\log n)$}{O(n\^{}(2/3) log n)} Higher-Carry Bounds via Square-Multiple Spacing}
+\label{sec:higher-carry}
+
+Why is the higher-carry sum $E(n) = \sum_{p \le n} v_{\mathrm{hi}}(n,p)\log p$ strictly sublinear in $n$? For primes $p > (n^2+2n)^{1/3}$, only the $i = 2$ digit can carry ($v_{\mathrm{hi}}(n,p) \le 1$), and a carry at $p^2$ forces a multiple $j p^2$ to land inside the short interval $I_n = (n^2, n^2+2n]$. The key geometric observation is that for every fixed cofactor $j \ge 1$, the map $p \mapsto j p^2$ is \emph{so sparse} near $n^2$ that $I_n$ can catch at most \emph{one} integer $p$ per $j$.
+
+\begin{lemma}[Unit-Width Square-Multiple Injectivity]
+\label{lem:sq-mult}
+For every $n \ge 0$ and every $j \ge 1$, there is at most one integer $p \in \N$ such that $j p^2 \in I_n = (n^2, n^2 + 2n]$.
+\end{lemma}
+
+\begin{proof}
+Suppose $j p_1^2, j p_2^2 \in I_n$ with $p_1 < p_2$, so $p_2 \ge p_1 + 1$. Since $j \ge 1$ and $j p_1^2 > n^2$, we have
+\[
+  (2 j p_1)^2 = 4 j^2 p_1^2 \ge 4 j p_1^2 > 4 n^2 = (2n)^2,
+\]
+whence $2 j p_1 > 2n$ (i.e., $2 j p_1 \ge 2n + 1$). Therefore
+\[
+  j p_2^2 \ge j (p_1 + 1)^2 = j p_1^2 + 2 j p_1 + j > n^2 + 2n + 1 > n^2 + 2n,
+\]
+contradicting $j p_2^2 \le n^2 + 2n$.
+\end{proof}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[scale=0.90, every node/.style={font=\small}]
+  \draw[->, thick, MutedGray] (0.5, 0) -- (13.6, 0);
+
+  \fill[SoftBg, draw=NavyBlue, thick] (2.6, -0.32) rectangle (8.4, 0.32);
+  \node[above, font=\footnotesize\bfseries, text=NavyBlue] at (6.55, 0.42)
+    {$I_n = (n^2, n^2 + 2n]$ \;(width $2n$)};
+
+  \fill[white, draw=NavyBlue, thick] (2.6, 0) circle (2.5pt);
+  \node[below, font=\footnotesize, text=NavyBlue] at (2.6, -0.40) {$n^2$};
+  \fill[NavyBlue] (8.4, 0) circle (2.5pt);
+  \node[below, font=\footnotesize, text=NavyBlue] at (8.4, -0.40) {$n^2 + 2n$};
+
+  \fill[TealAccent] (3.85, 0) circle (3.0pt);
+  \node[above, font=\footnotesize\bfseries, text=TealAccent!90!black] at (3.85, 0.98) {$j p^2 \in I_n$};
+  \draw[->, TealAccent, thick] (3.85, 0.92) -- (3.85, 0.14);
+
+  \fill[WarmGold!90!black] (11.5, 0) circle (3.0pt);
+  \node[above, font=\footnotesize\bfseries, text=WarmGold!80!black] at (11.5, 0.98) {$j(p+1)^2 > (n+1)^2$};
+  \draw[->, WarmGold!90!black, thick] (11.5, 0.92) -- (11.5, 0.14);
+
+  \draw[decorate, decoration={brace, mirror, amplitude=6pt, raise=5pt}, thick, WarmGold!85!black]
+    (3.85, -0.68) -- (11.5, -0.68)
+    node[midway, yshift=-23pt, font=\footnotesize, text=WarmGold!75!black]
+    {gap $= 2jp + j = 2\sqrt{j(jp^2)} + j > 2n + 1 > |I_n|$};
+\end{tikzpicture}
+\caption{Unit-width square-multiple geometry (Lemma~\ref{lem:sq-mult}). Once $j p^2 > n^2$ for any fixed cofactor $j \ge 1$, the next square multiple $j(p+1)^2$ jumps by $2jp + j > 2n + 1$, clearing the entire interval $I_n$. Hence every $p \in (L, n]$ with $v_{\mathrm{hi}}(n,p) = 1$ injects into $j = \lfloor(n^2+2n)/p^2\rfloor \in [1, \lfloor(n^2+2n)/L^2\rfloor]$.}
+\label{fig:sq-mult}
+\end{figure}
+
+\begin{theorem}[Two-Band Higher-Carry Bound]
+\label{thm:higher-carry}
+For every $n \ge 2$ and every integer $L \ge 1$ satisfying $n^2 + 2n < L^3$,
+\begin{equation}\label{eq:higher-carry-nat}
+  \prod_{\substack{p \mid B_n \\ p \le n}} p^{v_{\mathrm{hi}}(n,p)}
+  \;\le\; (n^2 + 2n)^{\pi(L)} \cdot n^{\lfloor(n^2+2n)/L^2\rfloor},
+\end{equation}
+and consequently
+\begin{equation}\label{eq:higher-carry-real}
+  E(n) \;\le\; \pi(L)\,\log(n^2 + 2n) + \left\lfloor\frac{n^2 + 2n}{L^2}\right\rfloor \log n.
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Partition the primes $p \mid B_n$ with $p \le n$ into $p \le L$ and $L < p \le n$.
+\begin{itemize}[leftmargin=2em]
+  \item \emph{Lower band ($p \le L$):} Each prime $p \le L$ satisfies $p^{v_{\mathrm{hi}}(n,p)} \le p^{v_p(B_n)} \le n^2 + 2n$ by Kummer's bound, and there are at most $\pi(L)$ such primes. Thus their product is at most $(n^2+2n)^{\pi(L)}$.
+  \item \emph{Upper band ($L < p \le n$):} For every prime $p > L$, we have $p^3 > L^3 > n^2 + 2n$, so $\lfloor\log_p(n^2+2n)\rfloor \le 2$. By Proposition~\ref{thm:carry-split}(b), $v_{\mathrm{hi}}(n,p) \in \{0,1\}$, and $v_{\mathrm{hi}}(n,p) = 1$ forces a base-$p$ carry at $i = 2$, i.e., $p^2 \le (2n \bmod p^2) + (n^2 \bmod p^2)$. Writing $j(p) := \lfloor(n^2+2n)/p^2\rfloor$, Euclidean division gives
+  \[
+    j(p) = \left\lfloor\frac{n^2}{p^2}\right\rfloor + \left\lfloor\frac{2n}{p^2}\right\rfloor + 1 \ge \left\lfloor\frac{n^2}{p^2}\right\rfloor + 1,
+  \]
+  so $n^2 < j(p)\,p^2 \le n^2 + 2n$ and $1 \le j(p) \le \lfloor(n^2+2n)/L^2\rfloor$. By Lemma~\ref{lem:sq-mult}, $p \mapsto j(p)$ is injective on $T := \{p \mid B_n : L < p \le n,\; v_{\mathrm{hi}}(n,p) = 1\}$, whence $|T| \le \lfloor(n^2+2n)/L^2\rfloor$. Since each $p \in T$ satisfies $p^{v_{\mathrm{hi}}(n,p)} = p \le n$, the upper-band product is at most $n^{\lfloor(n^2+2n)/L^2\rfloor}$.
+\end{itemize}
+Multiplying the two bands yields~\eqref{eq:higher-carry-nat}, and taking logarithms gives~\eqref{eq:higher-carry-real}.
+\end{proof}
+
+Choosing $L = \lfloor(n^2+2n)^{1/3}\rfloor + 1$ guarantees $L^3 > n^2 + 2n$ strictly for every $n \ge 2$ and already makes $E(n) = O(n^{2/3}\log n)$. To drive our explicit analytic threshold all the way down to $n = 4096$ without invoking any deep prime-counting bounds, we insert one intermediate cutoff $M \approx \sqrt{n}$:
+
+\begin{theorem}[Refined Three-Band Higher-Carry Bound]
+\label{thm:three-split}
+Let $n \ge 2$ and let $M, L_1, L \in \N$ satisfy $1 \le L_1 \le L$, $n^2 + 2n < M^4$, and $n^2 + 2n < L_1^3$. Then
+\begin{equation}\label{eq:three-split}
+  E(n) \;\le\; \pi(M)\,\log(n^2 + 2n) + \theta(L_1) + \theta(L) + \left\lfloor\frac{n^2 + 2n}{L^2}\right\rfloor \log n.
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+First partition $\{p \mid B_n : p \le n\}$ at $L$ into $p \le L$ and $L < p \le n$, and then sub-partition $\{p \mid B_n : p \le n,\, p \le L\}$ at $M$ into $\{p \le L : p \le M\}$ and $\{p \le L : M < p\}$ (so the three bands are unconditionally pairwise disjoint even if $M > L$).
+The lower band $\{p \mid B_n : p \le \min(n, L, M)\}$ contributes at most $\pi(M)\log(n^2+2n)$, and the upper band $L < p \le n$ (since $L^3 \ge L_1^3 > n^2+2n$) contributes at most $\lfloor(n^2+2n)/L^2\rfloor \log n$ exactly as in Theorem~\ref{thm:higher-carry}.
+For the middle band $\{p \mid B_n : M < p \le \min(n, L)\}$:
+\begin{itemize}[leftmargin=2em]
+  \item If $M < p \le L_1$, then $p^4 > M^4 > n^2+2n$, so $\lfloor\log_p(n^2+2n)\rfloor \le 3$ and $v_{\mathrm{hi}}(n,p) \le |\{2,3\}| = 2$.
+  \item If $L_1 < p \le L$, then $p^3 > L_1^3 > n^2+2n$, so $v_{\mathrm{hi}}(n,p) \le 1$.
+\end{itemize}
+Therefore, every prime $p \in (M, L]$ satisfies
+\[
+  v_{\mathrm{hi}}(n,p)\log p \;\le\; \mathbf{1}_{\{p \le L_1\}}\log p + \log p.
+\]
+Summing over $p \in (M, L]$ and enlarging the two sums to all primes $\le L_1$ and $\le L$ bounds the middle band by $\theta(L_1) + \theta(L)$.
+\end{proof}
+
+\begin{intuitionbox}[Why the Three-Band Split Cuts the Higher-Carry Bound Sharply]
+In the two-band bound~\eqref{eq:higher-carry-real}, primes $p \in (\sqrt{n}, n^{2/3}]$ are penalized by $\log(n^2+2n) \approx 2\log n$ each, even though $p^4 > n^2 + 2n$ already restricts them to $v_{\mathrm{hi}}(n,p) \le 2$ (weight $\le 2\log p$). Separating $p \le M \approx \sqrt{n}$ moves the $\pi(\cdot)\log(n^2+2n)$ penalty down to $O(\sqrt{n}\log n)$, while primes in $(M, L]$ are bounded directly by $\theta(L_1) + \theta(L) \le (\log 4)(L_1 + L)$---eliminating any need for an upper bound on $\pi(L)$ beyond the trivial parity bound $\pi(M) \le \lfloor M/2 \rfloor + 1$, and shrinking the dominant $\lfloor(n^2+2n)/L^2\rfloor\log n$ tail by a factor of $4$ when $L = 2L_1$ (already more than $2\times$ tighter in total at $n = 20{,}000$)!
+\end{intuitionbox}
+
+% ==============================================================================
+\section{\texorpdfstring{$\theta(2n)$}{theta(2n)}-Cancellation, Erd\H{o}s's Primorial Bound, and Elementary Log Mass}
+\label{sec:cancellation}
+
+\begin{theorem}[Exact $\theta(2n)$-Cancellation Inequality]
+\label{thm:theta-cancel}
+For every $n \ge 0$, letting $P_{\max}(B_n) := \max(\operatorname{primeFactors}(B_n))$ (with $0$ if $B_n = 1$),
+\begin{equation}\label{eq:theta-cancel}
+  \log B_n \;\le\; \theta(P_{\max}(B_n)) + E(n),
+  \qquad\text{where } \theta(x) := \sum_{\substack{p \le x \\ p \text{ prime}}} \log p.
+\end{equation}
+Furthermore, for every $n \ge 1$, the $2n$-rough prime-product mass $\log R_n$ and the non-$2n$-smooth count $|S_n|$ satisfy
+\begin{equation}\label{eq:rough-lower}
+  \log R_n \;\ge\; \log B_n - \theta(2n) - E(n)
+  \qquad\text{and}\qquad
+  |S_n| \;\ge\; \frac{\log R_n}{\log(n^2 + 2n)}.
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+By unique prime factorization and Proposition~\ref{thm:carry-split}(b)--(c),
+\[
+  \log B_n = \sum_{p \mid B_n} v_p(B_n)\log p
+  = \sum_{p \mid B_n} c_1(n,p)\log p + \sum_{\substack{p \mid B_n \\ p \le n}} v_{\mathrm{hi}}(n,p)\log p
+  = \sum_{p \mid B_n} c_1(n,p)\log p + E(n).
+\]
+Since $c_1(n,p) \le 1$ and $p \le P_{\max}(B_n)$ for every $p \mid B_n$, the first sum is at most $\sum_{p \le P_{\max}(B_n)} \log p = \theta(P_{\max}(B_n))$, establishing~\eqref{eq:theta-cancel}.
+For~\eqref{eq:rough-lower}, splitting $\sum_{p \mid B_n} v_p(B_n)\log p$ at $2n$ gives
+\[
+  \log B_n = \sum_{\substack{p \mid B_n \\ p \le 2n}} c_1(n,p)\log p + E(n) + \sum_{\substack{p \mid B_n \\ p > 2n}} v_p(B_n)\log p
+  \le \theta(2n) + E(n) + \log R_n,
+\]
+since $v_p(B_n) = 1$ for all $p \mid B_n$ with $p > 2n$ (Theorem~\ref{thm:rough}(a)). Finally, by Theorem~\ref{thm:rough}(c), $R_n = \prod_{m \in S_n} P^+(m) \le \prod_{m \in S_n} m \le (n^2+2n)^{|S_n|}$; taking logarithms and dividing by $\log(n^2+2n) > 0$ yields $|S_n| \ge \log R_n / \log(n^2+2n)$.
+\end{proof}
+
+To keep our entire development 100\% elementary and self-contained---without invoking Stirling's formula, Wallis's product, or $\pi$---we include clean proofs of Erd\H{o}s's 1932 primorial bound and an elementary inductive upper bound on $m!$.
+
+\begin{lemma}[Erd\H{o}s's 1932 Primorial Bound]
+\label{lem:erdos-primorial}
+For every $N \in \N$, $\prod_{p \le N} p \le 4^N$, and hence $\theta(N) \le (2\log 2)\,N$.
+\end{lemma}
+
+\begin{proof}
+We proceed by strong induction on $N$. The base cases $N \in \{0, 1, 2\}$ are immediate ($1 \le 1$, $1 \le 4$, $2 \le 16$). For even $N = 2m \ge 4$, $2m$ is composite, so $\prod_{p \le 2m} p = \prod_{p \le 2m-1} p \le 4^{2m-1} \le 4^{2m}$. For odd $N = 2m + 1 \ge 3$ ($m \ge 1$), every prime $p \in [m+2, 2m+1]$ divides $(2m+1)! = \binom{2m+1}{m}\,m!\,(m+1)!$ and is coprime to $m!\,(m+1)!$, hence divides $\binom{2m+1}{m}$. Since the primes are pairwise coprime,
+\[
+  \prod_{m+2 \le p \le 2m+1} p \;\le\; \binom{2m+1}{m}
+  = \frac{1}{2}\left(\binom{2m+1}{m} + \binom{2m+1}{m+1}\right)
+  \le \frac{1}{2}\, 2^{2m+1} = 4^m.
+\]
+Multiplying by the induction hypothesis $\prod_{p \le m+1} p \le 4^{m+1}$ yields $\prod_{p \le 2m+1} p \le 4^{m+1}\cdot 4^m = 4^{2m+1}$. Taking logarithms gives $\theta(N) \le N\log 4 = (2\log 2)\,N$.
+\end{proof}
+
+\begin{lemma}[Elementary Binomial Log Lower Bound]
+\label{lem:binom-lb}
+For every $m \ge 1$, $m! \le e\,m\,(m/e)^m$. Consequently, for every $n \ge 1$,
+\begin{equation}\label{eq:binom-lb}
+  \log B_n \;\ge\; 2n\log n + (2 - 2\log 2)\,n - \log(2n) - 1.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+We prove $m! \le e\,m\,(m/e)^m$ by induction on $m \ge 1$. For $m = 1$, both sides equal $1$. For the step $k \to k+1$, applying $1 + x \le e^x$ at $x = -1/(k+1)$ yields $k/(k+1) \le e^{-1/(k+1)}$, so $e^{1/(k+1)} \le (k+1)/k$, and raising to the $(k+1)$-th power gives $e \le ((k+1)/k)^{k+1}$. Rearranging yields $k(k/e)^k \le ((k+1)/e)^{k+1}$, so
+\[
+  (k+1)! = (k+1)\,k! \le (k+1)\,e\,k\,(k/e)^k \le e\,(k+1)\,\bigl((k+1)/e\bigr)^{k+1}.
+\]
+Now since $(2n)!\,B_n = \prod_{k=1}^{2n}(n^2 + k) \ge (n^2)^{2n} = n^{4n}$, taking logarithms and substituting $\log((2n)!) \le 2n\log(2n) - 2n + \log(2n) + 1 = 2n\log n + (2\log 2 - 2)n + \log(2n) + 1$ directly yields~\eqref{eq:binom-lb}.
+\end{proof}
+
+% ==============================================================================
+\section{Analytic Threshold at \texorpdfstring{$n \ge 4096$}{n >= 4096} and the All-\texorpdfstring{$n$}{n} Zero-Epsilon Bound}
+\label{sec:analytic}
+
+We now assemble Theorem~\ref{thm:three-split}, Theorem~\ref{thm:theta-cancel}, Lemma~\ref{lem:erdos-primorial}, and Lemma~\ref{lem:binom-lb} into a single explicit polynomial inequality that eliminates every $\varepsilon$ and reaches all the way down to $n = 4096 = 2^{12}$.
+
+\begin{theorem}[Master Analytic Inequality]
+\label{thm:master-4096}
+For every integer $n \ge 4096$,
+\begin{equation}\label{eq:master-4096}
+  \log B_n - E(n) \;>\; 2n\log n.
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Set $s := n^{1/12}$. Since $n \ge 4096 = 2^{12}$, we have $s \ge 2$, $s^{12} = n$, $(s^6)^2 = n$, and $(s^8)^3 = n^2$. Using the standard bounds $0.693 < \log 2 < 0.694$ (in Mathlib, \lean{Real.log\_two\_gt\_d9} and \lean{Real.log\_two\_lt\_d9}) and $\log x \le x - 1$ at $x = s/2 > 0$, we obtain purely algebraically:
+\begin{align*}
+  \log n &= 12\log s = 12\bigl(\log 2 + \log(s/2)\bigr) \le 12\log 2 + 6s - 12 \le 6s - \tfrac{36}{10},\\
+  \log(n^2+2n) &= 2\log n + \log\!\left(1 + \tfrac{2}{n}\right) \le 2\log n + \tfrac{2}{n} \le 2\bigl(6s - \tfrac{36}{10}\bigr) + \tfrac{1}{1000}.
+\end{align*}
+By Lemma~\ref{lem:binom-lb} and $2 - 2\log 2 > 0.612$, $\log 2 + 1 < 1.7$, we get the lower bound
+\begin{equation}\label{eq:B-poly-lb}
+  \log B_n - 2n\log n \;\ge\; \tfrac{612}{1000}\,s^{12} - \bigl(6s - \tfrac{36}{10}\bigr) - \tfrac{17}{10}.
+\end{equation}
+To bound $E(n)$ from above, choose the three integer cutoffs
+\[
+  M := \lfloor\sqrt{n+2}\rfloor + 1, \qquad
+  L_1 := \bigl\lfloor\tfrac{1001}{1000}\,s^8\bigr\rfloor + 1, \qquad
+  L := 2L_1.
+\]
+We verify the hypotheses of Theorem~\ref{thm:three-split}:
+\begin{itemize}[leftmargin=2em]
+  \item $M^2 > n + 2 \implies M^4 > (n+2)^2 > n^2 + 2n$, and $\sqrt{n+2} \le \sqrt{n} + 1 = s^6 + 1 \implies M \le s^6 + 2$.
+  \item $L_1 > \frac{1001}{1000}\,s^8 \implies L_1^3 > (1.001)^3 n^2 = 1.003003001\,n^2 > (1 + \frac{2}{4096})\,n^2 \ge n^2 + 2n$, while $L_1 \le \frac{1001}{1000}\,s^8 + 1$.
+  \item Since every prime other than $2$ is odd, $\pi(M) \le \lfloor M/2 \rfloor + 1 \le (s^6 + 2)/2 + 1$.
+  \item By Lemma~\ref{lem:erdos-primorial}, $\theta(L_1) + \theta(2L_1) \le (6\log 2)\,L_1 \le \frac{4164}{1000}\,L_1$.
+  \item Since $n^2 + 2n < L_1^3$ and $L = 2L_1$, we have $\lfloor(n^2+2n)/L^2\rfloor \le (n^2+2n)/(4L_1^2) < L_1/4$.
+\end{itemize}
+Substituting these bounds into Theorem~\ref{thm:three-split} yields
+\begin{equation}\label{eq:E-poly-ub}
+  E(n) \;\le\; \left(\tfrac{s^6+2}{2} + 1\right)\!\left(2(6s - \tfrac{36}{10}) + \tfrac{1}{1000}\right)
+  + \tfrac{4164}{1000}\!\left(\tfrac{1001}{1000}s^8 + 1\right)
+  + \tfrac{\frac{1001}{1000}s^8 + 1}{4}\!\left(6s - \tfrac{36}{10}\right).
+\end{equation}
+Subtracting~\eqref{eq:E-poly-ub} from~\eqref{eq:B-poly-lb} and expanding at $s = 2 + u$ ($u \ge 0$) produces the exact rational polynomial identity
+\begin{align*}
+  P(2 + u) &= \tfrac{19622901}{62500} + \tfrac{193968177}{31250}\,u + \tfrac{397178733}{15625}\,u^2 + \tfrac{816009358}{15625}\,u^3
+  + \tfrac{829690329}{12500}\,u^4 + \tfrac{3568159233}{62500}\,u^5 \\
+  &\quad + \tfrac{8683972483}{250000}\,u^6 + \tfrac{238063059}{15625}\,u^7 + \tfrac{602093217}{125000}\,u^8
+  + \tfrac{2151237}{2000}\,u^9 + \tfrac{20196}{125}\,u^{10} + \tfrac{1836}{125}\,u^{11} + \tfrac{153}{250}\,u^{12}.
+\end{align*}
+Every coefficient is strictly positive (with constant term $P(2) = 313.966416 > 0$), so $P(2 + u) > 0$ for all $u \ge 0$, proving $\log B_n - E(n) > 2n\log n$.
+\end{proof}
+
+\begin{corollary}[Rough Mass and Count Bounds]
+\label{thm:rough-mass}
+\begin{enumerate}[label=(\alph*)]
+  \item For every $n \ge 4096$, $\log R_n > 2n\log n - (4\log 2)\,n$ and $|S_n| > n/2$.
+  \item For every $\varepsilon > 0$, $|S_n| \ge (1 - \varepsilon)\,n$ for all sufficiently large $n$.
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+For $n \ge 4096$, combining~\eqref{eq:rough-lower}, Lemma~\ref{lem:erdos-primorial} ($\theta(2n) \le 4(\log 2)n$), and Theorem~\ref{thm:master-4096} immediately gives $\log R_n > 2n\log n - (4\log 2)\,n$. Since $\log(n^2+2n) \le 2\log n + 2/n$, we obtain
+\[
+  \tfrac{n}{2}\log(n^2+2n) \le n\log n + 1 < 2n\log n - (4\log 2)\,n < \log R_n
+\]
+because $\log n \ge 12\log 2$ for $n \ge 4096$ implies $n\log n - 4(\log 2)n \ge 8(\log 2)n > 1$. Dividing by $\log(n^2+2n)$ gives $|S_n| > n/2$. Similarly, for any $\varepsilon \in (0, 1)$,
+\[
+  (1-\varepsilon)n\log(n^2+2n) \le 2n\log n - 2\varepsilon n\log n + 2(1-\varepsilon) < 2n\log n - (4\log 2)\,n < \log R_n
+\]
+as soon as $n \ge 4096$ and $(4\log 2 + 2)/\log n < 2\varepsilon$, proving~(b).
+\end{proof}
+
+\begin{theorem}[All-$n$ Zero-Epsilon Bound on $P^+(I_n)$]
+\label{thm:Pmax-all}
+For every integer $n \ge 1$:
+\begin{enumerate}[label=(\alph*)]
+  \item $P^+(B_n) = P^+(I_n)$.
+  \item $P^+(I_n) > \dfrac{1}{\log 2}\, n \log n$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+First we check~(a). Since $(2n)!\,B_n = \prod_{m \in I_n} m$, every prime dividing $B_n$ divides some $m \in I_n$, giving $P^+(B_n) \le P^+(I_n)$. For the reverse inequality, it suffices to exhibit a single prime $q \mid B_n$ with $q > 2n$ (since any prime $p \mid m \in I_n$ with $p > 2n$ already divides $B_n$ by Theorem~\ref{thm:rough}, while any $p \le 2n$ satisfies $p < q \le P^+(B_n)$). At $n = 1$, $B_1 = 3$ gives $q = 3 > 2$. For $2 \le n \le 4096$, the kernel-verified prefix \lean{legendreThrough\_4096} supplies a prime $q \in I_n$; then $q > n^2 \ge 2n$, so $q \mid B_n$. For $n \ge 4096$, Corollary~\ref{thm:rough-mass}(a) gives $\log R_n > 2n\log n - (4\log 2)n \ge (20\log 2)n > 0$, so $R_n > 1$, which produces a prime factor $q \mid B_n$ with $q > 2n$.
+
+For~(b), split into two cases:
+\begin{itemize}[leftmargin=2em]
+  \item \emph{Analytic regime ($n \ge 4096$):} Combining Theorem~\ref{thm:master-4096}, Theorem~\ref{thm:theta-cancel}, part~(a), and Lemma~\ref{lem:erdos-primorial} yields
+  \[
+    2n\log n < \log B_n - E(n) \le \theta(P^+(I_n)) \le (2\log 2)\, P^+(I_n).
+  \]
+  Dividing by $2\log 2 > 0$ gives $P^+(I_n) > (\log 2)^{-1} n\log n$.
+  \item \emph{Finite prefix ($1 \le n < 4096$):} By \lean{legendreThrough\_4096}, there exists a prime $p \in I_n$, so $P^+(I_n) \ge p > n^2$. Since $n < 2^n$ for all $n \in \N$, taking logarithms gives $\log n < n\log 2$, whence $(\log 2)^{-1} n\log n < n^2 < P^+(I_n)$. \qedhere
+\end{itemize}
+\end{proof}
+
+\begin{remark}[Sharpness of $(\log 2)^{-1}$ and Comparison with $\theta(x) \le (\log 3)\,x$]
+The constant $(\log 2)^{-1} \approx 1.442695$ in Theorem~\ref{thm:Pmax-all} is the \emph{exact} limit of combining $\theta(P^+(I_n)) \ge \log B_n - E(n) \sim 2n\log n$ with Erd\H{o}s's elementary Chebyshev constant $\theta(x) \le (\log 4)\,x = (2\log 2)\,x$. Replacing Erd\H{o}s's bound by Hanson's elementary $\theta(x) \le (\log 3)\,x$~\cite{hanson1972} (or by the Prime Number Theorem $\theta(x) \sim x$) immediately upgrades the constant via the exact same carry-split inequality $\log B_n \le \theta(P^+(I_n)) + E(n)$ to $2/\log 3 \approx 1.820478$ (respectively, $(2 - o(1))\,n\log n$, the natural ceiling of this single-binomial Chebyshev comparison; stronger analytic methods combining sieve and exponential-sum techniques, beginning with Ramachandra~\cite{ramachandra1970}, reach polynomial lower bounds $P^+(I_n) \ge n^{5/4}$ for large $n$). Crucially, $\theta(2n)$-cancellation leaves \emph{zero} additive loss in the $n\log n$ coefficient and retains a positive linear drift $(2 - 2\log 2)\,n$, enabling the zero-$\varepsilon$ bound for every $n \ge 1$.
+\end{remark}
+
+% ==============================================================================
+\section{Computational Verification and Exact Log-Mass Data}
+\label{sec:data}
+
+\begin{table}[t]
+\centering
+\caption{Exact three-regime logarithmic mass decomposition of $B_n = \binom{n^2+2n}{2n}$ produced by \texttt{scripts/verify\_07\_kummer\_binomial.py}. The bottom row displays heuristic/conjectural scaling references ($\mathrm{small}_{c_1}/n \approx 3 - 2\gamma - 2\ln 2 \approx 0.45927$, $\mathrm{mid}/n \approx 2\ln 2 - 1 \approx 0.38629$, $|S_n|/n \approx 2\ln 2 \approx 1.3863$, $E(n) \asymp \sqrt{n}$, and $P^+(I_n) > n^2$); the proved theorems in this paper establish $|S_n| \ge (1-\varepsilon)n$, $E(n) = O(n^{2/3}\log n)$, and $P^+(I_n) > (\log 2)^{-1} n\log n$.}
+\label{tab:log-mass}
+\scriptsize
+\renewcommand{\arraystretch}{0.95}
+\setlength{\tabcolsep}{3.0pt}
+\begin{tabular}{@{}rrrrrrrrrr@{}}
+\toprule
+$n$ & $\log B_n$ & $\frac{\mathrm{small}_{c_1}}{n}$ & $\frac{\mathrm{mid}}{n}$ & $E(n)$ & $E_{\mathrm{2sp}}$ & $E_{\mathrm{3sp}}$ & $\log R_n$ & $\frac{|S_n|}{n}$ & $P^+(I_n)$ \\
+\midrule
+10     & 51.74     & 0.30445 & 0.53982 & 1.79   & 23.57   & 20.63   & 41.50     & 1.0000 & 113 \\
+50     & 420.66    & 0.26050 & 0.24317 & 16.24  & 98.04   & 72.72   & 379.23    & 1.2200 & 2{,}593 \\
+100    & 980.83    & 0.52348 & 0.38543 & 22.65  & 170.55  & 122.37  & 867.29    & 1.1700 & 10{,}193 \\
+500    & 6{,}519.09  & 0.47496 & 0.30973 & 49.08  & 602.89  & 370.15  & 6{,}077.66  & 1.2640 & 250{,}993 \\
+1{,}000  & 14{,}426.50 & 0.35828 & 0.39185 & 46.27  & 1{,}036.22 & 594.69  & 13{,}630.09 & 1.2820 & 1{,}001{,}989 \\
+2{,}000  & 31{,}627.95 & 0.42288 & 0.37587 & 79.19  & 1{,}763.45 & 950.99  & 29{,}951.26 & 1.2850 & 4{,}003{,}999 \\
+5{,}000  & 88{,}236.94 & 0.45536 & 0.39066 & 136.30 & 3{,}534.66 & 1{,}774.78 & 83{,}870.55 & 1.2952 & 25{,}009{,}991 \\
+10{,}000 & 190{,}339.99 & 0.46055 & 0.38253 & 239.49 & 5{,}913.06 & 2{,}869.28 & 181{,}669.75 & 1.3016 & 100{,}019{,}977 \\
+20{,}000 & 408{,}409.40 & 0.44328 & 0.39717 & 292.06 & 9{,}863.89 & 4{,}613.34 & 391{,}308.30 & 1.3074 & 400{,}039{,}999 \\
+\midrule
+ref.\ & $2n\ln n + 0.61n$ & $\approx 0.459$ & $\approx 0.386$ & $\approx 2.06\sqrt{n}$ & $O(n^{2/3}\!\ln n)$ & $O(n^{2/3}\!\ln n)$ & $\approx 2n\ln n - 0.23n$ & $\approx 1.386$ & $> n^2$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The standalone Python script \texttt{scripts/verify\_07\_kummer\_binomial.py} performs bounded computational checks reproducing the numerical tables and finite certificates of this paper (while the universal all-$n$ theorems are proved formally in Lean~4):
+\begin{enumerate}[leftmargin=2em]
+  \item \textbf{Three-regime anatomy, representative cutoff check, and Erd\H{o}s primorial check ($1 \le n \le 250$):} Exhaustively verifies Lemma~\ref{lem:unique-large}, Proposition~\ref{thm:carry-split} (independently cross-checking both $c_1(n,p)$ and $v_{\mathrm{hi}}(n,p)$ directly against the base-$p$ Kummer residue conditions), Theorems~\ref{thm:rough}, \ref{thm:mid}, \ref{thm:small}, \ref{thm:theta-cancel}, Corollary~\ref{thm:mid-edges}, Lemma~\ref{lem:binom-lb}, and Lemma~\ref{lem:erdos-primorial} ($\prod_{p \le M} p \le 4^M$ for $1 \le M \le 250$), and checks Theorem~\ref{thm:higher-carry} at the minimal cutoff $L = \lfloor(n^2+2n)^{1/3}\rfloor + 1$ for every $2 \le n \le 250$. Within $1 \le n \le 250$, it records $54$ lower-edge exclusions ($p = n+1$), $463$ forced-band hits ($p = n+a$, $a \ge 2$, $a^2 - a < n$), $92$ upper-edge exclusions ($p = 2n-1$, $n \ge 4$), and confirms $(n, p) = (3, 5)$ as the unique upper-edge exception.
+  \item \textbf{Three-regime log-mass decomposition up to $n = 20{,}000$:} Computes exact integer valuations and counts alongside floating-point (\texttt{math.log}) sums for $\log B_n$, the small first-order mass $\sum_{p \le n} c_1(n,p)\log p$, the mid-regime mass $\sum_{n < p \le 2n} v_p(B_n)\log p$, the higher-carry mass $E(n)$, our two-band bound $E_{\mathrm{2sp}}$ (Theorem~\ref{thm:higher-carry}) and three-band bound $E_{\mathrm{3sp}}$ (Theorem~\ref{thm:three-split}), and cross-checks $\log R_n$ against an independent interval sieve of $I_n$ to $< 10^{-6}$ floating-point tolerance.
+  \item \textbf{Exact polynomial certificate and $P^+(I_n)$ verification through $n = 33{,}000$:} Verifies the exact degree-$12$ rational identity $P(2+u)$ at $13$ rational points using exact \texttt{Fraction} arithmetic ($P(2) = 19622901/62500 \approx 313.9664 > 0$), and numerically checks both $P^+(I_n) > (\log 2)^{-1} n\log n$ and $P^+(I_n) > (2/\log 3)\,n\log n$ for every $2 \le n \le 33{,}000$ (using deterministic primality testing and floating-point \texttt{math.log}): the tightest first-prime witness ratio occurs at $n = 4$ ($p_{\min} = 17$, ratios $2.1250$ and $1.6840$), while the tightest true $P^+(I_n)$ ratio occurs at $n = 5$ ($P^+(I_5) = 31$, ratios $2.6702$ and $2.1161$; at $n = 4$, $P^+(I_4) = 23$ gives $2.8750$).
+\end{enumerate}
+
+Two empirical features stand out in Table~\ref{tab:log-mass} (stated here as numerical/heuristic observations rather than proved theorems). First, the small first-order carry ratio tracks the equidistribution heuristic $\int_0^1 \{2/\alpha\}\,d\alpha = 2\int_2^\infty \{u\}\,u^{-2}\,du = 3 - 2\gamma - 2\log 2 \approx 0.459274$, and the mid-regime ratio tracks $2\log 2 - 1 \approx 0.386294$, so their sum hovers near $(2 - 2\gamma)\,n \approx 0.845569\,n$---less than half of the $\theta(2n) \approx 2n$ envelope---while $|S_n|/n$ climbs slowly toward the Dickman heuristic $2(1-\rho(2)) = 2\log 2 \approx 1.3863$. Second, the sampled higher-carry mass $E(n)$ empirically scales like $\approx 2.06\sqrt{n}$ ($E(20{,}000) = 292.06 \approx 2.065\sqrt{20{,}000}$), well below our rigorously proved $O(n^{2/3}\log n)$ bounds, where our elementary three-band bound $E_{\mathrm{3sp}}$ cuts the two-band bound $E_{\mathrm{2sp}}$ by more than a factor of $2$ at $n = 20{,}000$ ($4{,}613.34$ vs.\ $9{,}863.89$), making the all-$n$ threshold at $n = 4096$ possible.
+
+% ==============================================================================
+\section{Formal Verification in Lean~4.36}
+\label{sec:lean}
+
+Every theorem in Sections~\ref{sec:anatomy}--\ref{sec:analytic} is formalized in \texttt{KummerBinomialAnatomy.lean} (in the namespace \lean{LegendreConjecture.\allowbreak KummerBinomialAnatomy}) and verified under Lean~4.36 with Mathlib's strict linter set enabled. An automated axiom audit confirms that all 60 exported declarations in the module depend solely on the three standard Lean axioms \texttt{[propext, Classical.choice, Quot.sound]}---with zero \texttt{sorry}, zero \texttt{native\_decide}, and zero compiler warnings.
+
+\begin{leanbox}[Theorem-to-Lean~4 Declaration Map (\texttt{LegendreConjecture.KummerBinomialAnatomy})]
+\footnotesize
+\renewcommand{\arraystretch}{0.88}
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Paper Result} & \textbf{Exact Lean~4 Declaration(s)} \\
+\midrule
+Lemma~\ref{lem:unique-large} & \lean{unique\_large\_prime\_factor}, \lean{maxPrimeFactor\_eq\_of\_gt\_n} \\
+Proposition~\ref{thm:carry-split} & \lean{c\textsubscript{1}\_eq\_ite}, \lean{kummer\_carry\_split\_identity}, \lean{v\_hi\_eq\_kummer}, \lean{v\_hi\_eq\_zero\_of\_gt} \\
+Theorem~\ref{thm:rough} & \lean{kummer\_rough\_regime}, \lean{rough\_part\_squarefree}, \lean{rough\_part\_eq\_prod\_pow}, \lean{rough\_bijection}, \lean{card\_S\_eq}, \lean{prod\_maxPrimeFactor\_S} \\
+Theorem~\ref{thm:mid} & \lean{kummer\_mid\_regime} \\
+Corollary~\ref{thm:mid-edges} & \lean{kummer\_mid\_lower\_exclusion}, \lean{kummer\_mid\_forced\_band}, \lean{kummer\_mid\_upper\_exclusion}, \lean{kummer\_mid\_upper\_exception}, \lean{kummer\_mid\_upper\_iff} \\
+Theorem~\ref{thm:small} & \lean{kummer\_small\_regime\_strict} \\
+Lemma~\ref{lem:sq-mult} & \lean{unique\_square\_multiple\_in\_interval} \\
+Theorem~\ref{thm:higher-carry} & \lean{higher\_carry\_bound\_nat}, \lean{higher\_carry\_bound\_real} \\
+Theorem~\ref{thm:three-split} & \lean{higher\_carry\_bound\_three\_split} \\
+Theorem~\ref{thm:theta-cancel} & \lean{theta\_max\_prime\_lower\_bound}, \lean{rough\_log\_mass\_lower\_bound}, \lean{rough\_count\_lower\_bound} \\
+Lemma~\ref{lem:erdos-primorial} & \lean{erdos\_primorial\_le\_four\_pow}, \lean{theta\_le\_two\_log\_two\_mul} \\
+Lemma~\ref{lem:binom-lb} & \lean{factorial\_le\_elementary}, \lean{binomial\_log\_lower\_bound} \\
+Theorem~\ref{thm:master-4096} & \lean{log\_B\_sub\_E\_gt\_two\_mul\_n\_log\_n} \\
+Corollary~\ref{thm:rough-mass} & \lean{rough\_log\_mass\_lower\_bound\_of\_ge\_4096}, \lean{rough\_count\_gt\_half\_of\_ge\_4096}, \lean{rough\_count\_eventually\_ge} \\
+Theorem~\ref{thm:Pmax-all} & \lean{maxPrimeFactor\_B\_eq\_largestPrimeFactorInterval}, \lean{largest\_prime\_factor\_ge\_inv\_log2\_of\_ge\_4096}, \lean{largest\_prime\_factor\_linear\_log\_bound} \\
+\bottomrule
+\end{tabularx}
+\end{leanbox}
+
+% ==============================================================================
+\begin{thebibliography}{9}
+\small\setlength{\itemsep}{1pt}
+
+\bibitem{erdos1932}
+P.~Erd\H{o}s,
+\emph{Beweis eines Satzes von Tschebyschef},
+Acta Sci.\ Math.\ (Szeged) \textbf{5} (1932), 194--198.
+
+\bibitem{kummer1852}
+E.~E.~Kummer,
+\emph{\"Uber die Erg\"anzungss\"atze zu den allgemeinen Reciprocit\"atsgesetzen},
+J.\ Reine Angew.\ Math.\ \textbf{44} (1852), 93--146.
+
+\bibitem{ramachandra1970}
+K.~Ramachandra,
+\emph{A note on numbers with a large prime factor II},
+J.\ Indian Math.\ Soc.\ (N.S.) \textbf{34} (1970), 39--48.
+
+\bibitem{hanson1972}
+D.~Hanson,
+\emph{On the product of the primes},
+Canad.\ Math.\ Bull.\ \textbf{15} (1972), 33--37.
+
+\end{thebibliography}
+
+\end{document}

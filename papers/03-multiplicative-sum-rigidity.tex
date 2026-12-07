@@ -1,0 +1,657 @@
+\documentclass[11pt]{article}
+\usepackage{legendre-paper}
+\setlength{\headheight}{22pt}
+\input{t1lmr.fd}
+\input{ts1lmr.fd}
+\DeclareFontShape{T1}{lmr}{bx}{sc}{<->ssub * lmr/m/sc}{}
+\DeclareFontShape{TS1}{lmr}{bx}{sc}{<->ssub * lmr/m/n}{}
+\hypersetup{pdftitle={Universal k-Fold Multiplicative-to-Additive Sum Rigidity and the Sharp Smoothness Barrier on Legendre Intervals}}
+
+\papernumber{03}
+\runningtitle{k-Fold Multiplicative-to-Additive Sum Rigidity}
+\leanmodule{LegendreConjecture.MultiplicativeSumRigidity}
+\reproscript{scripts/verify\_03\_sum\_rigidity.py}
+
+\newcommand{\D}{\Delta}
+\newcommand{\mprod}{\operatorname{prod}}
+\newcommand{\msum}{\operatorname{sum}}
+\newcommand{\concat}{\mathbin{\|}}
+
+\begin{document}
+
+\makebreakthroughtitle
+  {Universal \(k\)-Fold Multiplicative-to-Additive Sum Rigidity\\
+   and the Sharp \(\sqrt{2n}\)-Smoothness Barrier on Legendre Intervals}
+  {Exact bounds, endpoint effects, and collision families}
+  {Two \(k\)-tuples of integers strictly between \(n^2\) and \((n+1)^2\)
+  with the same product have sums differing by at most
+  \(\lfloor(k-1)/2\rfloor\). A midpoint logarithmic remainder explains
+  the strict inequality behind the integer bound. For equal-sum triples,
+  the second symmetric difference of their offsets is a nonzero integer
+  of magnitude less than \(n/2\) when the multisets differ, with the
+  coefficient \(1/2\) attained in the limit by integer triples. Every prime
+  factor of a term surviving cancellation is at most
+  \(2n+\tfrac52-\sqrt{2n+\tfrac{25}4}\).
+  We prove the shared-divisor gap sharp, give infinite families of
+  disjoint triple and sextuple collisions, and give exact examples
+  attaining the sum bound for all \(2\le k\le 10\).}
+
+\section{Products and sums between squares}
+
+Write
+\[
+  I_n=(n^2,(n+1)^2)\cap\Z,\qquad
+  L=n^2+1,\quad U=n^2+2n,\qquad n\ge1.
+\]
+We regard a tuple as a multiset when comparing two factorizations.
+An equal-product pair \(A=(a_1,\ldots,a_k)\), \(B=(b_1,\ldots,b_k)\) in
+\(I_n\) is a \emph{collision}. It is disjoint if no value occurs on both
+sides. Repetition within a side is allowed. Cancelling common values
+preserves the product equality and the signed sum difference
+\(\D_1=\msum A-\msum B\). The number of factors on each side decreases
+by the same amount.
+
+A product equality fixes the sum of the logarithms exactly.
+Centering at \(\lambda=n^2+n+\tfrac12\) leaves a small remainder.
+Deleting the two square endpoints puts this remainder strictly
+below half a unit per factor.
+
+\begin{keyresult}[Main bounds]
+\begin{itemize}
+  \item \textbf{Any fold count.} For \(k\ge2\), the sums differ by strictly
+  less than \(k(2n-1)^2/[8(n^2+1)]\), which is less than \(k/2\).
+  \item \textbf{Equal-sum triples.} If the multisets differ, their
+  offset second symmetric difference is a nonzero integer and
+  \(1\le|\D_2|<n/2\).
+  \item \textbf{Prime factors.} After cancellation each prime divisor \(p\)
+  has \(d=2n-p>0\) and \(2n\le d^2+5d\).
+\end{itemize}
+\end{keyresult}
+
+\section{The midpoint bound}
+
+\begin{theorem}[Universal sum rigidity]\label{thm:sum}
+For every collision of length \(k\ge2\) in \(I_n\),
+\[
+  |\D_1| < k\,C_n,\qquad C_n=\frac{(2n-1)^2}{8(n^2+1)}<\frac12,
+  \qquad
+  |\D_1|\le \left\lfloor\frac{k-1}{2}\right\rfloor.
+\]
+\end{theorem}
+
+\begin{proof}
+Let \(r=(U-L)/2=n-\tfrac12\) and
+\(\phi(x)=x-\lambda-\lambda\log(x/\lambda)\).
+Then \(\phi(\lambda)=0\) and \(\phi'(t)=(t-\lambda)/t\).
+Integrating this derivative from \(\lambda\) to \(x\) proves
+\(\phi(x)\ge0\). For \(x\ne\lambda\), the same integral, oriented
+from the smaller endpoint to the larger, has integrand
+\(|t-\lambda|/t<|t-\lambda|/L\) at interior points. Hence
+\[
+  0\le \phi(x)<\frac{(x-\lambda)^2}{2L}\le\frac{r^2}{2L}
+  \qquad (x\ne\lambda).
+\]
+At \(x=\lambda\) we still have \(\phi(x)<r^2/(2L)\), since \(r>0\).
+Equal products give equal sums of logarithms, so
+\[
+  \D_1=\sum_{i=1}^{k}\phi(a_i)-\sum_{i=1}^{k}\phi(b_i).
+\]
+Each sum lies in \([0,kr^2/(2L))\). Their difference in absolute
+value is strictly less than \(kC_n\).
+Finally, \(\tfrac12-C_n=(4n+3)/[8(n^2+1)]>0\).
+The inequality \(2|\D_1|<k\) between integers gives the floor bound.
+\end{proof}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=0.93cm,y=5cm,>=Latex,font=\small]
+  \draw[->,MutedGray] (-5.1,0) -- (5.1,0) node[right] {\(x-\lambda\)};
+  \draw[->,MutedGray] (0,0) -- (0,.67) node[above] {\(\phi(x)\)};
+  \draw[densely dashed,MutedGray!70] (-4.65,.5) -- (4.65,.5);
+  \node[anchor=west,MutedGray] at (.13,.52) {\(\tfrac12\)};
+  \draw[WarmGold,very thick,domain=-4.5:4.5,samples=90]
+    plot (\x,{\x-20.5*ln(1+\x/20.5)});
+  \draw[TealAccent,very thick,domain=-3.5:3.5,samples=70]
+    plot (\x,{\x-20.5*ln(1+\x/20.5)});
+  \foreach \z in {-4.5,4.5}{
+    \fill[WarmGold] (\z,{\z-20.5*ln(1+\z/20.5)}) circle[radius=1.5pt];
+    \draw[WarmGold,densely dotted] (\z,{\z-20.5*ln(1+\z/20.5)}) -- (\z,-.185);
+  }
+  \foreach \z in {-3.5,3.5}{
+    \fill[TealAccent] (\z,{\z-20.5*ln(1+\z/20.5)}) circle[radius=1.5pt];
+    \draw[TealAccent,densely dotted] (\z,{\z-20.5*ln(1+\z/20.5)}) -- (\z,-.075);
+  }
+  \draw[TealAccent,thick] (-3.5,-.075) -- (3.5,-.075);
+  \node[fill=white,inner sep=2pt,text=TealAccent] at (0,-.075)
+    {integer endpoints \([17,24]\)};
+  \draw[WarmGold,thick] (-4.5,-.185) -- (4.5,-.185);
+  \node[fill=white,inner sep=2pt,text=WarmGold] at (0,-.185)
+    {closed interval \([16,25]\)};
+\end{tikzpicture}
+\caption{The midpoint remainder for \(n=4\), where \(\lambda=20.5\).
+Removing the square endpoints reduces the entire range of the
+remainder to below \(1/2\). The plotted curve is the logarithmic
+remainder itself.}
+\label{fig:midpoint}
+\end{figure}
+
+\newpage
+\begin{intuitionbox}[Why the discrete endpoints matter]
+The midpoint is the same for the closed and discrete intervals.
+The closed interval has radius \(n+\tfrac12\) and lower endpoint \(n^2\).
+The discrete interval has radius \(n-\tfrac12\) and lower endpoint
+\(n^2+1\). The midpoint estimate with closed endpoints gives
+\[
+  \frac{(2n+1)^2}{8n^2}
+  =\frac12+\frac{4n+1}{8n^2}.
+\]
+The discrete estimate gives
+\(\tfrac12-\frac{4n+3}{8(n^2+1)}\).
+The correction of order \(1/n\) changes sign, which changes the
+rounding bound for the integer sum.
+\end{intuitionbox}
+
+The maximum of \(\phi\) itself also has this sign change for large \(n\).
+For \(s>0\), the magnitude of the derivative at \(\lambda-s\) is
+\(s/(\lambda-s)>s/(\lambda+s)\). Thus the left endpoint maximizes
+\(\phi\) on either symmetric interval. With radius \(r\),
+\[
+  \phi(\lambda-r)=\frac{r^2}{2\lambda}+
+                   \frac{r^3}{3\lambda^2}+O(n^{-2}),
+\]
+by the Taylor expansion of \(-\log(1-r/\lambda)\).
+The maximum is \(\tfrac12-\tfrac{2}{3n}+O(n^{-2})\)
+for \(r=n-\tfrac12\) and \(\tfrac12+\tfrac1{3n}+O(n^{-2})\)
+for \(r=n+\tfrac12\). The strict estimate in \cref{thm:sum} uses
+the derivative bound directly and holds also at small \(n\).
+
+\begin{corollary}[Two, three, and four factors]\label{cor:small-k}
+An equal-product pair of two factors has equal sums and is a
+permutation pair. For three and four factors the sum difference has
+absolute value at most one. For any \(k\ge2\), the sums are equal
+whenever
+\[
+  k(2n-1)^2\le8(n^2+1).
+\]
+\end{corollary}
+
+\begin{proof}
+For \(k=2,3,4\), the respective floors in \cref{thm:sum}
+are \(0,1,1\). In the two-factor case the sum and product specify
+the monic quadratic with the two factors as roots. In the last
+assertion the real bound is at most one, so the strict inequality
+forces the integer difference to vanish.
+\end{proof}
+
+\begin{proposition}[Closed endpoint reversal]\label{prop:closed}
+For every \(n\ge1\) and every even \(k\ge2\) there is a disjoint
+collision in \([n^2,(n+1)^2]\cap\Z\) with sum difference \(k/2\).
+At \(n=1,\ k=10\) the common product is \(1024\), and the sums
+are \(25\) and \(20\).
+\end{proposition}
+
+\begin{proof}
+The two sides \((n^2,(n+1)^2)\) and \((n(n+1),n(n+1))\)
+have the same product. Their sums differ by
+\(n^2+(n+1)^2-2n(n+1)=1\), and the middle value occurs strictly
+between the endpoints. Concatenate \(k/2\) copies of the pair.
+At \(n=1,\ k=10\) the endpoints give \(1^5 4^5=2^{10}\), and
+the sum gap \(5\) exceeds \(\lfloor(10-1)/2\rfloor=4\).
+\end{proof}
+
+\clearpage
+\section{The second symmetric difference of triples}
+
+For a triple \(x\), let
+\(e_1(x)=x_1+x_2+x_3\),
+\(e_2(x)=x_1x_2+x_2x_3+x_3x_1\), and
+\(e_3(x)=x_1x_2x_3\).
+For \(A\) and \(B\) in \(I_n\), put \(M=n^2\),
+\(x_i=a_i-M\), \(y_i=b_i-M\), and
+\(\D_j=e_j(x)-e_j(y)\). The definition of \(\D_1\) agrees
+with the preceding sections. At \(k=3\), \cref{thm:sum} restricts
+the offset sum difference to the three integer levels
+\(\D_1=-1,0,1\). We study the middle level.
+
+\begin{theorem}[Divisibility and the half bound]\label{thm:e2}
+Suppose \(A\) and \(B\) are triples in \(I_n\) with equal sum
+and product. Then
+\[
+  M\D_2=e_3(y)-e_3(x),\qquad 2|\D_2|<n.
+\]
+If their multisets differ, \(\D_2\ne0\).
+\end{theorem}
+
+\begin{proof}
+Expanding the product of the three shifted factors gives
+\[
+  \prod_{i=1}^3(M+x_i)=M^3+M^2e_1(x)+Me_2(x)+e_3(x).
+\]
+Subtract the expression for \(y\) and use \(\D_1=0\) to get the
+identity. If \(\D_2=0\) then \(e_3(x)=e_3(y)\), so the two monic
+cubics with offset roots \(x\) and \(y\) have identical coefficients.
+Their root multisets agree. Translating every root by \(M\)
+preserves multiset equality.
+
+It remains to bound the magnitude. Equal sums imply
+\(e_2(x)-e_2(y)=e_2(A)-e_2(B)\), since the terms introduced
+by translating the triples cancel. Interchange the two sides if
+needed, so \(D=\D_2>0\); the case \(D=0\) is immediate.
+Sort \(A=(a_1,a_2,a_3)\) and \(B=(b_1,b_2,b_3)\) in increasing
+order, allowing equality. Define \(P_A(z)=\prod_i(z-a_i)\)
+and \(P_B(z)=\prod_i(z-b_i)\). Equal sum and product imply
+\[
+  P_A(z)-P_B(z)=Dz. \tag{1}\label{eq:cubic}
+\]
+At \(z=b_1\) this gives \(P_A(b_1)>0\), so \(a_1<b_1\).
+Indeed, all three factors of \(P_A(b_1)\) would be nonpositive
+if \(b_1\le a_1\). At \(z=a_3\) we get \(P_B(a_3)<0\),
+so \(a_3<b_3\), since all three factors would be nonnegative
+if \(a_3\ge b_3\).
+
+Write the outer span \(W=b_3-a_1\) and the four nonnegative distances
+\[
+  u=b_1-a_1,\qquad v=b_2-a_1,\qquad
+  r=b_3-a_2,\qquad s=b_3-a_3.
+\]
+Equal sums give \(u+v+r+s=W\). Now evaluate \eqref{eq:cubic}
+at the two outer roots \(a_1\) and \(b_3\):
+\[
+  uvW=Da_1,\qquad rsW=Db_3.
+\]
+Since \(a_1,b_3>M\), both products \(uv\) and \(rs\) are strictly
+greater than \(DM/W\). Applying \(u+v\ge2\sqrt{uv}\) and
+\(r+s\ge2\sqrt{rs}\) gives
+\[
+ W=(u+v)+(r+s)>4\sqrt{DM/W}.
+\]
+Consequently \(D<W^3/(16M)<n/2\), since \(W\le2n-1<2n\).
+\end{proof}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1.05cm,y=.73cm,>=Latex,font=\small]
+  \draw[MutedGray] (0,0) -- (8,0);
+  \foreach \x/\lab in {0/a_1,5.6/a_2,6.4/a_3}{
+    \fill[TealAccent] (\x,0) circle[radius=2.3pt]
+      node[below=2pt,TealAccent] {\(\lab\)};
+  }
+  \foreach \x/\lab in {1.6/b_1,2.4/b_2,8/b_3}{
+    \fill[NavyBlue] (\x,0) circle[radius=2.3pt]
+      node[below=2pt,NavyBlue] {\(\lab\)};
+  }
+  \draw[<->,MutedGray] (0,2.55) -- node[above] {\(W=b_3-a_1\)} (8,2.55);
+  \draw[<->,NavyBlue] (0,1.15) -- node[above] {\(u\)} (1.6,1.15);
+  \draw[<->,NavyBlue] (0,1.8) -- node[above] {\(v\)} (2.4,1.8);
+  \draw[<->,TealAccent] (6.4,1.15) -- node[above] {\(s\)} (8,1.15);
+  \draw[<->,TealAccent] (5.6,1.8) -- node[above] {\(r\)} (8,1.8);
+  \foreach \x/\y in {0/2.55,1.6/1.15,2.4/1.8,5.6/1.8,6.4/1.15,8/2.55}{
+    \draw[MutedGray,densely dotted] (\x,0) -- (\x,\y);
+  }
+\end{tikzpicture}
+\caption{The four distances used in the proof of \cref{thm:e2}.
+Their sum is the span because the two arithmetic sums agree.
+The two cubic evaluations give the products of the distances
+on the left and on the right.}
+\end{figure}
+
+\subsection{Sharpness on integer triples}
+
+\begin{theorem}[Optimal half coefficient]\label{thm:e2-sharp}
+There is a sequence of disjoint equal-sum, equal-product integer
+triples in \(I_n\) with \(\D_2/n\) tending to \(1/2\).
+Consequently no smaller uniform coefficient suffices in \cref{thm:e2}.
+\end{theorem}
+
+\begin{proof}
+Use the four distances in the preceding proof as parameters.
+Given positive integers \(u,v,r,s\), put \(W=u+v+r+s\) and set
+\[
+  A=(x,x+u+v+r,x+u+v+s),\qquad B=(x+u,x+v,x+W).
+\]
+The two sums agree. Thus \(P_A-P_B\) is affine.
+Its values at \(x\) and \(x+W\) are \(uvW\) and \(rsW\).
+Its slope is therefore \(rs-uv\), and its value at zero
+is \(uvW-(rs-uv)x\). Its slope is the second symmetric
+difference, and its value at zero vanishes exactly when the products agree.
+
+For each positive integer \(m\), choose
+\[
+\begin{aligned}
+ t&=481m,& D&=481t^2,& n&=2D+138t+2,\\
+ u&=D+21t,& v&=D+71t,& r&=D+34t,& s&=D+58t .
+\end{aligned}
+\]
+The two pairs of coefficients both sum to \(92\), and
+\(34\cdot58-21\cdot71=481\). Hence \(rs-uv=D\).
+With \(W=4D+184t\), expansion gives
+\[
+  \frac{uvW}{D}=n^2+\frac{8832}{481}\,t-4=n^2+8832m-4.
+\]
+Take this integer as \(x\) to make the products equal.
+The lower offset is \(8832m-4>0\). The available slack
+\(2n-W=92t+4\) exceeds that offset, so \(x+W\le n^2+2n\).
+The two middle entries of \(A\) are strictly between \(x+v\)
+and \(x+W\), and \(0<u<v\). The two sides are disjoint.
+Finally,
+\[
+   \frac{\D_2}{n}=\frac{481t^2}{962t^2+138t+2}\longrightarrow\frac12.
+\]
+\end{proof}
+
+A smaller example at \(n=146\) has ratio \(34/73\).
+The common sum is \(64\,388\) and the product is \(9\,886\,353\,072\,750\).
+
+\begin{center}
+\begin{tabular}{@{}rllrr@{}}
+\toprule
+\(n\) & \(A\) & \(B\) & \(\D_2\) & \(\lvert\D_2\rvert/n\)\\
+\midrule
+146 & \(21318,21525,21545\) & \(21375,21406,21607\) & 68 & \(34/73\)\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\clearpage
+\section{A sharp gap for shared divisors}
+
+\begin{theorem}[Shared-divisor gap]\label{thm:divisor}
+Let \(p\ge1\) divide two distinct entries of \(I_n\). Then
+\(p<2n\) and the gap \(d=2n-p\) satisfies \(2n\le d^2+5d\).
+\end{theorem}
+
+\begin{proof}
+Let \(a<b\) be the two entries. Since \(b-a\ge p\) and
+\(b\le M+2n\), the offset \(z=a-M\) satisfies
+\(1\le z\le2n-p=d\). In particular \(p<2n\). Now
+\[
+ 4a=4n^2+4z=(p+d)^2+4z\equiv d^2+4z\pmod p.
+\]
+The left side is a multiple of \(p\). The right-hand residue
+representative \(d^2+4z\) is positive, so it is at least \(p\).
+Thus \(p\le d^2+4z\le d^2+4d\). Adding \(d\) yields the claim.
+\end{proof}
+
+\begin{theorem}[Smoothness after cancellation]\label{thm:smooth}
+Let \(A\) and \(B\) be equal-product \(k\)-tuples in \(I_n\).
+If \(v\) has higher multiplicity in \(A\) than in \(B\),
+then every prime \(p\mid v\) satisfies \cref{thm:divisor}.
+In particular, each such prime satisfies
+\[
+ p\le2n+\frac52-\sqrt{2n+\frac{25}{4}}.
+\]
+A prime entry has equal multiplicity on both sides.
+\end{theorem}
+
+\begin{proof}
+Suppose that \(v\) is the only multiple of \(p\) in \(I_n\).
+The valuation of the product on each side is then the multiplicity
+of \(v\) times the positive valuation \(v_p(v)\).
+The products agree, while these two multiples differ. This is
+a contradiction, so some other interval value is divisible by \(p\)
+and \cref{thm:divisor} applies. Completing the square gives
+\((d+5/2)^2\ge2n+25/4\), and \(d>0\) permits the square root.
+If \(v\) is prime, take \(p=v\). Its occurrence as an entry gives
+\(v\ge n^2+1\ge2n\), which contradicts \(p<2n\) if its
+multiplicity is greater on either side.
+\end{proof}
+
+\begin{intuitionbox}[A prime has no distinct companion]
+The gap bound acts on a prime divisor shared by two \emph{values}.
+Repeated copies of one value increase its valuation in integer
+multiples of the same size, so they cannot compensate for a change
+in its multiplicity by themselves. This lets the divisor bound
+apply to collisions with repeated entries and to collisions before
+common values have been cancelled.
+\end{intuitionbox}
+
+\subsection{Exact sharpness for shared divisors}
+
+For every positive odd \(d\), take
+\[
+   p=d^2+4d,\qquad n=(p+d)/2,\qquad q=(p+2d+1)/4.
+\]
+Here \(n,q\) are integers because \(p+d=d(d+5)\) is even
+and \(p+2d+1=d^2+6d+1\) is divisible by four. A calculation gives
+\[
+   pq=n^2+d,\qquad p(q+1)=n^2+2n.
+\]
+Both products lie in \(I_n\), and \(2n=d^2+5d\).
+The gaps are unbounded and \(d/\sqrt{2n}\) tends to one.
+The smallest instance \(d=1\) has \(n=3,\ p=5,\ q=2\).
+In this case \(10\) and \(15\) share the prime \(5\).
+
+A prime near the threshold also occurs in an actual disjoint
+collision. At \(n=148\), the triples
+\[
+  (21918,22041,22184),\qquad (21948,21996,22199)
+\]
+share the sum \(66\,143\) and product \(10\,716\,971\,449\,392\).
+Their two outer entries \(21918=78\cdot281\) and
+\(22199=79\cdot281\) share \(p=281\), which is prime by
+trial division through \(16\). The gap is \(d=15\).
+The bound reads \(296\le300\), and \(15\) is the least integer
+\(d\) satisfying it for \(n=148\).
+
+\section{Infinite collision families}
+
+\begin{theorem}[Linear family]\label{thm:linear}
+For every integer \(t\ge3\), let \(n=6t\) and take
+\[
+\begin{aligned}
+ A={}&((4t+1)(9t-2),\ 6t(6t+2),\ (6t+3)(6t-1)),\\
+ B={}&((6t+2)(6t-1),\ 9t(4t+1),\ (4t+2)(9t-2)).
+\end{aligned}
+\]
+These triples form a disjoint collision in \(I_n\) with \(\D_1=1\).
+Concatenating two copies of each side gives a disjoint collision
+of length six with \(\D_1=2\).
+\end{theorem}
+
+\begin{proof}
+Cancel the four common factors \(4t+1,\ 9t-2,\ 6t+2,\ 6t-1\).
+The remaining products satisfy \(6t(6t+3)=9t(4t+2)\).
+Subtract \(36t^2\) from each entry to obtain the following offsets.
+\begin{center}
+\begin{tabular}{@{}llll@{}}
+\toprule
+ & First & Second & Third\\
+\midrule
+\(A\) & \(t-2\) & \(12t\) & \(12t-3\)\\
+\(B\) & \(6t-2\) & \(9t\) & \(10t-4\)\\
+\bottomrule
+\end{tabular}
+\end{center}
+Each offset is between \(1\) and \(12t\). All \(B\)-offsets lie
+strictly between \(t-2\) and \(12t-3\), so the two sides are disjoint.
+The offset sums are \(25t-5\) and \(25t-6\). Concatenating two
+copies squares each product and doubles the sum difference.
+\end{proof}
+
+\begin{theorem}[Pell family]\label{thm:pell}
+Let \((x_0,y_0)=(3,2)\) and
+\[
+ (x_{j+1},y_{j+1})=(3x_j+4y_j,\,2x_j+3y_j).
+\]
+For \(j\ge2\), put \(n=x_j+1\) and \(y=y_j\).
+The triples
+\[
+\begin{aligned}
+ A={}&(y(2y+3),\ (y+1)(2y+2),\ (y+2)(2y+1)),\\
+ B={}&((y+1)(2y+1),\ 2y(y+2),\ (y+1)(2y+3))
+\end{aligned}
+\]
+form a disjoint collision in \(I_n\) with \(\D_1=0\).
+\end{theorem}
+
+\begin{proof}
+The recurrence preserves \(x^2-2y^2\) by expansion, so the norm
+is one. The first pairs are \((3,2),(17,12),(99,70)\), and
+\(y_j\) is increasing. Thus \(y\ge70\).
+We have
+\[
+  (3y-2)^2-(2x_j)^2=y(y-12)>0,\qquad
+  (4x_j)^2-(5y)^2=7y^2+16>0.
+\]
+Both sides being compared are positive, so
+\(3y>2x_j+2\) and \(4x_j>5y\).
+After subtracting \(2y^2\), the six values in increasing order are
+\[
+  3y,\quad 3y+1,\quad 4y,\quad 4y+2,\quad 5y+2,\quad 5y+3.
+\]
+In this order they belong respectively to \(A,B,B,A,A,B\).
+The left square is \(2y^2+2x_j+2\) and the last allowed integer is
+\(2y^2+4x_j+4\). The displayed inequalities put every entry
+inside the interval. The two sides have common sum
+\(6y^2+12y+4\) and common product
+\(2y(y+1)^2(y+2)(2y+1)(2y+3)\).
+At \(j=1\), the lowest entry is \(324=18^2\), which explains
+the index restriction.
+\end{proof}
+
+\clearpage
+\section{Exact attainment for fold counts two through ten}
+
+Use \(C_i=(A_i,B_i)\) for the witnesses in
+\cref{tab:witnesses,tab:large}. In the table, concatenation
+\(\concat\) acts separately on the two sides. The symbol \(T\)
+denotes the triple at \(n=45\) with sides
+\((2028,2112,2115)\) and \((2068,2080,2106)\), which have
+equal products and sums differing by one. In \(C_8=C_5\concat T\)
+the resulting sides remain disjoint. The \(k=2\) row attains zero by
+permutation, as required by \cref{cor:small-k}. Every row
+with \(k\ge3\) is disjoint.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabularx}{\linewidth}{@{}rrrXX@{}}
+\toprule
+\(k\) & \(n\) & \(\D_1\) & Left factors \(A_k\) & Right factors \(B_k\)\\
+\midrule
+2 & 1 & 0 & \(2,3\) & \(3,2\)\\
+3 & 18 & 1 & \(325,357,360\) & \(340,350,351\)\\
+4 & 13 & 1 & \(171,175,192,195\) & \(180,180,182,190\)\\
+5 & 45 & 2 & \(2028,2030,2112,2112,2115\) & \(2068,2079,2080,2080,2088\)\\
+6 & 18 & 2 & \(A_3\concat A_3\) & \(B_3\concat B_3\)\\
+8 & 45 & 3 & \(A_5\concat A_T\) & \(B_5\concat B_T\)\\
+10 & 45 & 4 & \(A_5\concat A_5\) & \(B_5\concat B_5\)\\
+\bottomrule
+\end{tabularx}
+\caption{Attainment witnesses at \(n\le45\). Repeated factors are listed
+with multiplicity.}
+\label{tab:witnesses}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabularx}{\linewidth}{@{}rrrX@{}}
+\toprule
+\(k\) & \(n\) & \(\D_1\) & The two sides\\
+\midrule
+7 & 210 & 3 & \(\begin{aligned}
+ A_7={}&(44104,44109,44118,44121,44492,44517,44520)\\
+ B_7={}&(44247,44253,44265,44289,44304,44308,44312)
+ \end{aligned}\)\\[4pt]
+9 & 210 & 4 & \(\begin{aligned}
+ A_9={}&(44104,44104,44109,44118,44121,\\[-2pt]
+        &\phantom{(}44496,44517,44517,44520)\\
+ B_9={}&(44253,44253,44289,44289,44290,\\[-2pt]
+        &\phantom{(}44304,44304,44308,44312)
+ \end{aligned}\)\\
+\bottomrule
+\end{tabularx}
+\caption{Attainment witnesses at \(n=210\).}
+\label{tab:large}
+\end{table}
+
+The verdict for each row can be checked by multiplying its factors
+as integers, subtracting its two sums, and comparing its smallest
+and largest entries with \(n^2\) and \((n+1)^2\). A quick
+cross-check for the two longer rows is to subtract \(44100\) from
+each entry before adding. The resulting sums are \(1281,1278\)
+at \(k=7\) and \(1706,1702\) at \(k=9\).
+The replay prints the sorted factors for each fold count.
+
+For the length-three scan, sorting a tuple produces a unique
+representative of its multiset, including tuples with repeated
+values. At each \(n\), the verifier enumerates the
+\(\binom{2n+2}{3}\) such multisets and groups them by product.
+Every unordered pair of distinct multisets in a product group
+is checked once. A shared entry in a distinct triple pair
+would cancel and leave a nontrivial two-factor collision, which
+\cref{cor:small-k} rules out.
+
+\clearpage
+\section{Reproducibility and formal coverage}
+
+The finite replay uses exact Python integers and the standard
+library. Run it from the repository root with
+\begin{verbatim}
+python3 -B scripts/verify_03_sum_rigidity.py
+\end{verbatim}
+For \(1\le n\le120\), it visits \(71\,448\,080\) triple
+multisets and checks \(6\,067\) distinct equal-product pairs.
+Of these, \(5\,434\) have equal sums and \(633\) have
+\(\lvert\D_1\rvert=1\). The checks use integer comparisons for
+the strict midpoint bound and the quadratic divisor gap.
+For each equal-sum pair they also reconstruct the offsets,
+check the divisibility identity, and test the strict half bound.
+The script replays the witnesses in
+\cref{tab:witnesses,tab:large} and at \(n=146,148\). It exercises
+the linear families for \(3\le t\le1000\), the Pell family for
+\(2\le j\le15\), and the sharpness family of \cref{thm:e2-sharp}
+for \(1\le m\le100\).
+
+\begin{leanbox}[Lean 4 declarations]
+All names are in the namespace \lean{LegendreConjecture.MultiplicativeSumRigidity}.
+\small\raggedright
+\begin{description}[style=unboxed,leftmargin=0pt,itemsep=3pt,topsep=5pt]
+  \item[Universal bounds] \lean{legendre\_kfold\_sum\_rigidity\_real},
+    \lean{legendre\_kfold\_sum\_rigidity\_nat}.
+  \item[Consequences] \lean{legendre\_two\_fold\_sum\_eq},
+    \lean{legendre\_two\_fold\_sidon},
+    \lean{legendre\_three\_fold\_sum\_rigidity},
+    \lean{legendre\_four\_fold\_sum\_rigidity},
+    \lean{legendre\_small\_n\_sum\_eq}.
+  \item[Closed endpoint witness] \lean{closed\_interval\_beats\_half}
+    records \(n=1,\ k=10\).
+  \item[Equal-sum triples] \lean{three\_fold\_zero\_delta1\_divisibility},
+    \lean{three\_fold\_zero\_delta1\_e2\_bound},
+    \lean{integer\_e2\_sharp\_family},
+    \lean{three\_fold\_zero\_delta1\_e2\_constant\_sharp},
+    \lean{e2\_witness\_146}.
+  \item[Divisor gap and smoothness] \lean{shared\_divisor\_gap\_bound},
+    \lean{shared\_divisor\_gap\_sharp}, \lean{disjoint\_collision\_smoothness},
+    \lean{disjoint\_collision\_smoothness\_real},
+    \lean{prime\_multiplicity\_eq}, \lean{smoothness\_witness\_148}.
+  \item[Infinite families] \lean{linear\_family\_k3\_delta1\_one},
+    \lean{linear\_family\_k6\_delta1\_two},
+    \lean{pell\_pair\_norm}, \lean{pell\_family\_k3\_delta1\_zero}.
+  \item[Finite attainment] \lean{attainment\_k2}, \lean{attainment\_k4},
+    \lean{attainment\_k5}, \lean{attainment\_k7}, \lean{attainment\_k8},
+    \lean{attainment\_k9}, \lean{attainment\_k10}.
+    The length-three and length-six rows are instances of the linear families.
+\end{description}
+\end{leanbox}
+
+In Lean, \lean{InLegendre} uses the finite interval
+\(\operatorname{Ioc}(n^2,n^2+2n)\). This represents exactly the
+integers in \(I_n\). The midpoint proof compares the derivative
+of the logarithmic remainder to that of its quadratic upper
+bound. The proof of symmetric rigidity sorts finite tuples
+with a permutation, and compares the two cubic evaluations as
+integer inequalities. The smoothness proof takes the prime
+factorization of both products, then expresses the exponent
+of a prime as a finite sum.
+
+To check the module using the repository's toolchain, run
+\begin{verbatim}
+lake env lean -DrelaxedAutoImplicit=false \
+  -Dweak.linter.mathlibStandardSet=true -Dweak.linter.style.header=false \
+  -DmaxSynthPendingDepth=3 LegendreConjecture/MultiplicativeSumRigidity.lean
+\end{verbatim}
+The universal Lean theorems use only the standard axioms.
+
+\end{document}

@@ -539,7 +539,8 @@ private lemma private_prime_not_mem_disjoint {A B : Multiset ℕ} {m p : ℕ}
     have hA0 : A.count m = 0 := Multiset.count_eq_zero.mpr (Multiset.disjoint_right.mp hdisj hmB)
     omega
 
-private lemma prime_in_legendre_no_other_dvd {n r x : ℕ}
+/-- No element of the open Legendre interval `(n², (n+1)²)` properly divides another. -/
+theorem prime_in_legendre_no_other_dvd {n r x : ℕ}
     (hr1 : n ^ 2 < r) (hr2 : r < (n + 1) ^ 2)
     (hx1 : n ^ 2 < x) (hx2 : x < (n + 1) ^ 2)
     (hne : x ≠ r) : ¬ r ∣ x := by
@@ -552,7 +553,8 @@ private lemma prime_in_legendre_no_other_dvd {n r x : ℕ}
     · nlinarith
     · interval_cases n <;> nlinarith
 
-private lemma inP2_prime_or_semiprime {n m : ℕ} (hm : InP2 n m) :
+/-- Every integer in `ℙ₂(I_n)` is either prime or a semiprime lying in the divisor hyperbola. -/
+theorem inP2_prime_or_semiprime {n m : ℕ} (hm : InP2 n m) :
     m.Prime ∨ ∃ p q, p.Prime ∧ q.Prime ∧ InHyperbola n p q ∧ m = p * q := by
   rcases hm with ⟨hlo, hhi, hlen⟩
   have hm_ne : m ≠ 0 := by omega
@@ -848,7 +850,9 @@ theorem legendre_P2_multiplicatively_independent_int (n : ℕ) (c : ℕ →₀ �
   finsupp_zero_of_multiset_indep (fun _ hx => by have := hx.1; omega)
     (legendre_P2_multiplicatively_independent n) c hsupp hprod
 
-private lemma rough_two_thirds_classify {n m : ℕ} (hn : 3 ≤ n) (hm : InRoughTwoThirds n m) :
+/-- For `n ≥ 3`, every `n^(2/3)`-rough integer in `I_n` is prime, a semiprime in the hyperbola,
+or a prime cube `p³` with `p < n`. -/
+theorem rough_two_thirds_classify {n m : ℕ} (hn : 3 ≤ n) (hm : InRoughTwoThirds n m) :
     m.Prime ∨
       (∃ p q, p.Prime ∧ q.Prime ∧ InHyperbola n p q ∧ m = p * q) ∨
       (∃ p, p.Prime ∧ p < n ∧ m = p ^ 3) := by

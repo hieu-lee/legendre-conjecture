@@ -1,0 +1,325 @@
+\documentclass[11pt]{article}
+\usepackage{legendre-paper}
+\papernumber{08}
+\runningtitle{Fermat-Slice Rigidity \& Gaussian Annulus Geometry}
+\leanmodule{LegendreConjecture.GaussianFermatGeometry}
+\reproscript{scripts/verify\_08\_gaussian\_fermat.py}
+\setlength{\headheight}{22pt}
+\addtolength{\topmargin}{-8pt}
+\hypersetup{pdftitle={Fermat-Slice Split-Prime Rigidity and Gaussian Annulus Norm-Fiber and Sidon Geometry},
+  pdfsubject={Prime Structure in Legendre Intervals, Breakthrough 08}}
+
+\newcommand{\GI}{\mathbb Z[i]}
+\newcommand{\Norm}{\operatorname{N}}
+\newcommand{\ord}{\operatorname{ord}}
+\newcommand{\declarelean}[1]{\par\noindent\lean{#1}}
+\begin{document}
+
+\begingroup
+\renewcommand{\textsc}[1]{\MakeUppercase{#1}}
+\makebreakthroughtitle{Fermat-Slice Split-Prime Rigidity and Gaussian Annulus Norm-Fiber \& Sidon Geometry on $I_n$}
+{Primitive sums of squares between consecutive squares}
+{In the primitive Fermat slice, every odd prime splits in $\GI$ and every common prime power is bounded by the sum of two slice offsets. An elementary sieve gives a uniform log-mass formula and places asymptotically three quarters of the mass in private primes. In the full Gaussian annulus, any Gaussian divisor occurring across two distinct norms in the annulus forces a gap below $2n$, and a Pell sequence attains its leading term. Modulo Gaussian units, the annulus is multiplicatively Sidon for exactly the five positive indices $1$ through $5$. The factor graph has a four-cycle exactly when one duplicated norm sees at least two neighboring classes.}
+\endgroup
+
+\section{Two ways to look between consecutive squares}
+For a positive integer $n$, put
+\[
+ I_n=(n^2,(n+1)^2)\cap\N,\qquad U=n^2+2n,\qquad T=\lfloor\sqrt{2n}\rfloor.
+\]
+For $z=a+bi\in\GI$, put $\Norm(z)=a^2+b^2$ and let $A_n$ be the set of $z$ with $\Norm(z)\in I_n$. Thus $A_n$ consists of lattice points at a distance strictly between $n$ and $n+1$ from the origin. Fermat's two-square theorem says that each rational prime $p\equiv1\pmod4$ in $I_n$ is the norm of a Gaussian prime. The slice along $\Re(z)=n$ makes an arithmetic restriction visible inside the annulus. We keep the positive ordinates coprime to $n$:
+\[
+ \mathcal T_n=\{1\le t\le T:(t,n)=1\},\qquad
+ F_n=\{m_t=n^2+t^2:t\in\mathcal T_n\},\qquad S=|\mathcal T_n|.
+\]
+
+\begin{figure}[h!]
+\centering
+\begin{tikzpicture}[scale=.88,>=Latex]
+  \fill[TealAccent!12] (0:4) arc[start angle=0,end angle=45,radius=4]
+    -- (45:5) arc[start angle=45,end angle=0,radius=5] -- cycle;
+  \draw[->,MutedGray] (0,0) -- (5.8,0) node[right] {$\Re z$};
+  \draw[->,MutedGray] (0,0) -- (0,3.8) node[above] {$\Im z$};
+  \draw[MutedGray,dashed] (0,0) -- (3.85,3.85) node[above right] {$\Im z=\Re z$};
+  \draw[NavyBlue,thick] (0:4) arc[start angle=0,end angle=45,radius=4];
+  \draw[NavyBlue,thick] (0:5) arc[start angle=0,end angle=45,radius=5];
+  \node[NavyBlue,anchor=east] at (36:3.88) {$|z|=n$};
+  \node[NavyBlue,anchor=west] at (25:5.09) {$|z|=n+1$};
+  \draw[WarmGold,very thick] (4,0) -- (4,3);
+  \fill[white,draw=WarmGold,thick] (4,0) circle (.075);
+  \fill[white,draw=WarmGold,thick] (4,2) circle (.075);
+  \fill[white,draw=WarmGold,thick] (4,3) circle (.075);
+  \fill[WarmGold] (4,1) circle (.095);
+  \node[below,TealAccent] at (4,-.05) {$\Re z=n$};
+  \node[anchor=west,WarmGold] at (4.11,1) {$n+i$};
+\end{tikzpicture}
+\caption{The first octant at $n=4$. The point $4+2i$ is omitted because its coordinates have gcd $2$. The open endpoints of the highlighted segment are on the two bounding circles.}
+\label{fig:annulus}
+\end{figure}
+
+\section{Split primes and the cutoff for sharing}
+\begin{theorem}\label{thm:rigidity}
+For every $t\in\mathcal T_n$, $m_t\in I_n$, $4\nmid m_t$, and every odd prime dividing $m_t$ is $1\pmod4$. If $t\ne u$, $p$ is an odd prime, and $p^e$ ($e\ge1$) divides both $m_t$ and $m_u$, then
+\[
+ p^e\mid(t-u)\ \text{or}\ p^e\mid(t+u),\qquad p^e\le t+u\le2T-1.
+\]
+Every prime $p\ge2T$ that divides the slice occurs in a single term and has exponent at most three in that term.
+\end{theorem}
+\begin{proof}
+The bounds $1\le t^2\le2n$ give the interval condition. If a prime $p$ dividing $m_t$ also divided $t$ or $n$, it would divide both. Primitivity excludes this. For odd $p$, the nonzero class $t/n$ in $\F_p$ has square $-1$, so it has order $4$ and $p\equiv1\pmod4$. Squares modulo $4$ are $0$ and $1$. Their sum is $0\pmod4$ only if both coordinates are even.
+
+For shared $p^e$, subtract the two values to get $(t-u)(t+u)$. If $p$ divided both linear factors, it would divide $2t$, which is impossible. The entire power divides a single factor. The absolute value of each nonzero factor is at most $t+u$ and the largest sum of two distinct offsets is $2T-1$. This proves privacy for odd primes at the cutoff. The prime $2$ can reach the cutoff only when $T=1$, where there is one term. Finally $T\ge1$ and $2T\ge T+1$, so $p^2\ge(T+1)^2>2n$. Hence $p^4\ge(2n+1)^2>U$.
+\end{proof}
+
+\begin{lemma}\label{lem:roots}
+If $p$ is an odd prime with $p\nmid n$, any two roots of $x^2+n^2$ modulo $p^e$ are equal up to sign. If $p\equiv1\pmod4$, there are exactly two roots for each $e\ge1$.
+\end{lemma}
+\begin{proof}
+The subtraction argument above works for any representatives of the roots because they are nonzero modulo $p$. For existence, $\F_p^\times$ is cyclic and has an element of order four when $p\equiv1\pmod4$. Multiply its two square roots of $-1$ by $n$. A root $a$ modulo $p^e$ lifts to $a+kp^e$ modulo $p^{e+1}$ precisely when $(a^2+n^2)/p^e+2ak\equiv0\pmod p$. There is one such $k$ modulo $p$, and the two roots stay distinct modulo $p$.
+\end{proof}
+Thus, for $p\equiv1\pmod4$ with $p\nmid n$ and $F=\prod_{t\in\mathcal T_n}m_t$, a finite bound is
+\[
+ v_p(F)\le 2\sum_{1\le e\le\lfloor\log U/\log p\rfloor}
+     \left(\left\lfloor\frac{T-1}{p^e}\right\rfloor+1\right).
+\]
+Each term of the sum bounds one power's contribution by counting the two residue classes in $[1,T]$. The omitted primes have zero valuation except possibly $2$, for which $v_2(F)\le S$.
+
+\section{Private log mass}
+Let $P^+$ be the largest prime divisor of $F$, and put $\theta_1(x)=\sum_{p\le x,\ p\equiv1\ (4)}\log p$. Let $R$ be the number of primes $p\ge2T$ dividing $F$ and $K$ the number of slice terms divisible by at least one such prime. The private log mass is
+\[
+ W_{\ge}=\sum_{p\ge2T}v_p(F)\log p.
+\]
+\begin{keyresult}[Finite bounds and the three-quarter limit]
+For $n\ge1$, both $R$ and $K$ are at least $W_{\ge}/\log U$. For $n\ge2$, also $W_{\ge}\le3\theta_1(P^+)$. As $n\to\infty$ through all integers,
+\[
+ \frac{W_{\ge}}{\log F}=\frac34+O\!\left(\frac{(1+\log\log n)^3}{\log n}\right).
+\]
+\end{keyresult}
+The finite inequalities follow by charging each private prime power to its unique slice term. Its log is at most $\log U$. All the private prime powers charged to one term have a product dividing that term, so their combined log is also at most $\log U$. The exponent bound gives the Chebyshev inequality because for $n\ge2$ every prime in the sum is odd and split. At $n=1$, the slice consists of $2$, which is ramified and contributes $\log 2$ to $W_{\ge}$.
+
+\begin{intuitionbox}[Where the fraction comes from]
+Each split prime power supplies two residues. The split rational primes supply half of the usual weighted harmonic prime sum. Together they give a log mass of roughly $S\log T$ below the cutoff. All slice values are near $n^2$, so the total mass is roughly $2S\log n$. Since $\log T\sim\tfrac12\log n$, the small primes receive one quarter of the mass. The other three quarters belong to primes confined to individual terms.
+\end{intuitionbox}
+
+\subsection{An elementary weighted Mertens estimate}
+Let $\chi_4$ be the nonprincipal character modulo four and let $f=1*\chi_4$ be the Dirichlet convolution. The two-square formula $r_2(m)=4f(m)$ follows by unique factorization in $\GI$. An inert prime contributes one choice when its exponent is even and none otherwise. The ramified prime contributes one choice, and a split prime to exponent $e$ contributes $e+1$ choices. There are four units. This representation identity and its relation to the circle count also appear in \cite{goswami}.
+
+Counting unit squares centered at the lattice points of the disk of radius $\sqrt x$ gives
+\[
+ \sum_{m\le x} f(m)=C x+O(\sqrt x),\qquad C=\pi/4,
+\]
+because only a band of bounded width at the boundary contributes to the area error. On prime powers put $\Lambda_G(p^j)=(1+\chi_4(p)^j)\log p$ and put $\Lambda_G=0$ elsewhere. One has $f\log=f*\Lambda_G$. Indeed the local generating series is $(1-X)^{-1}(1-\chi_4(p)X)^{-1}$ and its logarithmic derivative, multiplied by $X$, has coefficients $1+\chi_4(p)^j$. The coefficient identity on prime powers extends to all integers by multiplicativity and $\log m=\sum_{p^j\parallel m}j\log p$.
+
+For completeness, the Chebyshev estimate $\sum_{q\le x}\Lambda(q)=O(x)$ follows from the central binomial coefficient. For integer $m\ge1$, the product of primes in $(m,2m]$ divides $\binom{2m}{m}\le4^m$. Summing the resulting bounds on dyadic blocks gives $\sum_{p\le x}\log p=O(x)$, and the higher powers contribute $O(\sqrt x\log x)=O(x)$. Since $0\le\Lambda_G\le2\Lambda$, partial summation gives $\sum_{q\le x}\Lambda_G(q)/\sqrt q=O(\sqrt x)$. Summing the convolution and comparing with partial summation on the left yields
+\begin{align*}
+ \sum_{m\le x}f(m)\log m &= Cx\log x+O(x),\\
+ \sum_{q\le x}\Lambda_G(q)\sum_{m\le x/q}f(m)
+   &= Cx\sum_{q\le x}\frac{\Lambda_G(q)}q+O(x).
+\end{align*}
+The ramified and inert terms contribute bounded sums to the last weighted sum. We obtain
+\begin{equation}\label{eq:mertens}
+ \sum_{\substack{p^e\le x\\p\equiv1\ (4)}}\frac{\log p}{p^e}
+ =\tfrac12\log x+O(1)\qquad(x\ge2).
+\end{equation}
+The same argument for $f=1$ gives $\sum_{p\le x}(\log p)/p=\log x+O(1)$ after removing higher powers. Partial summation gives $\sum_{p\le x}1/p=\log\log x+O(1)$ and hence $\prod_{p\le x}(1-1/p)\gg1/\log x$.
+
+\subsection{Counting coprime offsets in root classes}
+Set $\ell=\max(1,\log\log n)$, $\rho=\prod_{p\mid n}(1-1/p)$, and $z=(\log n)^4$. All estimates below concern sufficiently large $n$. The primes dividing $n$ above $z$ have reciprocal sum $O((\log n)^{-3})$, since $\omega(n)\le\log n/\log 2$. The ordinary Mertens estimate therefore gives $\rho\gg1/\ell$. We will also use
+\begin{equation}\label{eq:exclusion}
+ \sum_{p\mid n}\frac{\log p}{p-1}=O(\ell).
+\end{equation}
+Up to $z$ this follows from Chebyshev and partial summation. Above $z$, use $1/(p-1)\ll1/z$ and $\sum_{p\mid n}\log p\le\log n$.
+
+For $(q,n)=1$, let $C_n(q,r)$ count integers in $[1,T]$ that lie in the residue class $r\pmod q$ and are coprime to $n$. Uniformly in such $q,r$,
+\begin{equation}\label{eq:occupancy}
+ C_n(q,r)=\frac{\rho T}{q}+
+ O\!\left(\frac{T}{q(\log n)^3}+H\right),\qquad H=\exp(O(\ell^2)).
+\end{equation}
+To see this, first sieve out only primes $p\mid n$ up to $z$. For a subset whose product is $d$, the Chinese remainder theorem gives $T/(qd)+O(1)$ integers in the class divisible by $d$. Take two consecutive truncation orders, one odd and one even, between $100\ell$ and $100\ell+3$. The Bonferroni inequalities trap the count between the two truncated inclusion--exclusion sums. The total number of retained subsets is at most $(z+1)^{100\ell+4}$. The error in the reciprocal main terms is bounded by the first omitted elementary symmetric sum, at most $(\sum_{p\le z}1/p)^j/j!$ with $j\ge100\ell$. Even the harmonic bound $\sum_{p\le z}1/p\le1+\log z$ makes this $O((\log n)^{-3})$, using $j!\ge(j/e)^j$. Omitting the remaining divisors of $n$ costs at most $\sum_{p\mid n,\,p>z}(T/(qp)+1)$ by the union bound. Their effect on the density product is bounded by their reciprocal sum. These estimates give \eqref{eq:occupancy}. Taking $q=1$ shows $S=\rho T+O(T/(\log n)^3+H)$ and $S\gg T/\ell$.
+
+\subsection{Summing the small-prime contribution}
+Write $W_n(y)=\sum_{p\le y}v_p(F)\log p$. Take $Y=T\exp(-D\ell^2)$ with a fixed constant $D$ large enough that $HY=O(T)$. For $2\le y\le 2T$, the odd prime powers $p^e\le Y$ with $p\le y$ contribute
+\begin{equation}\label{eq:low}
+ 2\rho T\sum_{\substack{p^e\le Y,\ p\le y\\p\equiv1\ (4),\ p\nmid n}}
+          \frac{\log p}{p^e}+O(T).
+\end{equation}
+Indeed each power has two roots by \cref{lem:roots}. The first error in \eqref{eq:occupancy} sums to $O(T\log Y/(\log n)^3)$ by \eqref{eq:mertens}. The $H$ error sums to $O(HY)$ by Chebyshev. If $p^e>y$ but $p\le y$, the extra terms have $e\ge2$ and their reciprocal weights sum to a bounded amount. The exclusion of $p\mid n$ costs $O(T\ell)$ by \eqref{eq:exclusion}. Therefore \eqref{eq:low} is $\rho T\log\min(y,Y)+O(T\ell)$.
+
+For the remaining powers $Y<p^e\le U$ with $p\le y$, the count of admissible offsets is at most $2(T/p^e+1)$. The reciprocal portion contributes $O(T(1+\log(2T/Y)))=O(T\ell^2)$. For $e=1$ this uses the weighted harmonic sum on $(Y,2T]$. For $e\ge2$ it uses $\sum_{p,e\ge2}(\log p)/p^e<\infty$. The constant portion is at most $2\pi(2T)\log U=O(T)$ since for each $p$ the power count times $\log p$ is at most $\log U$. Here $\pi(x)=O(x/\log x)$ follows by separating the primes up to $\sqrt x$ and applying Chebyshev above $\sqrt x$. The prime $2$ contributes $O(S)$. Finally $\log\min(y,Y)$ and $\log y$ differ by $O(\ell^2)$, and replacing $\rho T$ by $S$ in its coefficient costs $O(T)$. This proves the uniform estimate
+\begin{equation}\label{eq:uniform}
+ W_n(y)=S\log y+O(T\ell^2)\qquad(2\le y\le2T).
+\end{equation}
+At $n\ge2$, $2T$ is even and at least $4$, so there is no prime at the endpoint of the cutoff. Also $\log m_t=2\log n+O(1/n)$ uniformly, and $\log(2T)=\tfrac12\log n+O(1)$. Applying \eqref{eq:uniform} and $S\gg T/\ell$ gives the stated three-quarter limit. More generally, the fraction of $\log F$ from primes up to $n^\alpha$ tends to $\alpha/2$ for every fixed $0<\alpha\le\tfrac12$.
+
+\section{The norm fiber of a Gaussian divisor}
+For $g\in\GI$ with $q=\Norm(g)>0$, consider the set of norms of the points of $A_n$ divisible by $g$. Points of the same norm can be distinct even after quotienting by the Gaussian units. The following bound concerns the number of distinct norm values.
+\begin{theorem}\label{thm:gap}
+If the fiber contains two distinct norms, then $q<2n$. With $c=2n-q>0$,
+\[
+ 2n\le c^2+5c.
+\]
+If $n<q<2n$, put $a=\lfloor n^2/q\rfloor+1$. The fiber contains two distinct norms exactly when $(a+1)q\le U$ and both $a,a+1$ are sums of two integral squares.
+\end{theorem}
+\begin{proof}
+Both norms are positive multiples of $q$ by multiplicativity. Write the smaller as $n^2+r$. The larger is at least $n^2+r+q$, so $1\le r\le2n-q$ and $c>0$. Modulo $q$, the identity $4n^2=(q+c)^2$ gives $q\mid c^2+4r$. The latter positive integer is at most $c^2+4c$, hence $q+c\le c^2+5c$.
+
+For the decision criterion, three multiples of $q$ have span at least $2q>2n$, which exceeds the interval width on integer points. The only possible pair is consequently the first two multiples above $n^2$. Multiplicativity forces the two coefficients to be norms. Conversely, Gaussian integers representing $a$ and $a+1$ can be multiplied by $g$ to produce both values if the second multiple is at most $U$.
+\end{proof}
+
+\begin{intuitionbox}[Why a gap of order $\sqrt{2n}$ appears]
+The width alone gives $q<2n$. The lower endpoint adds a constraint because $n^2+r$ must itself be a multiple of $q$. When $q=2n-c$, that congruence requires a positive multiple of $q$ within $c^2+4c$. A gap substantially smaller than $\sqrt{2n}$ leaves too little room.
+\end{intuitionbox}
+
+\newpage
+\subsection{An infinite Pell family}
+Start from $(s_0,u_0)=(0,1)$ and iterate
+\[
+ (s_{j+1},u_{j+1})=(3s_j+4u_j,\,2s_j+3u_j).
+\]
+The recurrence preserves $s^2-2u^2=-2$ by direct expansion. Fix $j\ge1$ and suppress subscripts. Put $c=2s-1$, $g=c+2i$, $q=c^2+4$, and $n=(q+c)/2=cs+2$. Then
+\[
+ q(s^2+1)-(cs+2)^2=(c-2s)^2=1,
+ \qquad 2u^2=s^2+2.
+\]
+Hence $g(s+i)$ has norm $n^2+1$, and $g(u+ui)$ has norm $n^2+1+q$. Both are at most $U$ since $c\ge1$. The sequence $s_j$ grows without bound, so $2n=c^2+c+4$ gives $c/\sqrt{2n}\to1$. This establishes leading-order sharpness for general Gaussian divisors.
+
+\begin{table}[h!]
+\centering
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+$j$ & $n$ & $q$ & $c$ & smaller norm & larger norm\\
+\midrule
+1 & 30 & 53 & 7 & 901 & 954\\
+2 & 1,130 & 2,213 & 47 & 1,276,901 & 1,279,114\\
+3 & 39,062 & 77,845 & 279 & 1,525,839,845 & 1,525,917,690\\
+4 & 1,330,898 & 2,660,165 & 1,631 & 1,771,289,486,405 & 1,771,292,146,570\\
+\bottomrule
+\end{tabular}
+\caption{The first four Pell fibers. The script checks the first six.}
+\label{tab:pell}
+\end{table}
+
+\section{Multiplicative Sidon classification}
+Write $z\sim w$ if $z$ is a unit multiple of $w$, where the units are $1,i,-1,-i$. A set of unit classes is multiplicatively Sidon if each product determines its unordered pair of factors, including repeated factors.
+\begin{keyresult}[Exact classification on positive indices]
+The unit classes of $A_n$ are multiplicatively Sidon if and only if $1\le n\le5$. At $n=6$ one has $(2+6i)(3+6i)\sim(6+2i)(6+3i)$, with distinct pairs of classes.
+\end{keyresult}
+\begin{intuitionbox}[Why integer Sidon and Gaussian Sidon give different answers]
+An integer product collision in $I_n$ leads to a rectangle of four products that is too wide for the interval. The norm map can send two different Gaussian factorizations to the same pair of integer factors. At $n=6$ each pair has the same two norms, $40$ and $45$, but distributes the conjugate factors above $5$ in different ways.
+\end{intuitionbox}
+
+\subsection{The integer rectangle and the first finite certificates}
+Suppose $ab=cd$ for $a,b,c,d\in I_n$. Write $a=gx$, $c=gy$ with $g=(a,c)$ and $(x,y)=1$. Cancellation gives $b=hy$, $d=hx$ for some $h$. Unless the two unordered pairs agree, both $g\ne h$ and $x\ne y$. The smallest corner of this rectangle is $uv>n^2$, where $u=\min(g,h)$ and $v=\min(x,y)$. The largest is at least $(u+1)(v+1)$, yielding a spread at least $u+v+1>2n+1$. This exceeds the spread of integers in $I_n$. Taking norms thus gives the same unordered pair of norms in any Gaussian collision.
+
+There are no points on the axes inside $A_n$, since an axis norm is a square. Each orbit under the four rotations therefore has exactly one representative with both coordinates positive. All such coordinates are at most $n$. For $1\le n\le5$ the complete lists are as follows.
+\begin{center}
+\begin{tabular}{@{}rl@{}}
+\toprule
+$n$ & Representatives $(\Re z,\Im z)$\\
+\midrule
+1 & $(1,1)$\\
+2 & $(1,2),(2,1),(2,2)$\\
+3 & $(1,3),(2,3),(3,1),(3,2)$\\
+4 & $(1,4),(2,4),(3,3),(4,1),(4,2)$\\
+5 & $(1,5),(2,5),(3,5),(4,4),(5,1),(5,2),(5,3)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Check all unordered pairs with repetition by comparing their products under the four rotations. For example, the only equal-norm alternatives at $n=3$ are the two classes at $10$ and the two at $13$. The possible products at each norm pair are distinguished by how many factors from each side of the split primes $5$ and $13$ they contain. The full finite checks use Lean's kernel-checked \texttt{decide} on the enumerated representatives. The counterexample at $n=6$ multiplies to $-30+30i$ on the left and $30+30i$ on the right, which are associated by the unit $i$ (since $-30+30i = i(30+30i)$, while the four input factors are pairwise distinct in the first quadrant and hence pairwise non-associate). For $7\le n\le71$, the Lean module records one explicit counterexample per index and verifies its coordinates, norms, and associated products by the same finite comparison.
+
+\subsection{A single construction for every \texorpdfstring{$n\ge72$}{n at least 72}}
+The three Gaussian integers $3+4i$, $5$, and $3-4i$ all have norm $25$. They are pairwise non-associate and satisfy $(3+4i)(3-4i)=5^2$. Multiplying all three by the same nonzero $h\in\GI$ yields a collision at the single norm $25\Norm(h)$ whenever that norm belongs to $I_n$.
+
+If $5\mid n$, use $h=n/5+i$, which gives $25\Norm(h)=n^2+25$. Otherwise take the centered residue $t=7n+25k\in[-12,12]$. It is nonzero, and $n^2+t^2\in I_n$ because $1\le t^2\le144\le2n$. The explicit identity
+\[
+ n+ti=(3-4i)\big((-n-4k)+(n+3k)i\big)
+\]
+then gives the required $h$. Distinctness of the product pairs follows by cancellation of $h$. This proves failure throughout the remaining infinite range.
+
+\section{Four-cycles in the factor graph}
+Place an edge between rational factor norms $a,b\ge2$ if $ab\in I_n$. Every edge joins a left norm $a\le n$ to a right norm $b>n$, since two small factors have product at most $n^2$ and two large ones have product at least $(n+1)^2$. A right norm can have at most two left neighbors and they must be consecutive: three neighbors or two separated by at least $2$ would span at least $2b>2n$. Each pair of consecutive left norms has at most one right neighbor in common by the integer rectangle bound. If a cycle existed, the largest left vertex on it would have two right neighbors on the cycle, each bridging to the same previous integer. This would give two bridges between the same consecutive left vertices. Thus the rational graph is a forest.
+
+Let $w(a)$ be the number of Gaussian classes of norm $a$ under units, or under units and conjugation together. Replace each rational norm vertex $a$ by its $w(a)$ classes and each edge by the complete bipartite graph on its two fibers. This graph records products with norm in the annulus. The definition uses product norms so the adjacency is well defined under either identification.
+\begin{samepage}
+\begin{theorem}\label{thm:c4}
+The lifted factor graph contains a four-cycle if and only if some $a$ satisfies
+\[
+ w(a)\ge2\quad\text{and}\quad \sum_{b\sim a}w(b)\ge2.
+\]
+When the condition fails, the lifted graph is acyclic.
+\end{theorem}
+\end{samepage}
+\begin{proof}
+If the condition holds, choose two distinct lifts of $a$ and two distinct vertices from the union of its neighboring fibers. All four edges exist. If the condition fails, every vertex in a duplicated fiber has degree at most one. A cycle could use only singleton fibers, where the norm projection is injective. Its image would be a cycle in the base forest, a contradiction.
+\end{proof}
+The first unit-class four-cycle occurs at $n=6$: the two classes of norm $5$ are both adjacent to the classes of norms $8$ and $9$. For units and conjugation together, the first occurs at $n=35$. Norm $25$ has representatives $5$ and $4+3i$. Norm $50$ has representatives $7+i$ and $5+5i$. Their product norms are all $1250\in I_{35}$. To check minimality in either case, scan $2\le a\le n$ and $\lfloor n^2/a\rfloor<b\le\lfloor U/a\rfloor$. For a norm $m$, each positive real part $a\le\lfloor\sqrt m\rfloor$ contributes one unit class if $m-a^2$ is a square. For conjugation classes also require $a\ge\sqrt{m-a^2}$. Summing the resulting neighboring weights implements \cref{thm:c4} directly.
+
+\section{Numerical checks and proof boundaries}
+\begin{table}[h!]
+\centering\small
+\begin{tabular}{@{}rrrrrrr@{}}
+\toprule
+$n$ & $S$ & $R$ & $P^+$ & $\log F-W_{\ge}$ & $W_{\ge}$ & $W_{\ge}/\log F$\\
+\midrule
+10 & 2 & 2 & 109 & 0.000 & 9.306 & 1.000000\\
+100 & 6 & 8 & 10,169 & 5.398 & 49.907 & 0.902392\\
+1,000 & 18 & 25 & 1,001,369 & 29.210 & 219.481 & 0.882546\\
+2,310 & 15 & 19 & 5,340,589 & 32.209 & 200.146 & 0.861381\\
+10,000 & 57 & 75 & 100,017,689 & 178.475 & 871.507 & 0.830021\\
+\bottomrule
+\end{tabular}
+\caption{Sample slice log masses. These finite ratios illustrate the limit, which is an asymptotic statement through all positive integers.}
+\label{tab:mass}
+\end{table}
+
+\subsection{Multiplicative independence and primitive lattice points}
+The script checks $\mathbb Z$-multiplicative independence of the slice through $n=10{,}000$. Let $M$ have one row for each term $m_t$, recording its prime valuations. Any multiplicative relation with integer exponents is an integer linear dependence among the rows. A private prime gives a column supported in one row, forcing that row's coefficient to vanish. The verifier removes such rows and performs exact fraction-free elimination on the remainder. The largest remaining matrix has five rows, and every remaining matrix has full row rank. This is a finite result.
+
+The primitive octant count is the number of $a\ge b>0$ with $a^2+b^2\in I_n$ and $(a,b)=1$. For any represented norm $m>2$, a primitive class is possible only if $v_2(m)\le1$ and every odd prime factor splits. For such an $m$, each split prime power must go wholly into one of two conjugate factors, since opposite factors would give a common rational divisor of the coordinates. This gives $2^{\omega_1(m)}$ primitive unit classes, where $\omega_1$ counts distinct split primes. Conjugation pairs them for $m>2$, yielding $2^{\omega_1(m)-1}$ representatives in the octant. The exceptional diagonal $m=2$ contributes $(1,1)$. The script independently counts the lattice points by their coordinates.
+\begin{center}
+\begin{tabular}{@{}rrrrrrrrr@{}}
+\toprule
+$n$ & 1 & 5 & 6 & 25 & 50 & 100 & 200 & 500\\
+\midrule
+Primitive points & 1 & 3 & 2 & 11 & 25 & 41 & 101 & 234\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{leanbox}[Lean 4 declarations in \texttt{LegendreConjecture.GaussianFermatGeometry}]
+\footnotesize\setlength{\parskip}{1pt}
+\textbf{Primitive slice.} Interval membership, split-prime and ramification laws, shared-power rigidity, privacy, the upper bound on the number of root classes, and the finite mass bounds.
+\declarelean{fermat\_slice\_mem\_legendre}
+\declarelean{fermat\_slice\_odd\_prime\_one\_mod\_four}
+\declarelean{fermat\_slice\_two\_val\_le\_one}
+\declarelean{fermat\_slice\_shared\_prime\_power}
+\declarelean{fermat\_slice\_private\_prime\_unique}
+\declarelean{fermat\_slice\_hensel\_two\_roots}
+\declarelean{fermat\_slice\_private\_prime\_mass\_bounds}
+\smallskip\par
+\textbf{Annulus.} The gap and decision criterion, the Pell norm identities, and the Sidon classification including the first explicit failure.
+\declarelean{gaussian\_annulus\_norm\_fiber\_gap}
+\declarelean{gaussian\_annulus\_norm\_fiber\_decision}
+\declarelean{gaussian\_annulus\_pell\_sharpness}
+\declarelean{gaussian\_annulus\_sidon\_iff}
+\declarelean{gaussian\_annulus\_sidon\_failure\_six}
+\smallskip\par
+\textbf{Factor graph.} The abstract criterion uses two distinct neighboring vertices, which is equivalent to the displayed weighted sum bound. The module verifies the weighted formulation (for \lean{GaussianWeight}) and checks the cycles at $n=6$ and $n=35$, including minimality; the paper identifies \lean{GaussianWeight} with the count of Gaussian classes modulo units or modulo units and conjugation.
+\declarelean{gaussian\_factor\_graph\_c4\_criterion}
+\declarelean{gaussian\_factor\_graph\_c4\_iff\_weight\_sum}
+\declarelean{gaussian\_factor\_graph\_acyclic\_iff}
+\declarelean{gaussian\_factor\_graph\_c4\_six}
+\declarelean{gaussian\_factor\_graph\_c4\_thirty\_five}
+\declarelean{gaussian\_factor\_graph\_acyclic\_before\_six}
+\declarelean{gaussian\_factor\_graph\_acyclic\_before\_thirty\_five}
+\smallskip\par
+The paper proves \eqref{eq:uniform}, the three-quarter limit, and the limiting ratio along the Pell family analytically. The script reproduces the tabulated values, checks the first factor-graph thresholds by enumeration, and verifies the bounded independence statement.
+\end{leanbox}
+
+\begin{thebibliography}{9}
+\bibitem{goswami}
+A. Goswami, \emph{Gauss circle problem over smooth integers}, New York Journal of Mathematics 30 (2024), 270--294.
+\href{https://nyjm.albany.edu/j/2024/30-9v.pdf}{Journal version}.
+\end{thebibliography}
+
+\end{document}

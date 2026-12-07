@@ -1,0 +1,394 @@
+\documentclass[11pt]{article}
+\usepackage{legendre-paper}
+\geometry{headheight=22pt}
+\AtBeginDocument{%
+  \begingroup\fontencoding{TS1}\fontfamily{lmr}\selectfont\endgroup
+  \DeclareFontShape{T1}{lmr}{bx}{sc}{<->ssub*lmr/m/sc}{}%
+  \DeclareFontShape{TS1}{lmr}{bx}{sc}{<->ssub*lmr/bx/n}{}}
+
+\papernumber{05}
+\runningtitle{Topology \& Laplacian Spectrum of $\Gamma_{\mathrm{gcd}}(I_n)$}
+\leanmodule{LegendreConjecture.CoprimalityTopology}
+\reproscript{scripts/verify\_05\_coprimality\_topology.py}
+\hypersetup{pdftitle={Global Topology, Sharp Prefix Transitions, Clique Rigidity, and Laplacian Spectral Theory of the Non-Coprimality Graph}}
+
+\newcommand{\gcdn}{\Gamma_{\mathrm{gcd}}(I_n)}
+\newcommand{\pfx}{\Gamma_{\mathrm{gcd}}(J_\Delta)}
+\newcommand{\Comp}{\mathcal C_n}
+\newcommand{\threshold}{\Delta_0(n)}
+\newcommand{\decl}[1]{\nolinkurl{#1}}
+
+\begin{document}
+
+\makebreakthroughtitle
+  {Global Topology, Sharp Prefix Transitions, Clique Rigidity, and Laplacian Spectral Theory of the Non-Coprimality Graph $\Gamma_{\mathrm{gcd}}(I_n)$}
+  {Between consecutive squares, the even vertices organize every composite}
+  {On the integers strictly between consecutive squares, join two distinct integers when they share a prime factor. The isolated vertices are exactly the primes. For $n\ge2$, all composites form one component with diameter at most three, and equality occurs at $n=9$. Consequently, Legendre's prime-existence condition is equivalent to disconnection and to vanishing algebraic connectivity. For prefixes, write $s$ for the least integer with $s(s+1)\ge n$. For $n\ge9$, length $2n-2s-3$ suffices for the same component structure, and a conditional semiprime family gives explicit failures one position earlier. The even vertices also form the unique maximum clique apart from index three and the two-vertex case. An induced pentagon at index twenty shows that the coprimality and non-coprimality graphs can both fail to be perfect.}
+
+\section{The graph and its interval}
+\label{sec:setup}
+
+Let $n\ge1$. We use $I_n$ for the integer points of the open interval between $n^2$ and $(n+1)^2$. Equivalently,
+\[
+  I_n=\{n^2+1,\ldots,n^2+2n\}.
+\]
+In $\gcdn$, distinct vertices $a,b$ are adjacent if $\gcd(a,b)>1$. Its complement $G_{\mathrm{cop}}(I_n)$ joins distinct coprime integers. Write $E_n$ for the even vertices and $\pi(I_n)$ for the number of primes in $I_n$. Distances within a component are shortest-path lengths, and the diameter of that component is their maximum.
+
+The common-factor graph on a general interval of consecutive integers has at most one component containing an edge. Berkove and Brilleslyper record this result and trace it to Eggleton \cite{BB}. The even vertices form a clique, and any odd vertex with a neighbor attaches to an even vertex through a shared factor. The question particular to the interval between consecutive squares is which vertices can lack a neighbor. The least prime factor of a composite in $I_n$ is at most $n$. The interval is long enough to make this factor produce a neighbor.
+
+\begin{keyresult}[Equivalent forms of the prime-existence condition]
+For each $n\ge1$, the interval $I_n$ contains a prime if and only if $\gcdn$ is disconnected. For the real graph Laplacian $L_n$, these conditions are also equivalent to
+\[
+  \dim_{\R}\ker L_n\ge2
+  \qquad\text{and to}\qquad
+  \lambda_2(L_n)=0 .
+\]
+Here eigenvalues are ordered increasingly and counted with multiplicity.
+\end{keyresult}
+
+\clearpage
+\section{Components and diameter}
+\label{sec:components}
+
+\begin{theorem}[Prime singletons and the composite component]
+\label{thm:topology}
+For every $n\ge1$, a vertex of $\gcdn$ is isolated exactly when it is prime. For $n\ge2$, the composite vertices form a single nonempty component $\Comp$. For $a,b\in\Comp$,
+\[
+  d(a,b)\le 1+\mathbf{1}_{a\text{ odd}}+\mathbf{1}_{b\text{ odd}}.
+\]
+\end{theorem}
+
+\begin{proof}
+Suppose $a$ is prime. Any distinct positive integer sharing a factor with $a$ is at least $2a$. But
+\[
+  2a-(n^2+2n)\ge 2(n^2+1)-(n^2+2n)=(n-1)^2+1>0.
+\]
+Thus $a$ is isolated.
+
+For $n\ge2$ the even vertices all exceed two, so they are composite. There are $n$ of them in the $2n$ consecutive integers, and each pair shares the factor two. In particular every even vertex has an even neighbor.
+
+Now let $a$ be an odd composite and let $p$ be its least prime factor. In the factorization $a=pb$, the cofactor satisfies $b\ge p$. Hence $p^2\le a<(n+1)^2$, so $p\le n$. Both $a-p$ and $a+p$ are even multiples of $p$. Set $t=a-n^2$. If $t>p$, then $a-p$ lies in $I_n$. If $t\le p$, then $t+p\le2p\le2n$ and $a+p$ lies in $I_n$. Either choice gives an edge to the even clique.
+
+The even clique is therefore contained in a component with every odd composite and no primes. A route from $a$ to $b$ requires at most one edge from each odd endpoint to an even vertex and at most one edge between the two even vertices. If the chosen even vertices agree, the middle step has length zero. At $n=1$, the only vertices are the primes two and three, which are isolated.
+\end{proof}
+
+\begin{intuitionbox}[The even clique is the common hub]
+Each odd composite needs one prime factor that recurs within the interval. Its least prime factor is small enough that one of the two neighboring multiples of that factor is present and even. Once a path reaches an even vertex, it can move to any other even vertex in one step. The two endpoints can therefore be separated by three edges even if their sets of even neighbors are disjoint.
+\end{intuitionbox}
+
+\begin{corollary}[Disconnection]
+\label{cor:disconnect}
+For all $n\ge1$, a prime belongs to $I_n$ if and only if $\gcdn$ is disconnected.
+\end{corollary}
+
+\begin{proof}
+The interval has $2n\ge2$ vertices, so an isolated vertex implies disconnection. If $n\ge2$ and there are no primes, every vertex belongs to the composite component in \cref{thm:topology}. At $n=1$ the graph has two isolated prime vertices.
+\end{proof}
+
+\clearpage
+\subsection{The arithmetic of paths of length two}
+
+\begin{proposition}[A common neighbor test]
+\label{prop:distance-two}
+Let $a,b\in I_n$ be coprime composites. Then $d(a,b)=2$ if and only if there are primes $p\mid a$ and $q\mid b$ and a vertex $c\in I_n$ divisible by $pq$.
+\end{proposition}
+
+\begin{proof}
+The endpoints are distinct and have no edge between them. A path of length two supplies $c$ sharing a prime $p$ with $a$ and a prime $q$ with $b$. Coprimality gives $p\ne q$, hence $pq\mid c$. Conversely, if $pq\mid c$, then $c$ differs from $a$ because $q\mid b$ and $q\nmid a$. The same argument with $p$ shows $c\ne b$. Thus $a,c,b$ is a path of length two.
+\end{proof}
+
+\begin{example}[Diameter three at index nine]
+\label{ex:diameter}
+In $I_9=\{82,\ldots,99\}$ the vertices $85=5\cdot17$ and $91=7\cdot13$ are coprime. The four candidate prime products in \cref{prop:distance-two} are $35,65,119,221$. The first two have no multiple in $I_9$ and the remaining two exceed its upper endpoint. Thus the endpoints have no common neighbor. The path $85,90,84,91$ proves $d(85,91)=3$. By \cref{thm:topology}, the composite component has diameter exactly three.
+\end{example}
+
+\begin{figure}[h!]
+\centering
+\begin{tikzpicture}[
+  x=1.03cm,y=1.1cm,
+  vertex/.style={circle,draw=NavyBlue,fill=white,minimum size=6.5mm,inner sep=0pt,font=\small},
+  evenvertex/.style={vertex,fill=SoftBg},
+  primevertex/.style={vertex,draw=MutedGray,text=MutedGray},
+  spoke/.style={TealAccent!70,line width=.7pt},
+  path edge/.style={WarmGold,line width=1.6pt}]
+  \filldraw[fill=SoftBg,draw=NavyBlue!40,rounded corners=5pt]
+    (-.48,-.47) rectangle (8.48,.46);
+  \foreach \a [count=\i from 0] in {82,84,86,88,90,92,94,96,98}
+    \node[evenvertex] (e\a) at (\i,0) {\a};
+  \node[font=\small,text=NavyBlue] at (4,-1.12) {Even clique $K_9$};
+  \node[vertex] (o87) at (.25,1.35) {87};
+  \node[vertex] (o91) at (1.85,1.35) {91};
+  \node[vertex] (o85) at (3.45,1.35) {85};
+  \node[vertex] (o95) at (4.95,1.35) {95};
+  \node[vertex] (o93) at (6.45,1.35) {93};
+  \node[vertex] (o99) at (7.95,1.35) {99};
+  \foreach \a/\b in {87/84,95/90,93/96,99/96}
+    \draw[spoke] (o\a) -- (e\b);
+  \draw[path edge] (o91) -- (e84);
+  \draw[path edge] (e84.south east) to[out=-42,in=-138] (e90.south west);
+  \draw[path edge] (e90) -- (o85);
+  \foreach \a/\x in {83/2.5,89/4,97/5.5}
+    \node[primevertex] at (\x,2.52) {\a};
+  \node[font=\small,text=MutedGray] at (4,3.12) {Prime singletons};
+\end{tikzpicture}
+\caption{The vertices of $I_9$ with selected edges. The band represents all edges of the even clique. Each spoke shows one valid attachment, and the gold edges give a shortest path from $85$ to $91$.}
+\label{fig:hub}
+\end{figure}
+
+\clearpage
+\section{Laplacian and algebraic connectivity}
+\label{sec:spectral}
+
+For $V=I_n$, write $A$ for the adjacency matrix and $D$ for the diagonal degree matrix. The Laplacian is $L_n=D-A$. For a real function $x\colon V\to\R$, the quadratic form expands to
+\begin{equation}
+\label{eq:energy}
+ x^{\mathsf T}L_n x
+ = \frac12\sum_{u\in V}\sum_{v\in V}
+       \mathbf 1_{u\sim v}\,(x(u)-x(v))^2.
+\end{equation}
+Indeed, expansion of the two squared terms gives $\sum_u D_{uu}x(u)^2$, since adjacency is symmetric and the sum is ordered. The cross terms give $-\sum_{u,v}A_{uv}x(u)x(v)$. In particular $L_n$ is symmetric positive semidefinite.
+
+If $L_nx=0$, then every nonnegative edge term in \eqref{eq:energy} vanishes. Conversely, when $x$ takes the same value at the endpoints of every edge, each coordinate
+\[
+  (L_nx)(u)=\sum_{v\sim u}\bigl(x(u)-x(v)\bigr)
+\]
+vanishes. Along a path, equality propagates from vertex to vertex, so the kernel consists exactly of the functions constant on each connected component.
+
+\begin{theorem}[Explicit nullspace]
+\label{thm:kernel}
+For $n\ge2$, an indicator basis of $\ker L_n$ comprises $\mathbf 1_{\Comp}$ and all $\mathbf 1_{\{p\}}$ with $p\in I_n$ prime. In particular,
+\[
+  \dim_{\R}\ker L_n=\pi(I_n)+1.
+\]
+At $n=1$, $L_1$ is the $2\times2$ zero matrix.
+\end{theorem}
+
+\begin{proof}
+By \cref{thm:topology}, the named sets are the connected components. Their indicators lie in the kernel and any kernel vector is a linear combination of them, with coefficients the constant values on the respective components. The supports are nonempty and pairwise disjoint. Evaluation at one vertex of each component proves independence. At $n=1$, there are two vertices and no edges.
+\end{proof}
+
+\begin{keyresult}[The spectral form of Legendre's condition]
+The constant vector has eigenvalue zero. Since $L_n$ is real symmetric and positive semidefinite, the number of zero eigenvalues is exactly its nullity. Thus $\lambda_2(L_n)=0$ if and only if $\dim_{\R}\ker L_n\ge2$. By \cref{thm:kernel}, this is equivalent to the existence of a prime in $I_n$ at every $n\ge1$.
+\end{keyresult}
+
+For the finite checks below, one can also orient the edges and let $B$ be the incidence matrix whose edge row has entries $-1$ and $1$ at the two endpoints. Then $L_n=B^{\mathsf T}B$, so $L_n$ and $B$ have the same kernel over $\R$. This identity permits an exact rank check using integer graph data.
+
+\clearpage
+\section{A sharp prefix threshold}
+\label{sec:prefix}
+
+For $1\le\Delta\le2n$, let $J_\Delta=\{n^2+1,\ldots,n^2+\Delta\}$ and let $\pfx$ be the induced graph on these vertices. Put
+\[
+  s=\min\{u\in\N:u(u+1)\ge n\},\qquad
+  \threshold=2n-2s-3.
+\]
+For $n\ge9$ we have $s\ge3$ and $s(s-1)<n\le s(s+1)$. In particular $n>2s$, so $\threshold\ge2s-1\ge5$.
+
+\begin{theorem}[Uniform prefix transition]
+\label{thm:prefix}
+For all $n\ge9$ and $\threshold\le\Delta\le2n$, the isolated vertices of $\pfx$ are exactly its primes. Its composite subgraph is connected.
+\end{theorem}
+
+\begin{proof}
+Primes remain isolated by \cref{thm:topology}. The prefix has at least two even vertices, which are composite, so each has a neighbor. We show that every odd composite $a\in J_\Delta$ has an even neighbor. Write $a=pb$ with $p$ its least prime factor, $p\le n$, and let $t=a-n^2$. If both even multiples $a-p$ and $a+p$ are absent, then
+\begin{equation}
+  1\le t\le p,\qquad \Delta<t+p\le 2p .
+\label{eq:no-shift}
+\end{equation}
+Put $k=n-p$. As $\Delta\ge2n-2s-3$, \eqref{eq:no-shift} gives $0\le k\le s+1$.
+
+The inequality $p(n+k)=n^2-k^2\le n^2$ gives $b=n+k+j$ for some $j\ge1$. Both $p$ and $b$ are odd, and $b-p=2k+j$, so $j$ is even. Expanding $pb$ yields
+\[
+ t=jp-k^2 .
+\]
+If $k\le s-1$, then $p=n-k>(s-1)^2\ge k^2$. Thus $t\ge2p-k^2>p$, contradicting \eqref{eq:no-shift}.
+
+If $k=s+1$, then $2p=2n-2s-2$, so \eqref{eq:no-shift} forces $t=p$. Consequently $p\mid k^2$, hence $p\mid k$. Yet $p>k$. For $s=3$ this follows from $n\ge9$ and $k=4$. For $s\ge4$, we have $p=n-s-1\ge s^2-2s\ge2s>s+1$. This excludes $k=s+1$.
+
+It remains to consider $k=s$. Here $3p>s^2$ because $p=n-s>s^2-2s$ and $s\ge3$. If $j\ge4$, then $t\ge4p-s^2>p$, so $j=2$. Write $r=s(s+1)-n$. The formulas become
+\[
+ p=s^2-r,qquad b=(s+1)^2+1-r,qquad
+ t+p=2n-2s-r .
+\]
+Combining $\Delta<t+p$ with $\Delta\ge\threshold$ gives $0\le r\le2$. At $r=0$, $p=s^2$ is composite. At $r=1$, $p=(s-1)(s+1)$ is composite. At $r=2$, $b=s(s+2)$ and $1<s<p$. This contradicts minimality of $p$, since $s\mid a$. In every case at least one of the even shifts must be present. The even clique then connects all composites inside the induced composite subgraph.
+\end{proof}
+
+\clearpage
+\subsection{The failure one position earlier}
+
+\begin{theorem}[Sharp witness family]
+\label{thm:sharp}
+Let $s\ge3$ and suppose $p=s^2-3$ and $q=(s+1)^2-2$ are both prime. Set $n=s(s+1)-3$. Then $s$ is the prefix parameter for $n$, and $pq$ is an isolated composite in $J_{\threshold-1}$.
+\end{theorem}
+
+\begin{proof}
+We have $s(s-1)<s(s+1)-3\le s(s+1)$, so monotonicity of $u(u+1)$ proves the assertion about $s$. Also $n=p+s$, and for $a=pq$ direct multiplication gives
+\[
+  a-n^2=s^2-6=p-3,qquad
+  a-p=n^2-3,qquad
+  a+p=n^2+\threshold .
+\]
+Since $p\ge6$ and $\threshold-1=2p-4$, this places $a$ inside $J_{\threshold-1}$. Every distinct integer sharing a factor with $a$ is divisible by $p$ or by $q$. As $q>p$, its distance from $a$ is at least $p$. The smaller candidate $a-p$ is below $n^2+1$, while the larger candidate $a+p$ is one position beyond this prefix. Hence $a$ is isolated there.
+
+In the next prefix, $a+p$ appears and is an even neighbor. This follows because $p$ and $q$ are odd, so $a$ and $p$ are odd. Also $n\ge9$, as $s\ge3$. The uniform theorem applies at this next length.
+\end{proof}
+
+\begin{intuitionbox}[Why the constant is three]
+The obstruction requires both adjacent multiples of the least prime factor to lie outside the prefix. This leaves only the cases $k=s$ and $k=s+1$ in the proof of \cref{thm:prefix}. In the case $k=s$, the deficits $r=0,1,2$ give a composite candidate for the least prime factor or a smaller divisor. At $r=3$ the two candidate factors can both be prime. The next multiple then enters the prefix exactly at $\threshold$.
+\end{intuitionbox}
+
+\begin{table}[h!]
+\centering
+\begin{tabular}{rrrrrrr}
+\toprule
+$n$ & $s$ & $p$ & $q$ & isolated value $pq$ & failing length & next length \\
+\midrule
+17  &  4 &  13 &  23 &    299 &  22 &  23 \\
+69  &  8 &  61 &  79 &  4,819 & 118 & 119 \\
+207 & 14 & 193 & 223 & 43,039 & 382 & 383 \\
+417 & 20 & 397 & 439 & 174,283 & 790 & 791 \\
+\bottomrule
+\end{tabular}
+\caption{Explicit instances of \cref{thm:sharp}. The replay checks the isolation at the failing length and the new edge at the next length.}
+\label{tab:sharp}
+\end{table}
+
+The row $n=17$ alone rules out replacing $3$ by $4$ in the universal sufficient bound. The family supplies further witnesses whenever both polynomial values are prime. The sharpness conclusion uses the displayed finite witnesses.
+
+\clearpage
+\section{Rigidity of the maximum clique}
+\label{sec:clique}
+
+\begin{theorem}
+\label{thm:clique}
+For every $n\ge1$, $\omega(\gcdn)=n$ and $E_n$ is a maximum clique. For $n\ge2$ with $n\ne3$, $E_n$ is the unique maximum clique. At $n=3$, $\{10,12,15\}$ is a second maximum clique.
+\end{theorem}
+
+\begin{proof}
+The $n$ even vertices are a clique. Partition $I_n$ into the consecutive pairs
+\[
+  P_i=\{n^2+2i-1,n^2+2i\},\qquad 1\le i\le n.
+\]
+The two members of each pair are coprime, so any clique has size at most $n$. A clique $K$ of size $n$ contains exactly one member of each pair.
+
+Suppose $K$ contains an odd $a$. If $n$ is even, $a$ is the left member of its pair. If it is outside the first pair, then the preceding pair consists of $a-2,a-1$. Both numbers are coprime to $a$ because $a$ is odd, so that pair would contribute no member of $K$. This forces $a=n^2+1$. If $n$ is odd, an odd choice is the right member. If the choice is before the last pair, then the next pair consists of $a+1,a+2$, both coprime to $a$. That pair could contribute no member of $K$. This forces $a=n^2+2n$.
+
+In the even case, the second pair must contribute its even member $e=n^2+4$. Since $n^2+1\not\equiv0\pmod3$, we get
+\[
+  \gcd(a,e)=\gcd(n^2+1,3)=1.
+\]
+This contradicts the choice of $a$ and $e$ in $K$.
+
+In the odd case with $n\ge5$, set $d=n-2$ and $e=a-d$. Then $d\ge3$ is odd, $e$ is even, and $e$ belongs to an earlier pair. That pair contributes $e$ because the only possible odd choice is the endpoint $a$. Since $a=n(n+2)=(d+2)(d+4)$ and $d$ is coprime to both two and four, $\gcd(a,d)=1$. Thus $a$ and $e$ are coprime, again contradicting their inclusion in a clique.
+
+At $n=3$, the clique $\{10,12,15\}$ has edge gcds $2,5,3$ and differs from $E_3=\{10,12,14\}$. This proves the claimed exception.
+\end{proof}
+
+\begin{intuitionbox}[Why index three admits the swap]
+Saturating the consecutive pairs forces any odd choice to an endpoint. At $n=3$ the pairs are $(10,11)$, $(12,13)$, and $(14,15)$. Taking $15$ in the last pair leaves $10$ and $12$ available because $15$ shares a factor with each. For odd $n\ge5$, the distance $n-2$ from the endpoint instead locates a coprime even in an earlier pair.
+\end{intuitionbox}
+
+At $n=1$, the clique number is one and both singletons are maximum cliques. The uniqueness statement starts at $n=2$.
+
+\clearpage
+\section{An induced pentagon and the finite replay}
+\label{sec:replay}
+
+\begin{proposition}[Non-perfection at index twenty]
+\label{prop:cycle}
+The vertices $403,429,405,410,434$ form an induced five-cycle in that order in $\Gamma_{\mathrm{gcd}}(I_{20})$. The same vertex set induces a five-cycle in $G_{\mathrm{cop}}(I_{20})$.
+\end{proposition}
+
+\begin{proof}
+All five labels lie between $400$ and $441$. Their factorizations in the stated order are
+\[
+  13\cdot31,\quad 3\cdot11\cdot13,\quad 3^4\cdot5,\quad
+  2\cdot5\cdot41,\quad 2\cdot7\cdot31.
+\]
+The consecutive pairs, including the wraparound pair, share respectively $13,3,5,2,31$. Every other pair has disjoint prime supports. In the complement, these five other pairs give the cycle in the order $403,405,434,429,410$. A five-cycle has clique number two and chromatic number three. Thus each host graph has an induced subgraph with unequal clique and chromatic numbers, which suffices to refute perfection.
+\end{proof}
+
+\begin{figure}[h!]
+\centering
+\begin{tikzpicture}[
+  every node/.style={circle,draw=NavyBlue,fill=SoftBg,minimum size=7.8mm,inner sep=0pt,font=\small},
+  scale=.88]
+  \foreach \a/\theta in {403/90,429/18,405/-54,410/-126,434/162}
+    \node (v\a) at (\theta:1.75) {\a};
+  \draw[TealAccent,line width=1.3pt]
+    (v403) -- (v429) -- (v405) -- (v410) -- (v434) -- (v403);
+\end{tikzpicture}
+\caption{The edges of the induced subgraph in $\Gamma_{\mathrm{gcd}}(I_{20})$. Its five missing edges form the pentagon in the complement.}
+\label{fig:c5}
+\end{figure}
+
+\subsection{Exact finite checks}
+
+The Python script constructs the adjacency rows using integer gcds. Breadth-first search checks the composite component and parity bounds for $1\le n\le300$. For the Laplacian it computes incidence rank by binary row elimination. The independent edge rows selected by this elimination form a forest. Their oriented real rows are independent by leaf removal. Each discarded edge has a path between its endpoints in that forest, and its oriented row is the signed sum along that path. This proves that binary elimination gives the real incidence rank in this check. \Cref{tab:replay} lists selected outputs.
+
+For cliques the replay checks all $n+1$ possible cuts for each $1\le n\le200$. In a maximum clique, a right choice in one pair and a left choice in the next would select consecutive integers. Every feasible pattern therefore starts with left choices and ends with right choices. The script tests all resulting candidate cliques by gcd. It also examines every prefix in the asserted range for $9\le n\le250$, the corresponding range at $n=417$, and both induced cycles in \cref{prop:cycle}.
+
+\clearpage
+\section{Reproducibility and formal declarations}
+\label{sec:formal}
+
+\begin{table}[h!]
+\centering
+\begin{tabular}{rrrr}
+\toprule
+$n$ & $\pi(I_n)$ & Composite diameter & $\dim\ker L_n$ \\
+\midrule
+1    &  2 & \textemdash &  2 \\
+2    &  2 & 1 &  3 \\
+3    &  2 & 2 &  3 \\
+9    &  3 & 3 &  4 \\
+17   &  5 & 3 &  6 \\
+20   &  7 & 3 &  8 \\
+69   & 13 & 3 & 14 \\
+207  & 35 & 3 & 36 \\
+250  & 45 & 3 & 46 \\
+300  & 56 & 3 & 57 \\
+\bottomrule
+\end{tabular}
+\caption{Selected replay outputs. Among $2\le n\le300$, diameters $1,2,3$ occur at $1,8,290$ indices, respectively. There is no composite component at $n=1$.}
+\label{tab:replay}
+\end{table}
+
+The replay uses the Python standard library. Run it from the repository root.
+\begin{verbatim}
+python3 scripts/verify_05_coprimality_topology.py
+\end{verbatim}
+
+\begin{leanbox}[Lean 4 declaration map]
+The declarations below belong to \decl{LegendreConjecture.CoprimalityTopology}.
+\smallskip
+
+\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{.33\linewidth}>{\raggedright\arraybackslash}X@{}}
+\toprule
+Result & Declaration \\
+\midrule
+Graph and prefix & \decl{nonCoprimeGraph}, \decl{prefixGraph} \\
+Isolates and even attachment & \decl{isolated_iff_prime}, \decl{composite_adj_even} \\
+Composite reachability and distance & \decl{composite_connected}, \decl{composite_induced_connected}, \decl{composite_dist_le_three} \\
+Distance two and sharpness & \decl{composite_dist_eq_two_iff}, \decl{diam_three_witness_nine} \\
+Disconnection & \decl{legendre_iff_disconnected} \\
+Laplacian and energy & \decl{laplacianMatrix}, \decl{laplacian_quadratic_form} \\
+Positivity and kernel functions & \decl{laplacian_posSemidef}, \decl{laplacian_mulVec_eq_zero_iff} \\
+Component labels and basis & \decl{componentEquiv}, \decl{laplacianKernelBasis} \\
+Nullity and prime existence & \decl{laplacian_ker_finrank}, \decl{legendre_iff_laplacian_ker_ge_two} \\
+Uniform prefix and sharp family & \decl{prefix_transition_uniform}, \decl{prefix_transition_sharp_family} \\
+Explicit prefix failures & \decl{prefix_transition_sharp_witnesses} \\
+Clique bound and rigidity & \decl{even_clique_card}, \decl{clique_card_le_n}, \decl{even_clique_unique} \\
+Clique exception and induced cycles & \decl{clique_anomaly_three}, \decl{coprimality_induced_C5_twenty} \\
+\bottomrule
+\end{tabularx}
+\end{leanbox}
+
+\begin{thebibliography}{1}
+\bibitem{BB}
+E. Berkove and M. Brilleslyper, \emph{Subgraphs of coprime graphs on sets of consecutive integers}, Integers \textbf{22} (2022), A47.
+\url{https://math.colgate.edu/~integers/w47/w47.pdf}
+\end{thebibliography}
+
+\end{document}

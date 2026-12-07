@@ -48,6 +48,22 @@ Formalized in `LegendreConjecture/LegendreSidon.lean` and `LegendreConjecture/Hy
 - **Semiprimes with both factors above $n/2$.** For $n\ge4$, the number of prime pairs $n/2<p\le q$ with $pq\in I_n$ is at most the number of primes in $(n/2,n]$ plus the number of twin pairs $(q,q+2)$ with $n<q\le2n$. At $n=10^6$, both $501121\cdot1995527$ and $501121\cdot1995529$ lie in $I_n$. [HyperbolaForest.lean](LegendreConjecture/HyperbolaForest.lean)
 - **Infinite-Order Multiplicative Independence:** Both $\mathbb{P}_2(I_n) = \{m \in I_n : \Omega(m) \le 2\}$ and the $n^{2/3}$-rough set $R_{n^{2/3}}(I_n)$ are multiplicatively independent over $\mathbb{Z}$ (hence $k$-fold Sidon for every $k \ge 1$).
 
+### 4. Nine Structural Breakthroughs on Prime Structure in $I_n$ (Lean 4 Formalizations + PDF Papers)
+
+Each breakthrough below pairs a standalone, zero-warning, axiom-clean Lean 4 formalization with a reproducible Python verification script and a self-contained LaTeX/PDF research paper under `papers/`. Where a paper combines Lean-verified exact finite/structural theorems with classical or analytic paper arguments (noted explicitly per row), the paper's formal verification ledger marks the exact boundary:
+
+| # | Breakthrough | PDF Paper | Lean 4 Module | Verification Script |
+|---|---|---|---|---|
+| **01** | **Sieve Hyperuniformity & Exact Class-Number Variance Law:** Telescoping $O(1/K)$ block-average error collapse on half-open intervals $(n^2, (n+1)^2]$ (against main term $(2n+1)/d$), Class-I hyperuniformity $\lVert\hat{r}_d(\xi)\rVert^2 = 4\sin^2(\pi\xi/d)\lVert\hat{f}_d(\xi)\rVert^2$, exact odd-squarefree variance $V(d)$ and lag-1 covariance $C_1(p)$ (for primes $p \ge 11$) in terms of the Jacobi moment $H(e)$ ($H(3) = 1/3$, and $H(e) = h(-e)$ for squarefree $e > 3, e \equiv 3 \pmod 4$ via Dirichlet's classical formula on paper), and exact cancellation of $H(p)$ in $V(p) - C_1(p)$ (for primes $p \ge 11$). | [01-sieve-hyperuniformity-class-numbers.pdf](papers/01-sieve-hyperuniformity-class-numbers.pdf) | [SieveHyperuniformity.lean](LegendreConjecture/SieveHyperuniformity.lean) | [verify_01_sieve_hyperuniformity.py](scripts/verify_01_sieve_hyperuniformity.py) |
+| **02** | **Truncated Möbius Self-Duality & Kruskal–Katona Bounds:** No Middle Divisor Lemma, exact even-$\omega$ squarefree annihilation ($\mu_{\le n}(m) = 0$), exact mod-2 prime-count parity $\pi(I_n) \equiv \sum_{m \in I_n,\,\mu^2(m)=1}\mu_{\le n}(m)\pmod 2$, rough-composite annihilation, $2^{[5]}$ Kruskal–Katona range $\{-2,0,2,4,6\}$, exact first positive-defect thresholds ($n=15, 48$), and balanced central-binomial witnesses $(-1)^k\binom{2k}{k}$. | [02-truncated-mobius-self-duality.pdf](papers/02-truncated-mobius-self-duality.pdf) | [TruncatedMobiusDuality.lean](LegendreConjecture/TruncatedMobiusDuality.lean) | [verify_02_truncated_mobius.py](scripts/verify_02_truncated_mobius.py) |
+| **03** | **Universal $k$-Fold Multiplicative-to-Additive Sum Rigidity:** For all $n\ge1, k\ge2$ and equal-product tuples $\prod_{i=1}^k a_i = \prod_{i=1}^k b_i$ in $I_n$, unconditional $\lvert\sum a_i - \sum b_i\rvert \le \lfloor(k-1)/2\rfloor$ (failing on the closed interval $[n^2,(n+1)^2]$, where even-$k$ collisions attain gap $k/2$), sharp $e_2$-rigidity $1 \le \lvert\Delta_2\rvert < n/2$ for distinct multisets of equal-product, equal-sum triples with an infinite integer family attaining $\Delta_2/n \to 1/2$, collision smoothness barrier $p \le 2n + \frac{5}{2} - \sqrt{2n + \frac{25}{4}}$ ($d^2+5d\ge 2n$ for $d = 2n - p$, exact for general shared divisors; prime-factor collision slack $4$ at $n=148$), and infinite linear/Pell sharpness families. | [03-multiplicative-sum-rigidity.pdf](papers/03-multiplicative-sum-rigidity.pdf) | [MultiplicativeSumRigidity.lean](LegendreConjecture/MultiplicativeSumRigidity.lean) | [verify_03_sum_rigidity.py](scripts/verify_03_sum_rigidity.py) |
+| **04** | **Power-Class Injectivity, Pell Span Jump & Cunningham Prime Locks:** Universal $r$-th power-class injectivity ($r\ge2$), Besicovitch $\mathbb{Q}$-linear independence of $\{\sqrt{m}:m\in I_n\}$, sharp open-interval Pell jump $(\Delta_2(n)-3)^2 \ge 8n^2+8$, $\mathbb{Z}/r\mathbb{Z}$-independence of $\mathbb{P}_2(I_n)$ and iff prime-cube dichotomy for $R_{n^{2/3}}(I_n)$, power-product parity dichotomy, and Type-I ($n=705$) / Type-II ($n=2856$) Cunningham prime-locking rank obstructions. | [04-power-class-independence.pdf](papers/04-power-class-independence.pdf) | [PowerClassIndependence.lean](LegendreConjecture/PowerClassIndependence.lean) | [verify_04_power_classes.py](scripts/verify_04_power_classes.py) |
+| **05** | **Topology & Laplacian Spectrum of the Non-Coprimality Graph $\Gamma_{\mathrm{gcd}}(I_n)$:** Isolated vertices $=$ exact primes ($n\ge 1$), single diameter-$\le 3$ composite component and Laplacian nullity $\dim\ker L = \pi(I_n)+1$ ($n\ge 2$; Legendre $\iff \dim\ker L \ge 2$ in Lean, $\iff \lambda_2 = 0$ on paper for all $n\ge 1$), sharp prefix transition $\Delta \ge 2n - 2s - 3$ ($n\ge 9$, constant $3$ exact), unique maximum even clique ($\omega=n$ for $n\ge 2$, sole anomaly $n=3$), and $I_{20}$ induced $C_5$ refuting perfection. | [05-non-coprimality-topology.pdf](papers/05-non-coprimality-topology.pdf) | [CoprimalityTopology.lean](LegendreConjecture/CoprimalityTopology.lean) | [verify_05_coprimality_topology.py](scripts/verify_05_coprimality_topology.py) |
+| **06** | **GCD Matrix Prime-Decoupling & Grimm–Hall Core Contraction:** Positive-definite totient Gram decomposition and Schur-complement determinant isolating primes from $G(I_n)$, linear excess-nullity $\dim\ker B_n - \pi(I_n) \ge \lfloor 3n/35\rfloor - 3 - \pi(I_n)$ of truncated totient Gram matrices, first singular log-GCD matrix at $n=34$ (singularity proved in Lean, minimality through $n=33$ verified in replay), exact large-prime bucket contraction $\delta(I_n) = S + T - r$, and first small-prime saturation failure at $n=2856$ (minimality through $n=2855$ verified in replay). | [06-gcd-spectral-grimm-hall.pdf](papers/06-gcd-spectral-grimm-hall.pdf) | [GcdSpectralHall.lean](LegendreConjecture/GcdSpectralHall.lean) | [verify_06_gcd_spectral_hall.py](scripts/verify_06_gcd_spectral_hall.py) |
+| **07** | **Kummer Carry-Split Anatomy of $\binom{n^2+2n}{2n}$:** Exact 3-regime $p$-adic anatomy (bijective squarefree $2n$-rough part $R_n$, forced mid-regime band, edge exclusions), 3-split $O(n^{2/3}\log n)$ higher-carry bound cancelling $\theta(2n)$ identically, self-contained Erdős primorial bound $\prod_{p\le N}p \le 4^N$, and unconditional all-$n\ge 1$ lower bound $P^+(I_n) > (\ln 2)^{-1} n\log n$. | [07-kummer-binomial-anatomy.pdf](papers/07-kummer-binomial-anatomy.pdf) | [KummerBinomialAnatomy.lean](LegendreConjecture/KummerBinomialAnatomy.lean) | [verify_07_kummer_binomial.py](scripts/verify_07_kummer_binomial.py) |
+| **08** | **Fermat-Slice Split-Prime Rigidity & Gaussian Annulus Geometry:** Exact $1 \bmod 4$ common-divisor bound $p^e < 2\sqrt{2n}$ and finite private split-prime log-mass bounds on $\mathcal{F}_n$ (with the $3/4$ asymptotic limit proved analytically on paper), Gaussian annulus norm-fiber gap $2n \le c^2+5c$ (asymptotically sharp leading constant $c/\sqrt{2n} \to 1$ via a Lean-verified Pell family), exact Gaussian Sidon classification ($\mathcal{A}_n / \mathbb{Z}[i]^\times$ is Sidon iff $1\le n\le 5$), and exact Gaussian factor-graph $C_4$ criterion. | [08-gaussian-fermat-geometry.pdf](papers/08-gaussian-fermat-geometry.pdf) | [GaussianFermatGeometry.lean](LegendreConjecture/GaussianFermatGeometry.lean) | [verify_08_gaussian_fermat.py](scripts/verify_08_gaussian_fermat.py) |
+| **09** | **Pronic Mirror Duality, Lorentzian Layers & Quadratic Jacobsthal:** Mirror involution $m m^* = P^2 + k(2n+1-k)$ with dual Legendre-symbol splitting and sharp triangular gcd ceiling $2n \le (c+1)(c+2)$, Lorentzian shell bijection with exact $\sqrt{2}-1$ phase transition and closed occupied-layer formula $L(n)$ (two-term asymptotic proved analytically on paper), and Quadratic Jacobsthal separation $J_\square(2310) = 12 < 13 = j(2310)-1$. | [09-mirror-lorentzian-jacobsthal.pdf](papers/09-mirror-lorentzian-jacobsthal.pdf) | [MirrorLorentzianLayers.lean](LegendreConjecture/MirrorLorentzianLayers.lean) | [verify_09_mirror_lorentzian.py](scripts/verify_09_mirror_lorentzian.py) |
+
 ---
 
 ## Repository Layout
@@ -66,6 +82,16 @@ Formalized in `LegendreConjecture/LegendreSidon.lean` and `LegendreConjecture/Hy
 │   ├── PrimePowers.lean                        # Higher prime powers and the Chebyshev threshold in one interval
 │   ├── LegendreSidon.lean                      # Multiplicative Sidon, C_4-freeness, divisor-hyperbola
 │   ├── HyperbolaForest.lean                    # Caterpillar forest (acyclic), semiprime stars, Z-independence
+│   ├── RowGeometry.lean                        # Adjacent factor-row overlap failures & Pell recurrence
+│   ├── SieveHyperuniformity.lean               # Exact class-number sieve variance, lag-1 covariance & hyperuniformity
+│   ├── TruncatedMobiusDuality.lean             # Truncated Möbius self-duality, mod-2 prime parity & Kruskal-Katona
+│   ├── MultiplicativeSumRigidity.lean          # k-fold multiplicative-to-additive sum rigidity & smoothness barrier
+│   ├── PowerClassIndependence.lean             # r-th power-class injectivity, Pell span jump & Cunningham locks
+│   ├── CoprimalityTopology.lean                # Non-coprimality topology, Laplacian kernel dimension & clique rigidity
+│   ├── GcdSpectralHall.lean                    # GCD Schur-complement, excess-nullity & Grimm-Hall contraction
+│   ├── KummerBinomialAnatomy.lean              # 3-regime Kummer anatomy of binom(n^2+2n, 2n) & P^+(I_n) bound
+│   ├── GaussianFermatGeometry.lean             # Fermat-slice split-prime rigidity & Gaussian annulus geometry
+│   ├── MirrorLorentzianLayers.lean             # Pronic mirror duality, Lorentzian √2-1 transition & Quad Jacobsthal
 │   ├── ZetaPrimeTrap.lean                      # Uniform two-pole Poisson kernel trap & BGMM / DPC cutoffs
 │   ├── ExponentPairs.lean                      # Exact Q margin proofs for B_q <= 336/109, LW (3.1) & (3.2)
 │   ├── WorldRecordFourier.lean                 # Certified C^+(336/109), C^+(3), C^+(593/200) world records
@@ -77,7 +103,11 @@ Formalized in `LegendreConjecture/LegendreSidon.lean` and `LegendreConjecture/Hy
 │       ├── Antiderivative.lean                 # Exact symbolic FTC antiderivative & erf tail limits
 │       ├── TranscendentalBounds.lean           # Pure-Z directed-rounding ZInterval (B = 10^40)
 │       └── CertVerifier.lean                   # Piecewise integral verifier & master theorem world_record_of_cert
+├── papers/
+│   ├── legendre-paper.sty                      # Shared LaTeX publication style for the 9-paper series
+│   └── 01..09-*.{tex,pdf}                      # 9 self-contained, human-readable PDF research papers
 ├── scripts/
+│   ├── verify_01..09_*.py                      # Reproducible Python verification scripts for Breakthroughs 01–09
 │   ├── verify_il_proof.py                      # Symbolic Q check of B_q <= 336/109 + AP Poisson reciprocity
 │   ├── certify_rigorous_iv.py                  # Sturm + 120-dps mpmath.iv certifier (A = 3, 336/109, 96/31, 36/11, 4)
 │   ├── verify_goal2_symbolic_audit.py          # Symbolic audit of LW eq. (3.2) (m=1..7), R_6 splitting, Type-II wall
@@ -105,8 +135,16 @@ lake env lean scripts/CheckAxioms.lean
 ```
 The build checks the library's axiom guards. The second command audits every project declaration imported by the library and reports any dependency beyond `propext`, `Classical.choice`, and `Quot.sound`.
 
+### Run Reproducible Checks for Breakthroughs 01–09 (Python 3.9+ stdlib only)
+These nine verification scripts are read-only and require only the Python standard library (no third-party packages):
+
+```bash
+# Reproducible checks for Breakthroughs 01–09 (~50s total):
+for s in scripts/verify_0[1-9]_*.py; do python3 "$s" || exit 1; done
+```
+
 ### Run Python Symbolic & Pure `mpmath.iv` Certification Scripts
-All certification scripts default to read-only verification mode (leaving `scripts/data/*.json` untouched; pass `--write` to regenerate JSON artifacts). Required Python packages: `mpmath`, `sympy`, `scipy`, `numpy`.
+All certification scripts below default to read-only verification mode (leaving `scripts/data/*.json` untouched; pass `--write` to regenerate JSON artifacts). Required Python packages: `mpmath`, `sympy`, `scipy`, `numpy`.
 
 ```bash
 # Fast symbolic & 120-digit Sturm + mpmath.iv checks (~55s total):

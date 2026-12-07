@@ -1,0 +1,671 @@
+\documentclass[11pt]{article}
+\usepackage{legendre-paper}
+\geometry{headheight=22pt}
+\input{t1lmr.fd}
+\input{ts1lmr.fd}
+\DeclareFontShape{T1}{lmr}{bx}{sc}{<->ssub * lmr/m/sc}{}
+\DeclareFontShape{TS1}{lmr}{bx}{sc}{<->ssub * lmr/bx/n}{}
+\hypersetup{pdftitle={Exact Class-Number Variance, Lag-1 Covariance, and Class-I Hyperuniformity of the Legendre Sieve}}
+
+\papernumber{01}
+\runningtitle{Sieve Hyperuniformity \& Class Numbers}
+\leanmodule{LegendreConjecture.SieveHyperuniformity}
+\reproscript{scripts/verify\_01\_sieve\_hyperuniformity.py}
+
+\newcommand{\A}{A}
+\newcommand{\Hsum}{\mathcal H}
+\newcommand{\floor}[1]{\left\lfloor #1\right\rfloor}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\e}{\mathrm e}
+\newcommand{\ii}{\mathrm i}
+\newcommand{\decl}[1]{\texttt{\detokenize{#1}}}
+
+\begin{document}
+
+\makebreakthroughtitle
+  {Exact Class-Number Variance, Lag-1 Covariance, and Class-I Hyperuniformity of the Legendre Sieve}
+  {Quadratic residues control local fluctuations, and endpoints control long windows}
+  {For a fixed modulus, the centered count of multiples between successive
+  squares is a first difference of a bounded periodic sequence. We evaluate
+  its variance for every odd squarefree modulus and every odd prime square.
+  The squarefree formula contains a sum of imaginary quadratic class-number
+  moments. The same sum appears in the lag-one covariance and cancels from
+  its difference with the variance. The first difference also gives an exact
+  quadratic Fourier notch and a uniform bound on the variance of block sums.
+  We distinguish the endpoint convention for multiple counts from the open
+  interval used to count primes.}
+
+\section{The discrepancy between consecutive squares}
+
+Let \(I_n=(n^2,(n+1)^2)\cap\N\), with \(n\ge1\). Its length grows with \(n\).
+A fixed divisor \(d\) sees an approximately linear count of multiples, with an
+error that depends on where the endpoints fall modulo \(d\). Within one
+period these errors can be substantial. Across consecutive intervals they
+cancel, because each shared square contributes with opposite signs.
+
+For a positive integer \(d\), write \(a_n=n^2\bmod d\) for the least
+nonnegative residue, \(f_d(n)=a_n/d\), and
+\[
+  r_d(n)=f_d(n)-f_d(n+1),\qquad
+  V(d)=\frac{1}{d}\sum_{n=0}^{d-1}r_d(n)^2,\qquad
+  C_k(d)=\frac{1}{d}\sum_{n=0}^{d-1}r_d(n)r_d(n+k).
+\]
+The sequences have period \(d\). The mean of \(r_d\) over one period is zero
+by telescoping, so \(V=C_0\) is the variance for a uniformly chosen starting
+phase. Let \(M_d(n)\) count multiples on \((n^2,(n+1)^2]\), which gives a
+convenient exact floor difference.
+
+\begin{theorem}[Half-open multiple count]\label{thm:count}
+For \(d\ge1\) and \(n\ge0\), \(M_d(n)=(2n+1)/d+r_d(n)\).
+\end{theorem}
+\begin{proof}
+Subtract \(\floor{n^2/d}\) from \(\floor{(n+1)^2/d}\) and write each floor as
+its argument minus its fractional part.
+\end{proof}
+
+\begin{theorem}[Open multiple count]\label{thm:open}
+The number of multiples of \(d\) in \(I_n\) is
+\((2n+1)/d+r_d(n)-\one_{d\mid(n+1)^2}\).
+\end{theorem}
+\begin{proof}
+The two intervals differ by the right endpoint, whose contribution is the
+displayed indicator.
+\end{proof}
+
+\begin{intuitionbox}[Two scales, two mechanisms]
+The arithmetic of the residues determines how large individual fluctuations
+are. The fact that each fluctuation is a difference of two endpoint values
+determines how it accumulates over a window. The two questions can be
+answered separately. The formulas concern fixed divisibility weights.
+\end{intuitionbox}
+
+\section{Cancellation on a block}
+
+\begin{theorem}[Telescoping]\label{thm:tel}
+For \(d,K\ge1\),
+\[
+  \sum_{j=0}^{K-1}r_d(n+j)=f_d(n)-f_d(n+K),\qquad
+  \left|\sum_{j=0}^{K-1}r_d(n+j)\right|\le\frac{d-1}{d}<1.
+\]
+\end{theorem}
+\begin{proof}
+Cancel each internal endpoint and use \(0\le f_d\le(d-1)/d\).
+\end{proof}
+
+\begin{center}
+\begin{tikzpicture}[font=\small,>=Stealth]
+  \draw[TealAccent,thick,->] (0,0)--(2.15,0);
+  \draw[TealAccent,thick,->] (2.25,0)--(4.4,0);
+  \draw[MutedGray,dashed,->] (4.5,0)--(6.65,0);
+  \draw[TealAccent,thick,->] (6.75,0)--(8.9,0);
+  \foreach \x/\lab in {0/n,2.25/{n+1},4.5/{n+2},6.75/{n+K-1},9/{n+K}} {
+    \fill[NavyBlue] (\x,0) circle (2pt);
+    \node[below=4pt] at (\x,0) {$\lab$};
+  }
+  \node[above=5pt,TealAccent] at (1.1,0) {$r_d(n)$};
+  \node[above=5pt,TealAccent] at (3.4,0) {$r_d(n+1)$};
+  \node[above=5pt,TealAccent] at (7.85,0) {$r_d(n+K-1)$};
+  \draw[NavyBlue,thick,decorate,decoration={brace,amplitude=5pt,mirror}]
+    (0,-0.6)--(9,-0.6) node[midway,below=9pt] {$f_d(n)-f_d(n+K)$};
+\end{tikzpicture}
+\end{center}
+
+\begin{theorem}[Fixed-weight collapse]\label{thm:weighted}
+For weights \(\lambda_d\in\R\), let \(W(n)=\sum_{d=1}^D\lambda_d M_d(n)\).
+For \(K\ge1\),
+\[
+ \left|\frac1K\sum_{j=0}^{K-1}\left(W(n+j)
+   -(2(n+j)+1)\sum_{d=1}^{D}\frac{\lambda_d}{d}\right)\right|
+ \le\frac{1}{K}\sum_{d=1}^D|\lambda_d|.
+\]
+\end{theorem}
+\begin{proof}
+Use \cref{thm:count} inside \(W\) and exchange the two finite sums. Each
+divisor contributes a block error with absolute value at most one by
+\cref{thm:tel}. The triangle inequality gives the result.
+\end{proof}
+
+\begin{theorem}[Abel variation bound]\label{thm:abel}
+For time weights \(w_0,\dots,w_{K-1}\), \(d,K\ge1\), put
+\[
+  \operatorname{Var}_{\partial}(w)=|w_0|+|w_{K-1}|
+                    +\sum_{j=1}^{K-1}|w_j-w_{j-1}|.
+\]
+Then \(\bigl|\sum_{j=0}^{K-1}w_j r_d(n+j)\bigr|\le
+\tfrac12\operatorname{Var}_{\partial}(w)\).
+\end{theorem}
+\begin{proof}
+Set \(g_j=f_d(n+j)-1/2\), so \(|g_j|\le 1/2\). Collect the
+coefficients of \(g_j\) in the weighted sum of \(g_j-g_{j+1}\) to obtain
+\(w_0 g_0-w_{K-1}g_K+\sum_{j=1}^{K-1}(w_j-w_{j-1})g_j\).
+The triangle inequality gives the bound.
+\end{proof}
+
+\begin{theorem}[CRT orthogonality at any lag]\label{thm:crtlag}
+If \(d_1,d_2\ge1\) are coprime, then for every \(k\ge0\),
+\(\sum_{n=0}^{d_1d_2-1} r_{d_1}(n)r_{d_2}(n+k)=0\).
+\end{theorem}
+\begin{proof}
+The Chinese remainder theorem replaces \(n\) by an independent pair of
+residue classes. The sum factors into two period sums, each zero.
+\end{proof}
+
+\begin{corollary}[CRT orthogonality at lag zero]\label{thm:crt}
+For coprime \(d_1,d_2\), the period inner product of \(r_{d_1}\) and
+\(r_{d_2}\) is zero.
+\end{corollary}
+\begin{proof}
+Take \(k=0\) in \cref{thm:crtlag}.
+\end{proof}
+
+\section{The variance reduces to a first moment}
+
+\begin{theorem}[Integer normalization]\label{thm:norm}
+With \(S(d)=\sum_{n=0}^{d-1}(a_{n+1}-a_n)^2\), one has \(S(d)=d^3V(d)\)
+for \(d\ge1\).
+\end{theorem}
+\begin{proof}
+Each \(r_d(n)=(a_n-a_{n+1})/d\), and the average contributes another
+factor \(1/d\).
+\end{proof}
+
+Set \(\A(d)=\sum_{n=0}^{d-1}a_n\).
+\begin{theorem}[Odd summation by parts]\label{thm:odd}
+If \(d=2m+1\ge1\), then \(6S(d)=d(d^2-1)-24\A(d)+12d\,a_m\).
+\end{theorem}
+\begin{theorem}[Even summation by parts]\label{thm:even}
+If \(d=2m\ge2\), then \(6S(d)=d(d^2+2)-24\A(d)+12d\,a_m\).
+\end{theorem}
+
+\begin{proof}[Proof of \cref{thm:odd,thm:even}]
+The reflection \(a_{d-n}=a_n\) pairs each step with an opposite one.
+For odd \(d\), the unpaired step at \(m\) is zero. In either case,
+\(S(d)=2\sum_{n=0}^{m-1}(a_{n+1}-a_n)^2\). For \(n<m\) the step
+\(b=2n+1\) lies in \([1,d-1]\). The difference
+\(x=a_{n+1}-a_n\) equals either \(b\) or \(b-d\). Equivalently,
+\[
+ x^2=b(d-b)+(2b-d)x . \tag{1}\label{eq:wrap}
+\]
+The polynomial contribution follows from
+\(\sum_{n<m}(2n+1)=m^2\) and
+\(3\sum_{n<m}(2n+1)^2=m(4m^2-1)\).
+For the linear contribution, collecting the coefficients of \(a_n\) gives
+\[
+ \sum_{n=0}^{m-1}(a_n-a_{n+1})(d-4n-2)
+ =-4\sum_{n=1}^{m-1}a_n-(d-4m+2)a_m.
+\]
+Here \(a_0=0\), and the formula also holds when \(m=0\). The reflection
+gives \(\A(d)=2\sum_{n=1}^{m}a_n\) for odd \(d\) and
+\(\A(d)=2\sum_{n=1}^{m-1}a_n+a_m\) for even \(d\).
+Insert these expressions and multiply the two half sums by \(12\).
+\end{proof}
+
+\begin{intuitionbox}[Why a first moment appears]
+A square of a residue difference looks like a second-moment problem.
+For any given step modulo \(d\), the difference takes just two possible
+values. Equation~\eqref{eq:wrap} eliminates the square. Summation by parts
+then leaves a constant coefficient on each interior residue and one
+midpoint correction.
+\end{intuitionbox}
+
+\section{Squarefree moduli and prime squares}
+
+For a positive odd integer \(e\), let \(J_e(x)=\leg{x}{e}\) be the Jacobi
+symbol, with \(J_1=1\). Define
+\[
+ H(e)=-\frac1e\sum_{x=1}^{e-1}xJ_e(x),\qquad
+ \Hsum(d)=\sum_{\substack{e\mid d\\e\equiv3\pmod4}}H(e).
+\]
+
+\begin{theorem}[The exceptional denominator]\label{thm:h3}
+\(H(3)=1/3\).
+\end{theorem}
+\begin{proof}
+\(J_3(1)=1\) and \(J_3(2)=-1\), giving \(-(1-2)/3=1/3\).
+\end{proof}
+
+For odd squarefree \(e\equiv3\pmod4\), the negative integer \(-e\) is a
+fundamental discriminant and quadratic reciprocity identifies \(J_e\) with
+its primitive odd quadratic character. The classical finite form of
+Dirichlet's class-number formula is
+\[
+       h(-e)=-\frac{w(-e)}{2e}\sum_{x=1}^{e-1}xJ_e(x)
+             =\frac{w(-e)}{2}\,H(e),
+\]
+where \(w(-e)\) is the number of roots of unity of the imaginary quadratic
+field \cite[chapter 6]{davenport}. For example, the finite sum comes from
+\(L(0,J_e)=\sum_{x=1}^{e}J_e(x)(1/2-x/e)=H(e)\) by the Hurwitz zeta
+evaluation at zero. The odd quadratic functional equation gives
+\(L(1,J_e)=\pi H(e)/\sqrt e\). The class-number formula at one gives
+\(L(1,J_e)=2\pi h(-e)/(w(-e)\sqrt e)\). Thus \(H(e)=h(-e)\) for \(e>3\)
+and \(H(3)=h(-3)/3\). The finite proofs below use \(H\) directly.
+
+\begin{theorem}[Square-residue sum]\label{thm:sum}
+For odd squarefree \(d\ge3\), \(\A(d)=d(d-1)/2-d\Hsum(d)\).
+\end{theorem}
+\begin{proof}
+For each \(p\mid d\), the number of square roots of \(x\) modulo \(p\)
+is \(1+J_p(x)\), including when \(x\equiv0\pmod p\). CRT and squarefreeness
+give the number of roots modulo \(d\) as
+\(\prod_{p\mid d}(1+J_p(x))=\sum_{e\mid d}J_e(x)\).
+Weight this count by \(x\) and sum over \(0\le x<d\).
+
+The \(e=1\) term is \(d(d-1)/2\). For \(e>1\), \(J_e\) has zero sum
+over one period: CRT factors it into the sums of nontrivial prime
+characters, each of which vanishes by multiplication by a nonsquare.
+Writing \(x=te+r\) with \(0\le r<e\), the term \(te\) therefore
+contributes zero. The \(r\) term totals \((d/e)\sum_r rJ_e(r)\).
+If \(e\equiv1\pmod4\), reflection \(r\mapsto e-r\) and evenness of \(J_e\)
+make this weighted period sum equal to its negative. If
+\(e\equiv3\pmod4\), it equals \(-dH(e)\) after the factor \(d/e\).
+\end{proof}
+
+\begin{keyresult}[Variance law]
+For every odd squarefree \(d\ge3\), the arithmetic correction is
+\(4\Hsum(d)/d^2\). It may be nonzero even when \(d\equiv1\pmod4\),
+because a proper divisor of \(d\) can be \(3\bmod 4\).
+\end{keyresult}
+
+\begin{theorem}[Odd squarefree variance]\label{thm:sfvar}
+For odd squarefree \(d\ge3\),
+\[
+ V(d)=
+ \begin{cases}
+ (d^2-3d+14)/(6d^2), & d\equiv1\pmod4,\\
+ (d-2)(d-7)/(6d^2), & d\equiv3\pmod4
+ \end{cases}
+ +\frac{4\Hsum(d)}{d^2}.
+\]
+\end{theorem}
+\begin{proof}
+For \(m=(d-1)/2\), \(4m^2\equiv1\pmod d\). Since \(d\) is odd,
+\(4\) is invertible modulo \(d\). The least residue of \(m^2\) is
+\((3d+1)/4\) for \(d\equiv1\pmod4\) and \((d+1)/4\) for
+\(d\equiv3\pmod4\). Both candidates are integers below \(d\) in their
+respective cases. Substitute \(a_m\) and \cref{thm:sum} into
+\cref{thm:odd} and divide by \(6d^3\).
+\end{proof}
+
+\begin{corollary}[Primes \(1\bmod4\)]\label{thm:p1}
+If \(p\equiv1\pmod4\) is prime, then \(V(p)=(p^2-3p+14)/(6p^2)\).
+\end{corollary}
+\begin{proof}
+Neither divisor of \(p\) is \(3\bmod4\).
+\end{proof}
+
+\begin{corollary}[Primes \(3\bmod4\)]\label{thm:p3}
+If \(p\equiv3\pmod4\) is prime, then
+\(V(p)=(p-2)(p-7)/(6p^2)+4H(p)/p^2\).
+\end{corollary}
+\begin{proof}
+The only divisor of \(p\) contributing to \(\Hsum(p)\) is \(p\).
+\end{proof}
+
+\begin{theorem}[Odd prime squares]\label{thm:p2}
+For any odd prime \(p\),
+\[
+ V(p^2)=\frac{p^4-3p^2+12p+2}{6p^4}+
+       \frac{4}{p^4}\one_{p\equiv3\pmod4}H(p).
+\]
+\end{theorem}
+\begin{proof}
+Write \(n=u+pv\), with \(0\le u,v<p\), and write \(u^2=pq+r\)
+with \(0\le r<p\). Then \(n^2\bmod p^2=r+p((q+2uv)\bmod p)\).
+For \(u=0\) this is zero. For \(u>0\), as \(v\) varies the second digit
+runs through all residues because \(2u\) is invertible modulo \(p\).
+Consequently,
+\[
+ \A(p^2)=\sum_{u=1}^{p-1}\left(p(u^2\bmod p)+p\frac{p(p-1)}2\right)
+         =p\A(p)+\frac{p^2(p-1)^2}{2}.
+\]
+Use \cref{thm:sum} at \(p\) and \cref{thm:odd} at \(p^2\), whose midpoint
+residue is \((3p^2+1)/4\). This gives the stated formula after division by
+\(6p^6\).
+\end{proof}
+
+\section{Lag one and cancellation of the class-number term}
+
+The lag-one covariance measures what happens when two consecutive
+errors are added. Put
+\[
+ S_2(d)=\sum_{n=0}^{d-1}(a_{n+2}-a_n)^2.
+\]
+Since \(a_n-a_{n+2}=d(r_d(n)+r_d(n+1))\), periodicity gives
+\(S_2(d)=2d^3(V(d)+C_1(d))\).
+
+\begin{theorem}[Squarefree lag-one covariance]\label{thm:csf}
+If \(d\ge5\) is odd and squarefree, then
+\[
+ C_1(d)=-\frac1{12}+\frac{4-(d\bmod8)}{4d}
+              +\frac{13}{3d^2}+\frac{4\Hsum(d)}{d^2}.
+\]
+\end{theorem}
+
+\begin{proof}
+Let \(m=(d-1)/2\), \(q=\floor{(d-1)/4}\), and \(Q=a_q+a_{q+1}\).
+Center the two-step differences at \(k=n+1\). Reflection pairs \(k\)
+with \(d-k\); the term at \(k=0\) vanishes by \(a_{d-1}=a_1\).
+It follows that \(S_2=2\sum_{k=1}^m(a_{k+1}-a_{k-1})^2\).
+The step modulo \(d\) at \(k\) is \(b_k=4k\bmod d\). In (1), the
+sum of the polynomial terms over the full period is
+\(\sum_{b=0}^{d-1}b(d-b)=d(d^2-1)/6\), since \(4\) is a unit.
+It is twice the half sum by reflection.
+
+For the other term, put \(u_k=a_{k-1}-a_{k+1}\).
+The coefficient \(d-2b_k\) is \(d-8k\) for \(k\le q\) and \(3d-8k\)
+thereafter. The sums needed to collect these coefficients are
+\[
+ \sum_{k=1}^{N}u_k=a_1-a_N-a_{N+1},\qquad
+ \sum_{k=1}^{N}ku_k
+   =2\sum_{k=1}^{N}a_k-(N+1)a_N-Na_{N+1}.
+\]
+Both identities follow by shifting the indices and using \(a_0=0\).
+Thus the weighted half sum is \(3d\sum_{k\le m}u_k-2d\sum_{k\le q}u_k
+-8\sum_{k\le m}ku_k\), with all sums starting at \(1\).
+Use \(a_{m+1}=a_m\) and \(2\sum_{k=1}^{m}a_k=\A(d)\).
+After doubling and adding the polynomial contribution, this gives
+\[
+ S_2(d)=\frac{d(d^2-1)}6-16\A(d)+2d\,a_1+4dQ+4d\,a_m.
+\]
+Subtract \(2S(d)\) using \cref{thm:odd}; the midpoint cancels. Since
+\(a_1=1\), division by \(2d^3\) yields
+\[
+ C_1(d)=-\frac{d^2-1}{12d^2}
+               -\frac{4\A(d)}{d^3}+\frac{1+2Q}{d^2}. \tag{2}
+\]
+Finally \(8Q=(12-(d\bmod 8))d+5\). To see this, write \(d=16t+s\),
+\(s\in\{1,3,\ldots,15\}\), and let \(c=\floor{(s-1)/4}\), so
+\(q=4t+c\). For \(t\ge1\), the following table records the quotients
+and remainders for \((4t+c)^2\) and \((4t+c+1)^2\), in that order:
+\[
+\begin{array}{c rr rr}
+\toprule
+s & \text{quotient} & \text{remainder} & \text{quotient} & \text{remainder}\\
+\midrule
+1  &t-1&15t+1&t&7t+1\\
+3  &t-1&13t+3&t&5t+1\\
+5  &t&3t+1&t&11t+4\\
+7  &t&t+1&t&9t+4\\
+9  &t&7t+4&t&15t+9\\
+11 &t&5t+4&t&13t+9\\
+13 &t&11t+9&t+1&3t+3\\
+15 &t&9t+9&t+1&t+1\\
+\bottomrule
+\end{array}
+\]
+In each row, expanding \((16t+s)\) times the quotient plus the remainder
+gives the indicated square, and each remainder lies in \([0,d)\).
+For \(t=0\) the admissible \(d\) are \(5,7,11,13,15\), with
+\(Q=5,5,13,12,10\), respectively. The claimed lag law follows by inserting
+this evaluation of \(Q\) and \cref{thm:sum} into (2).
+\end{proof}
+
+\begin{theorem}[Prime lag-one covariance]\label{thm:cp}
+If \(p\ge11\) is prime, then
+\[
+ C_1(p)=-\frac1{12}+\frac{4-(p\bmod8)}{4p}+\frac{13}{3p^2}
+                   +\frac{4}{p^2}\one_{p\equiv3\pmod4}H(p).
+\]
+\end{theorem}
+\begin{proof}
+Apply \cref{thm:csf} and evaluate the divisor sum at a prime.
+\end{proof}
+
+\begin{theorem}[Class-number cancellation]\label{thm:diff}
+If \(p\ge11\) is prime, set \(b_p=6\) for \(p\equiv1\pmod4\) and
+\(b_p=10\) for \(p\equiv3\pmod4\). Then
+\[
+ V(p)-C_1(p)=\frac14+\frac{(p\bmod8)-b_p}{4p}-\frac2{p^2}.
+\]
+\end{theorem}
+\begin{proof}
+Subtract \cref{thm:cp} from the corresponding formula in
+\cref{thm:p1,thm:p3}. In the \(3\bmod4\) case, both contain the same
+\(4H(p)/p^2\).
+\end{proof}
+
+\section{Fourier notch and bounded-window variance}
+
+Use the unnormalized transform
+\(\widehat u(\xi)=\sum_{n=0}^{d-1}u(n)\e^{-2\pi\ii \xi n/d}\).
+The phase frequencies are discrete, with one full period represented by
+\(0\le\xi<d\).
+
+\begin{theorem}[First-difference multiplier]\label{thm:mult}
+For every integer \(\xi\) and \(d\ge1\),
+\(\widehat r_d(\xi)=(1-\e^{2\pi\ii\xi/d})\widehat f_d(\xi)\).
+\end{theorem}
+\begin{proof}
+In the transform of \(f_d(n+1)\), set \(j=n+1\bmod d\).
+The shift contributes the factor \(\e^{2\pi\ii\xi/d}\).
+\end{proof}
+
+\begin{theorem}[Zero mode]\label{thm:zero}
+\(\widehat r_d(0)=0\).
+\end{theorem}
+\begin{proof}
+At zero frequency the transform is the period sum of \(r_d\), which
+telescopes to zero.
+\end{proof}
+
+\begin{theorem}[Exact spectral power]\label{thm:power}
+For \(d\ge1\) and integer \(\xi\),
+\[
+ |\widehat r_d(\xi)|^2=4\sin^2(\pi\xi/d)\,|\widehat f_d(\xi)|^2.
+\]
+\end{theorem}
+\begin{proof}
+Take squares of the moduli in \cref{thm:mult} and use
+\(|1-\e^{2\ii x}|^2=2-2\cos(2x)=4\sin^2x\).
+\end{proof}
+
+\begin{center}
+\begin{tikzpicture}[x=8.5cm,y=0.56cm,>=Stealth,font=\small]
+  \draw[MutedGray!30] (-0.5,1) -- (0.5,1);
+  \draw[MutedGray!30] (-0.5,4) -- (0.5,4);
+  \draw[MutedGray,->] (-0.55,0) -- (0.59,0) node[right] {$\omega$};
+  \draw[MutedGray,->] (-0.5,-0.17) -- (-0.5,4.7);
+  \node[left] at (-0.5,1) {$1$};
+  \node[left] at (-0.5,4) {$4$};
+  \draw[TealAccent,very thick,domain=-0.5:0.5,samples=81]
+    plot (\x,{4*sin(180*\x)^2});
+  \foreach \x/\t in {-0.5/{-1/2},-0.25/{-1/4},0/0,0.25/{1/4},0.5/{1/2}} {
+    \draw[MutedGray] (\x,0)--(\x,-0.12) node[below=1pt] {$\t$};
+  }
+  \fill[NavyBlue] (0,0) circle (2pt);
+  \node[text=NavyBlue] at (0,3.8) {$4\sin^2(\pi\omega)$};
+  \node[text=MutedGray] at (0,2.45) {$4\pi^2\omega^2+O(\omega^4)$ near zero};
+\end{tikzpicture}
+
+{\small The multiplier is plotted continuously. Each modulus samples it at
+\(\omega=\xi/d\bmod1\).}
+\end{center}
+
+\begin{theorem}[Parseval]\label{thm:parseval}
+For \(d\ge1\), \(\sum_{\xi=0}^{d-1}|\widehat r_d(\xi)|^2=d^2 V(d)\).
+\end{theorem}
+\begin{proof}
+Expand each squared modulus into a double sum over \(n,m\).
+The sum over \(\xi\) is a geometric sum, equal to \(d\) when \(n=m\)
+and zero otherwise. The result is \(d\sum_n r_d(n)^2=d^2 V(d)\).
+\end{proof}
+
+\begin{theorem}[Covariance sum]\label{thm:covsum}
+The sum over a full set of lags is \(\sum_{k=0}^{d-1}C_k(d)=0\).
+\end{theorem}
+\begin{proof}
+Exchange the two sums. For each fixed \(n\), the inner sum
+\(\sum_{k=0}^{d-1}r_d(n+k)\) telescopes to zero.
+\end{proof}
+
+\begin{corollary}[Nonzero lags]\label{thm:nonzero}
+For \(d\ge1\), \(\sum_{k=1}^{d-1} C_k(d)=-V(d)\).
+\end{corollary}
+\begin{proof}
+Separate \(C_0=V(d)\) in \cref{thm:covsum}.
+\end{proof}
+
+\begin{theorem}[Bounded block variance]\label{thm:blockvar}
+Let \(N\) be uniform on \(\{0,\dots,d-1\}\) and \(B_K=\sum_{j=0}^{K-1}
+r_d(N+j)\), for \(d,K\ge1\). Then \(\mathbb E B_K=0\) and
+\(\operatorname{Var}(B_K)\le ((d-1)/d)^2\).
+\end{theorem}
+\begin{proof}
+Each summand has zero phase mean. The pointwise bound on \(|B_K|\)
+from \cref{thm:tel} bounds its mean square by \(((d-1)/d)^2\).
+\end{proof}
+
+\begin{keyresult}[Class I in one dimension]
+The phase-averaged variance of a sum over \(K\) intervals stays bounded as
+\(K\) grows, the Class-I scaling in one dimension \cite{torquato,review}.
+For \(K\) a multiple of \(d\) the block variance is zero.
+With \(d^{-1}\widehat f_d\) as the normalized transform, its magnitude is
+at most \(1\), so the normalized discrepancy power has a uniform
+\(4\pi^2(\xi/d)^2\) upper bound near zero. The spectrum at fixed \(d\)
+consists of discrete frequencies. The quadratic notch is the exact
+multiplier, and the window bound applies directly to the real-valued
+divisibility discrepancy.
+\end{keyresult}
+
+\section{Reproducible examples}
+
+The arithmetic columns below are exact. The verifier obtains them by
+enumerating residues and differences, and checks them against the formulas.
+It also counts reduced primitive positive definite forms independently to
+check the class-number interpretation for the tested discriminants. The
+Fourier multipliers in the third table are rounded to eight decimals. The
+verifier checks the exact coefficient identity behind their power spectra,
+then evaluates the DFT directly as a floating-point check.
+
+\begin{table}[htbp]
+\centering
+\begin{tabular}{rrrr}
+\toprule
+\(d\)&\(\A(d)\)&\(\Hsum(d)\)&\(V(d)\)\\
+\midrule
+3&2&\(1/3\)&\(2/27\)\\
+5&10&0&\(4/25\)\\
+15&70&\(7/3\)&\(16/135\)\\
+21&182&\(4/3\)&\(212/1323\)\\
+33&484&\(4/3\)&\(518/3267\)\\
+35&490&3&\(166/1225\)\\
+77&2772&2&\(960/5929\)\\
+105&4900&\(16/3\)&\(5426/33075\)\\
+163&13040&1&\(4190/26569\)\\
+\bottomrule
+\end{tabular}
+\caption{Square-residue sums and variances for odd squarefree moduli.}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\begin{tabular}{rrrr}
+\toprule
+\(p\)&\(C_1(p)\)&\(V(p)-C_1(p)\)&\(V(p^2)\)\\
+\midrule
+11&\(1/121\)&\(9/121\)&\(2406/14641\)\\
+13&\(-1/13\)&\(37/169\)&\(4702/28561\)\\
+17&\(-7/289\)&\(49/289\)&\(13810/83521\)\\
+19&\(-17/361\)&\(55/361\)&\(21582/130321\)\\
+23&\(-45/529\)&\(113/529\)&\(46434/279841\)\\
+31&\(-87/961\)&\(215/961\)&\(153514/923521\)\\
+43&\(-135/1849\)&\(385/1849\)&\(568966/3418801\)\\
+59&\(-259/3481\)&\(765/3481\)&\(2017950/12117361\)\\
+71&\(-441/5041\)&\(1205/5041\)&\(4232930/25411681\)\\
+\bottomrule
+\end{tabular}
+\caption{Lag-one covariance, its difference from variance, and prime-square variance.}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\begin{minipage}{0.46\linewidth}
+\centering
+\begin{tabular}{rrr}
+\toprule
+\(d\)&\(\xi\)&\(4\sin^2(\pi\xi/d)\)\\
+\midrule
+31&1&0.04094012\\
+127&1&0.00244717\\
+511&1&0.00015119\\
+\bottomrule
+\end{tabular}
+\end{minipage}\hfill
+\begin{minipage}{0.46\linewidth}
+\centering
+\begin{tabular}{rrr}
+\toprule
+\((d_1,d_2)\)&\(k\)&Cross-sum\\
+\midrule
+\((3,5)\)&0&0\\
+\((5,9)\)&1&0\\
+\((7,12)\)&4&0\\
+\((15,28)\)&17&0\\
+\bottomrule
+\end{tabular}
+\end{minipage}
+\caption{Low-frequency multipliers and exact CRT cross-sums.}
+\end{table}
+
+\clearpage
+\section{Formal correspondence}
+
+\begin{leanbox}
+The namespace for every declaration in this table is
+\decl{LegendreConjecture.SieveHyperuniformity}. Lean proves the finite laws
+with \(H(e)\) given by its Jacobi sum. The identification with the ideal
+class number for \(e>3\) uses the classical class-number formula cited in
+the text.
+
+\smallskip
+\begin{tabular}{@{}ll@{}}
+\toprule
+Result & Lean declaration\\
+\midrule
+\ref{thm:count} & \decl{multiplesInInterval_eq_main_add_disc}\\
+\ref{thm:open} & \decl{open_interval_count_eq_main_add_disc}\\
+\ref{thm:tel} & \decl{telescoping_discrepancy}\\
+\ref{thm:weighted} & \decl{fixed_weight_sieve_block_error}\\
+\ref{thm:abel} & \decl{abel_variation_discrepancy_bound}\\
+\ref{thm:crtlag} & \decl{crt_discrepancy_orthogonality_lag}\\
+\ref{thm:crt} & \decl{crt_discrepancy_orthogonality}\\
+\ref{thm:norm} & \decl{discSqSum_eq_cube_mul_sieveVar}\\
+\ref{thm:odd} & \decl{variance_sum_odd}\\
+\ref{thm:even} & \decl{variance_sum_even}\\
+\ref{thm:h3} & \decl{jacobiMoment_three}\\
+\ref{thm:sum} & \decl{sum_sq_mod_odd_squarefree}\\
+\ref{thm:sfvar} & \decl{variance_odd_squarefree_class_number}\\
+\ref{thm:p1} & \decl{variance_prime_one_mod_four}\\
+\ref{thm:p3} & \decl{variance_prime_three_mod_four}\\
+\ref{thm:p2} & \decl{variance_odd_prime_sq}\\
+\ref{thm:csf} & \decl{covariance_lag_one_odd_squarefree}\\
+\ref{thm:cp} & \decl{covariance_lag_one_prime}\\
+\ref{thm:diff} & \decl{variance_sub_covariance_lag_one_prime}\\
+\ref{thm:mult} & \decl{dft_disc_multiplier}\\
+\ref{thm:zero} & \decl{dft_disc_zero}\\
+\ref{thm:power} & \decl{dft_disc_norm_sq}\\
+\ref{thm:parseval} & \decl{dft_disc_parseval}\\
+\ref{thm:covsum} & \decl{sum_sieveCov_period}\\
+\ref{thm:nonzero} & \decl{sum_sieveCov_nonzero}\\
+\ref{thm:blockvar} & \decl{block_discrepancy_variance_bound}\\
+\bottomrule
+\end{tabular}
+\end{leanbox}
+
+\begin{thebibliography}{9}
+\bibitem{davenport}
+H. Davenport, \emph{Multiplicative Number Theory}, 2nd ed., revised by
+H. L. Montgomery, Graduate Texts in Mathematics, vol.~74, Springer, 1980.
+\href{https://doi.org/10.1007/978-1-4757-5927-3}{doi:10.1007/978-1-4757-5927-3}.
+
+\bibitem{torquato}
+S. Torquato and F. H. Stillinger, Local density fluctuations,
+hyperuniformity, and order metrics, \emph{Phys.\ Rev.\ E} \textbf{68}
+(2003), 041113. \href{https://doi.org/10.1103/PhysRevE.68.041113}{doi:10.1103/PhysRevE.68.041113}.
+
+\bibitem{review}
+S. Torquato, Hyperuniform states of matter, \emph{Phys.\ Rep.} \textbf{745}
+(2018), 1--95. \href{https://doi.org/10.1016/j.physrep.2018.03.001}{doi:10.1016/j.physrep.2018.03.001}.
+\end{thebibliography}
+
+\end{document}

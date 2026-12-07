@@ -1,0 +1,148 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{legendre-paper}[2026/12/07 Unified style for Legendre Conjecture Breakthrough Papers]
+
+\RequirePackage[utf8]{inputenc}
+\RequirePackage[T1]{fontenc}
+\RequirePackage{lmodern}
+\RequirePackage{microtype}
+\RequirePackage[margin=1.0in,headheight=22pt]{geometry}
+\RequirePackage{amsmath,amssymb,amsthm,mathtools}
+\RequirePackage{booktabs,array,multirow,tabularx}
+\RequirePackage{enumitem}
+\RequirePackage{xcolor}
+\RequirePackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,decorations.pathreplacing,patterns}
+\RequirePackage[most]{tcolorbox}
+\RequirePackage{fancyhdr}
+\RequirePackage{titlesec}
+\RequirePackage[colorlinks=true,linkcolor=NavyBlue,citecolor=TealAccent,urlcolor=NavyBlue]{hyperref}
+\RequirePackage[nameinlink,noabbrev]{cleveref}
+
+% Refined color palette
+\definecolor{NavyBlue}{RGB}{22,56,99}
+\definecolor{TealAccent}{RGB}{18,108,112}
+\definecolor{WarmGold}{RGB}{176,120,24}
+\definecolor{SoftBg}{RGB}{246,248,252}
+\definecolor{IntuitionBg}{RGB}{242,250,249}
+\definecolor{LeanBg}{RGB}{251,248,240}
+\definecolor{MutedGray}{RGB}{95,105,118}
+
+% Section typography
+\titleformat{\section}{\large\bfseries\color{NavyBlue}}{\thesection.}{0.6em}{}[\titlerule]
+\titleformat{\subsection}{\normalsize\bfseries\color{NavyBlue!85!black}}{\thesubsection.}{0.5em}{}
+\titleformat{\subsubsection}{\normalsize\itshape\color{NavyBlue!75!black}}{\thesubsubsection.}{0.5em}{}
+
+% Page headers & footers
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{NavyBlue!35}\leaders\hrule height \headrulewidth\hfill}}
+\fancyhead[L]{\small\color{MutedGray}\textsc{Prime Structure in Legendre Intervals}}
+\fancyhead[R]{\small\color{MutedGray}\@paperRunningTitle}
+\fancyfoot[C]{\small\color{MutedGray}\thepage}
+
+\newcommand{\@paperRunningTitle}{}
+\newcommand{\runningtitle}[1]{\renewcommand{\@paperRunningTitle}{#1}}
+\newcommand{\@paperNumber}{}
+\newcommand{\papernumber}[1]{\renewcommand{\@paperNumber}{#1}}
+\newcommand{\@leanModule}{}
+\newcommand{\leanmodule}[1]{\renewcommand{\@leanModule}{#1}}
+\newcommand{\@reproScript}{}
+\newcommand{\reproscript}[1]{\renewcommand{\@reproScript}{#1}}
+
+% Theorem environments
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+% Human-friendly colored callout boxes
+\newtcolorbox{intuitionbox}[1][The Core Intuition]{
+  enhanced,
+  breakable,
+  colback=IntuitionBg,
+  colframe=TealAccent,
+  coltitle=white,
+  fonttitle=\bfseries\small,
+  title={#1},
+  boxrule=0.6pt,
+  arc=3pt,
+  left=8pt,right=8pt,top=6pt,bottom=6pt,
+  before skip=10pt,after skip=10pt
+}
+
+\newtcolorbox{keyresult}[1][Headline Breakthrough]{
+  enhanced,
+  breakable,
+  colback=SoftBg,
+  colframe=NavyBlue,
+  coltitle=white,
+  fonttitle=\bfseries\small,
+  title={#1},
+  boxrule=0.8pt,
+  arc=3pt,
+  left=8pt,right=8pt,top=6pt,bottom=6pt,
+  before skip=10pt,after skip=10pt
+}
+
+\newtcolorbox{leanbox}[1][Lean 4 Formal Verification]{
+  enhanced,
+  breakable,
+  colback=LeanBg,
+  colframe=WarmGold,
+  coltitle=white,
+  fonttitle=\bfseries\small,
+  title={#1},
+  boxrule=0.6pt,
+  arc=3pt,
+  left=8pt,right=8pt,top=6pt,bottom=6pt,
+  before skip=10pt,after skip=10pt
+}
+
+% Title block helper
+\newcommand{\makebreakthroughtitle}[3]{%
+  \thispagestyle{plain}%
+  \begin{center}
+    {\small\bfseries\color{TealAccent}\MakeUppercase{Legendre Conjecture Research Series \textbullet\ Breakthrough \@paperNumber}}\\[0.55em]
+    {\LARGE\bfseries\color{NavyBlue}#1\par}\vspace{0.55em}
+    {\normalsize\itshape\color{MutedGray}#2\par}\vspace{0.6em}
+    {\footnotesize\color{MutedGray}
+      Lean 4 Module: \texttt{\@leanModule}\quad\textbullet\quad
+      Verification Script: \texttt{\@reproScript}\quad\textbullet\quad
+      Zero \texttt{sorry}, Standard Axioms Only
+    }
+  \end{center}
+  \vspace{0.4em}
+  \begin{tcolorbox}[enhanced,colback=SoftBg,colframe=NavyBlue!40,boxrule=0.5pt,arc=3pt,left=10pt,right=10pt,top=8pt,bottom=8pt]
+    {\small\bfseries\color{NavyBlue}Abstract.}\;{\small #3}
+  \end{tcolorbox}
+  \vspace{0.5em}
+}
+
+% Useful notation macros
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\leg}[2]{\left(\frac{#1}{#2}\right)}
+\newcommand{\rad}{\operatorname{rad}}
+\newcommand{\diam}{\operatorname{diam}}
+\newcommand{\lcm}{\operatorname{lcm}}
+\newcommand{\li}{\operatorname{li}}
+\newcommand{\lean}[1]{\texttt{\small\color{NavyBlue!85!black}#1}}
+
+\setlist[itemize]{itemsep=2pt,topsep=4pt}
+\setlist[enumerate]{itemsep=2pt,topsep=4pt}
+\setlength{\parskip}{3pt}
+\setlength{\parindent}{1.4em}

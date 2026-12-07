@@ -15,6 +15,15 @@ public import LegendreConjecture.PrimePowers
 public import LegendreConjecture.LegendreSidon
 public import LegendreConjecture.HyperbolaForest
 public import LegendreConjecture.RowGeometry
+public import LegendreConjecture.SieveHyperuniformity
+public import LegendreConjecture.TruncatedMobiusDuality
+public import LegendreConjecture.MultiplicativeSumRigidity
+public import LegendreConjecture.PowerClassIndependence
+public import LegendreConjecture.CoprimalityTopology
+public import LegendreConjecture.GcdSpectralHall
+public import LegendreConjecture.KummerBinomialAnatomy
+public import LegendreConjecture.GaussianFermatGeometry
+public import LegendreConjecture.MirrorLorentzianLayers
 public import LegendreConjecture.ZetaPrimeTrap
 public import LegendreConjecture.ExponentPairs
 public import LegendreConjecture.Fourier.PolyCert

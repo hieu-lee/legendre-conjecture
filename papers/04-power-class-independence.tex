@@ -1,0 +1,560 @@
+\documentclass[11pt]{article}
+\usepackage{legendre-paper}
+\geometry{headheight=22pt}
+\input{t1lmr.fd}
+\input{ts1lmr.fd}
+\DeclareFontShape{T1}{lmr}{bx}{sc}{<->ssub*lmr/m/sc}{}
+\DeclareFontShape{TS1}{lmr}{bx}{sc}{<->ssub*lmr/bx/n}{}
+\hypersetup{
+  pdftitle={Universal r-th Power-Class Injectivity, Sharp Pell Span Transitions,
+    Z/rZ-Independence, and Cunningham Prime-Locking Obstructions},
+  pdfsubject={Prime Structure in Legendre Intervals, Paper 04}
+}
+
+\papernumber{04}
+\runningtitle{Power-Class Injectivity \& Cunningham Locks}
+\leanmodule{LegendreConjecture.PowerClassIndependence}
+\reproscript{scripts/verify\_04\_power\_classes.py}
+
+\newcommand{\Ptwo}{\mathbb P_2(I_n)}
+\newcommand{\Rrough}{R_{n^{2/3}}(I_n)}
+\newcommand{\vp}{v_p}
+\newcommand{\suppP}{P(I_n)}
+
+\begin{document}
+
+\makebreakthroughtitle{Universal \(r\)-th Power-Class Injectivity, Sharp Pell Span
+Transitions, \(\Z/r\Z\)-Independence, and Cunningham Prime-Locking Obstructions on \(I_n\)}
+{Prime valuation vectors between consecutive squares}
+{For every \(r\ge 2\), distinct integers in an open Legendre interval represent distinct
+positive rational \(r\)-th power classes. Removing the lower square increases the necessary
+width for square-class collisions from \(2n+1\) to at least \(3+\sqrt{8n^2+8}\), with equality
+along a Pell sequence. The square roots of all interval elements are rationally linearly
+independent. Primes and semiprimes give independent valuation vectors modulo every \(r\),
+and the two-thirds rough set has one obstruction, a prime cube when \(3\mid r\).
+Two Cunningham patterns yield rank bounds for the whole interval. An exhaustive scan through
+\(n=5000\) gives nine examples of each pattern.}
+
+\section{The interval and its prime coordinates}
+
+Put \(I_n=(n^2,(n+1)^2)\cap\N=\{n^2+1,\ldots,n^2+2n\}\).
+Let \(\suppP\) be the primes dividing at least one member of \(I_n\), and write
+\[
+ v(m)=(\vp(m))_{p\in\suppP},
+ \qquad \vp(m)=\max\{j\in\N:p^j\mid m\}.
+\]
+This paper uses three properties of these coordinates. Pairwise power-class injectivity
+asks whether two vectors agree modulo \(r\). Independence asks whether a linear combination
+of the vectors can vanish modulo \(r\). Generation asks whether the vectors span the whole
+prime-coordinate space. Each property detects a different kind of multiplicative relation.
+
+\begin{intuitionbox}[Reading a power class]
+In \(\Q_{>0}^{\times}/(\Q_{>0}^{\times})^r\), prime valuations modulo \(r\) are the
+coordinates. A product relation is visible one prime at a time, even when its exponents
+are negative. For \(r=2\) this is the square-class space used in the elementary
+multiquadratic case of Kummer theory. Independence there measures the supply of distinct
+square-root extensions. This paper also studies linear relations among the real square
+roots themselves.
+\end{intuitionbox}
+
+We use \(m_1\sim_r m_2\) for equality of positive rational power classes. Equivalently,
+\(m_1v^r=m_2u^r\) for positive integers \(u,v\). The set \(\Ptwo\) consists of interval
+elements with at most two prime factors counted with multiplicity. The set \(\Rrough\)
+consists of those whose prime divisors satisfy \(n^2<p^3\).
+
+\newpage
+\section{Universal injectivity and product relations}
+
+\begin{lemma}[Common coefficient]\label{lem:common}
+For positive integers \(m_1<m_2\) with \(m_1\sim_r m_2\) and \(r\ge2\), there are
+positive integers \(d,a,b\) with \(a<b\), \(m_1=da^r\), and \(m_2=db^r\).
+\end{lemma}
+\begin{proof}
+Reduce the fraction \(u/v\) in the defining equality to \(a/b\). Then
+\(m_1b^r=m_2a^r\) and \(\gcd(a^r,b^r)=1\), so \(a^r\mid m_1\).
+Substitute \(m_1=da^r\) and cancel to get \(m_2=db^r\). The order follows from
+strict monotonicity of the power map on positive integers.
+\end{proof}
+
+\begin{theorem}[Power-class injectivity]\label{thm:inject}
+For every \(n\ge0\) and \(r\ge2\), each positive rational \(r\)-th power class meets
+\(I_n\) at most once.
+\end{theorem}
+\begin{proof}
+Suppose \(m_1<m_2\) belong to the same class. Use \cref{lem:common}.
+Since \(r\ge2\),
+\[
+ (da^{r-1})^2\ge da^r=m_1>n^2.
+\]
+The binomial expansion gives \(m_2-m_1\ge d((a+1)^r-a^r)\ge rda^{r-1}>2n\).
+But the difference between two interval members is at most \(2n-1\).
+\end{proof}
+
+\begin{corollary}[Squarefree cores and even powers]\label{cor:cores}
+Write \(m=k^2 d\) with \(d\) squarefree. The core map \(m\mapsto d\) is injective on
+\(I_n\). If \(a,b\in I_n\) are distinct, then \(ab\) is neither a square nor any
+positive even power.
+\end{corollary}
+\begin{proof}
+Equal cores give equal square classes. If \(ab=w^2\), then \(b/a=(w/a)^2\)
+gives the same square class and \cref{thm:inject} forces \(a=b\).
+An even power \(w^{2s}\) is \((w^s)^2\).
+\end{proof}
+
+\begin{proposition}[Odd powers and square triples]\label{prop:products}
+One has \(450,480\in I_{21}\) with \(450\cdot480=60^3\), and \(486,512\in I_{22}\)
+with \(486\cdot512=12^5\). For every \(t\ge0\), set
+\[
+ n=30t+7,\quad x=4t+1,\quad y=9t+2,\quad z=25t+7,
+ \qquad (a,b,c)=(25xy,4yz,9zx).
+\]
+Then \(n^2<a<b<c<(n+1)^2\) and \(abc=(30xyz)^2\).
+\end{proposition}
+\begin{proof}
+Direct multiplication gives the two numerical products. For the family, the successive
+gaps from \(n^2\) to \((n+1)^2\) are
+\(5t+1,\ 3(9t+2),\ 25t+7,\ 3t+1\).
+Their positivity proves the interval inequalities. Multiplying \(a,b,c\) gives the square.
+\end{proof}
+
+\newpage
+\section{The sharp square span and higher powers}
+
+Write \(\Delta_r(n)\) for the least integer \(\Delta\) with a pair \(n^2<m_1<m_2\le
+n^2+\Delta\) in the same \(r\)-th power class. Finiteness follows by choosing two
+sufficiently large consecutive integer \(r\)-th powers.
+
+\begin{keyresult}[Span bounds and equality]
+For every \(n\ge1\),
+\[
+ \Delta_2(n)\ge 3+\sqrt{8n^2+8},
+ \qquad
+ (\Delta_r(n)-2)^r\ge r^r(n^2+1)^{r-1}\quad(r\ge3).
+\]
+The square bound is attained at every \(n\) in the Pell recurrence below.
+\end{keyresult}
+
+\begin{proof}
+Take \(m_1=da^r,m_2=db^r\) as in \cref{lem:common}. For \(r=2\) and \(d\ge2\), we have
+\[
+ \Delta \ge 1+d(2a+1)\ge 3+2da,
+ \qquad (2da)^2=4d\,m_1\ge 8(n^2+1).
+\]
+For \(d=1\), the order above \(n^2\) gives \(a\ge n+1\) and \(b\ge n+2\). Hence
+\(\Delta\ge4n+4\); squaring \(4n+1\) gives at least \(8n^2+8\) for \(n\ge1\).
+Both cases give \(\Delta\ge4\).
+
+For \(r\ge3\), the binomial expansion gives
+\((a+1)^r-a^r\ge ra^{r-1}+(r-1)\). Indeed, the constant term is 1 and the term
+with \(a^1\) contributes \(ra\ge r\) when \(r\ge3\). Therefore
+\(\Delta-2\ge rda^{r-1}\), and
+\[
+ (\Delta-2)^r\ge r^rd^r a^{r(r-1)}
+ \ge r^r(da^r)^{r-1}\ge r^r(n^2+1)^{r-1}.
+\]
+\end{proof}
+
+\begin{proposition}[Pell equality]\label{prop:pell}
+Let \((n_0,u_0)=(1,1)\) and
+\((n_{j+1},u_{j+1})=(3n_j+4u_j,2n_j+3u_j)\). For each pair \((n,u)\) in this
+sequence take \(m_1=2u^2\), \(m_2=2(u+1)^2\), and \(\Delta=4u+3\).
+Then \(n^2<m_1<m_2=n^2+\Delta\), the two integers share a square class,
+and \((\Delta-3)^2=8n^2+8\).
+\end{proposition}
+\begin{proof}
+The update preserves \(2u^2-n^2\) by expansion, so \(2u^2=n^2+1\) throughout.
+The prescribed pair has \(m_2-m_1=4u+2\) and
+\(m_1(u+1)^2=m_2u^2\). Also \((4u)^2=8n^2+8\), which proves equality.
+\end{proof}
+
+\begin{intuitionbox}[Why removing the lower endpoint changes the scale]
+The closed interval first collides at \(n^2\) and \((n+1)^2\), at span \(2n+1\).
+With \(n^2\) excluded, the next pair of squares needs span \(4n+4\).
+The cheapest alternative has coefficient \(d=2\) and starts at \(n^2+1\).
+Those two choices can coincide because of the Pell equation. The resulting sharp scale
+is \(2\sqrt2\,n\), a factor of \(\sqrt2\) above the closed-interval scale.
+\end{intuitionbox}
+
+\newpage
+\section{Quadratic radical independence}
+
+\begin{theorem}[Radicals in a Legendre interval]\label{thm:radicals}
+The real numbers \((\sqrt m)_{m\in I_n}\) are linearly independent over \(\Q\).
+\end{theorem}
+
+\begin{proof}
+For a finite set \(S\) of primes, write \(K_S=\Q(\sqrt p:p\in S)\) and
+\(b_A=\prod_{p\in A}\sqrt p\) for \(A\subseteq S\). We prove two claims together.
+
+\begin{enumerate}
+\item If \(x\in K_S\) and \(x^2=m\in\N_{>0}\), then \(v_q(m)\) is even for every
+prime \(q\notin S\).
+\item The \(b_A\), indexed by all subsets \(A\subseteq S\), are \(\Q\)-linearly independent.
+\end{enumerate}
+
+For \(S=\varnothing\), write \(x=a/b\in\Q\). The equality \(a^2=mb^2\)
+gives the parity statement at every prime. The only monomial is \(1\).
+
+Now let \(p\notin S\) be prime and assume the two claims for \(S\).
+The first claim applied to \(m=p\) excludes \(\sqrt p\) from \(K_S\).
+Every element of \(K_{S\cup\{p\}}\) has the unique form \(a+b\sqrt p\), with
+\(a,b\in K_S\). These expressions are closed under addition and multiplication.
+The inverse of a nonzero expression is \((a-b\sqrt p)/(a^2-pb^2)\).
+Its denominator is nonzero, since a zero norm for a nonzero expression would force
+\(a=\pm b\sqrt p\) with \(b\ne0\), contradicting \(\sqrt p\notin K_S\). Uniqueness follows from \(\sqrt p\notin K_S\).
+
+If \((a+b\sqrt p)^2=m\), uniqueness makes \(2ab=0\).
+For \(b=0\) apply the first claim for \(S\) to \(a^2=m\).
+For \(a=0\) apply it to \((bp)^2=mp\). A prime outside \(S\cup\{p\}\)
+has the same valuation in \(m\) and \(mp\). This proves the first claim for the larger set.
+
+To prove the second claim, group any rational linear relation by whether \(p\in A\).
+It becomes \(X+Y\sqrt p=0\) with \(X,Y\in K_S\). Both coefficients vanish by uniqueness.
+Each is a rational combination of the old monomials, and the induction hypothesis
+makes each original rational coefficient zero.
+
+Finally, every squarefree core occurring in the interval is the product of a distinct
+subset of its prime support. The core map is injective by \cref{cor:cores}, and replacing
+the square root of the core by \(\sqrt m\) scales that vector by its positive integer
+square cofactor. This preserves linear independence.
+\end{proof}
+
+\begin{intuitionbox}[Two kinds of independence]
+The square triples in \cref{prop:products} give a dependency among three square
+classes in \(\Q_{>0}^{\times}/(\Q_{>0}^{\times})^2\). Their square roots still
+occupy three distinct monomials in the quadratic tower. The multiplication of monomials
+uses symmetric difference of prime sets, while a rational linear relation is tested
+by its individual monomial coefficients. The general radical-independence theorem is
+classical \cite{besicovitch}.
+\end{intuitionbox}
+
+\newpage
+\section{Finite-modulus independence of primes and semiprimes}
+
+For \(S\subseteq I_n\), independence modulo \(r\) means that
+\[
+ \left(\forall p\text{ prime},\quad r\mid\sum_{m\in S}e_m\vp(m)\right)
+ \quad\Longrightarrow\quad
+ \left(\forall m\in S,\quad r\mid e_m\right)
+\]
+for every integer coefficient family \((e_m)_{m\in S}\).
+The premise says that \(\prod_{m\in S}m^{e_m}\) is the \(r\)-th power of a positive rational.
+A prime coordinate is a pivot for a member if it vanishes on the other remaining
+members. If its valuation is 1 on that member, the corresponding coefficient is divisible
+by \(r\) and can be removed from all later congruences.
+
+\begin{lemma}[Prime and semiprime pivots]\label{lem:pivots}
+Every prime in \(I_n\) has a private coordinate in the whole interval.
+For \(n\ge4\), each semiprime \(ab\in I_n\) with prime factors \(a<b\) has
+\(a\le n<b\), and no other semiprime in the interval is divisible by \(b\).
+\end{lemma}
+\begin{proof}
+For \(m\in I_n\), \(2m\ge 2(n^2+1)\ge(n+1)^2\), where the last difference is
+\((n-1)^2\). Hence an interval element has no proper multiple there.
+For a semiprime, the two factors must lie on opposite sides of the gap between
+\(n\) and \(n+1\), as the product lies strictly between their squares. If
+\(ab,a'b\in I_n\) with \(a<a'\), the diameter of \(I_n\) is less than \(2b\),
+so \(a'=a+1\). The only consecutive primes are \(2,3\). The inequalities
+\(2b\ge n^2+1\) and \(3b\le n^2+2n\) imply \(n^2+3\le4n\), impossible for
+\(n\ge4\).
+\end{proof}
+
+\begin{theorem}[Independence of \(\Ptwo\)]\label{thm:p2}
+For every \(n\ge1\) and every \(r\ge2\), \(\Ptwo\) is independent modulo \(r\).
+\end{theorem}
+\begin{proof}
+For \(n\ge4\), remove the prime rows using their own coordinates. Then use
+the larger prime on each semiprime, which has valuation 1 and is unique by
+\cref{lem:pivots}. There are no prime squares in \(I_n\), so these are all the rows.
+For \(n=1\) the two members are primes. For \(n=2\) the primes are 5 and 7,
+and the only semiprime 6 has pivot 3. For \(n=3\) remove primes 11 and 13 first,
+then \(15,14,10\) using coordinates \(3,7,5\), respectively.
+\end{proof}
+
+\begin{intuitionbox}[Why every modulus works]
+For \(n\ge4\), the semiprime incidence graph has a small-prime side and a large-prime side.
+Once each interval prime has been handled, every large-prime vertex of this graph
+has degree one. The valuation at the end of its edge is exactly one. This unit pivot
+works in \(\Z/r\Z\) even when \(r\) is composite (and the small cases \(n\le3\) are peeled directly).
+\end{intuitionbox}
+
+\newpage
+\section{The two-thirds rough threshold}
+
+\begin{lemma}[Rough elements]\label{lem:rough}
+For \(n\ge3\), every element of \(\Rrough\) is a prime, a semiprime, or a prime cube.
+Every prime cube in \(I_n\) is rough for this threshold, and its base is at most \(n\).
+\end{lemma}
+\begin{proof}
+If an element has at least three prime factors counted with multiplicity, let \(p\)
+be its least prime factor. Then \(p^3>n^2\) and \(p\ge3\), so \(p^2>n\) as well.
+If there are at least four factors, their product is at least
+\(p^4\ge p^3+2p^2\). If there are exactly three factors and one differs from \(p\),
+that prime is at least \(p+2\) because all the factors are odd. Again the product is
+at least \(p^3+2p^2\). In either case it exceeds \(n^2+2n\).
+Thus three factors must give \(p^3\). Conversely, \(p^3\in I_n\) has only
+prime divisor \(p\) and \(p^3>n^2\). If \(p\ge n+1\), then
+\(p^3\ge(n+1)^3\ge(n+1)^2\), impossible.
+\end{proof}
+
+\begin{theorem}[Prime-cube dichotomy]\label{thm:rough}
+For all \(n\ge1\) and \(r\ge2\),
+\[
+ \Rrough \text{ is independent modulo }r
+ \quad\Longleftrightarrow\quad
+ 3\nmid r\ \text{ or there is no prime cube in }I_n.
+\]
+In particular, \(\Rrough\) is always independent over \(\F_2\).
+\end{theorem}
+\begin{proof}
+For \(n\ge4\), apply the prime and semiprime pivots from \cref{lem:pivots}.
+The larger prime of a semiprime cannot be a cube base by \cref{lem:rough}.
+Once those rows have been removed, each cube has its own coordinate, with valuation 3.
+If \(3\nmid r\), this is a unit modulo \(r\). If there are no cubes, no such pivot is needed.
+
+For \(n=1\) the rough set is \(\{2,3\}\). For \(n=2\) it is \(\{5,6,7,8\}\);
+the coordinates \(5,3,7\) remove \(5,6,7\) and leave \(8\) with pivot 3 in
+coordinate 2. For \(n=3\) the rough set is \(\{11,13,15\}\), with pivots \(11,13,3\).
+
+Conversely, if \(3\mid r\) and \(p^3\in I_n\), take \(e_{p^3}=r/3\) and
+all other coefficients zero. Every valuation sum is divisible by \(r\), but
+\(0<r/3<r\).
+\end{proof}
+
+\begin{keyresult}[What the modulus sees]
+Modulo two, the cube row is the same coordinate direction as its prime base and is
+still a unit pivot. Modulo three it is zero. In any modulus divisible by three it is
+annihilated by the nonzero coefficient \(r/3\).
+\end{keyresult}
+
+\newpage
+\section{Type I Cunningham locks}
+
+\begin{theorem}[Parity obstruction]\label{thm:type1}
+Suppose distinct primes \(p,q\in\suppP\) satisfy \(2\mid v_p(m)+v_q(m)\)
+for every \(m\in I_n\). The span of the interval's valuation vectors over \(\F_2\)
+has dimension at most \(|\suppP|-1\).
+\end{theorem}
+\begin{proof}
+The functional \(x\mapsto x_p+x_q\) vanishes on every vector of the interval.
+It is nonzero on the ambient space, as the coordinate vector at \(p\) has value 1.
+Its kernel is a hyperplane.
+\end{proof}
+
+\begin{proposition}[Exact multiples criterion]\label{prop:type1}
+Let \(p\) be an odd prime and \(q=2p\pm1\) prime. If the only multiples of \(p\)
+in \(I_n\) are \(2p^2\) and \(pq\), then the only multiple of \(q\) is \(pq\).
+Consequently \cref{thm:type1} applies.
+\end{proposition}
+\begin{proof}
+If \(q=2p+1\), the excluded neighboring multiples of \(p\) are
+\(p(2p-1)\) below and \(p(2p+2)\) above. The interval lies strictly between
+them as a set of integers, because it contains both stated multiples.
+The neighboring multiples \((p-1)q\) and \((p+1)q\) lie outside these bounds.
+
+If \(q=2p-1\), the excluded neighbors are \(p(2p-2)\) and \(p(2p+1)\).
+Again \((p-1)q\le p(2p-2)\). The other neighbor satisfies
+\((p+1)q=p(2p+1)-1\). If it lay in the interval, the upper square would have
+to equal \(p(2p+1)\). This is impossible because the valuation at \(p\) is 1
+in that product. Both cases leave \(pq\) as the sole multiple of \(q\). This part also holds for \(p=2\).
+
+The pairs of valuations \((v_p,v_q)\) are \((2,0)\) at \(2p^2\),
+\((1,1)\) at \(pq\), and \((0,0)\) elsewhere. The sum is even in every case.
+\end{proof}
+
+\begin{intuitionbox}[Two primes tied in parity]
+A row containing \(p\) twice contributes zero modulo two. The other row containing
+\(p\) contributes both \(p\) and \(q\), so the parity in those coordinates always
+agrees. The oddness hypothesis matters. In \(I_2=\{5,6,7,8\}\), the pair
+\(p=2,q=3\) has the stated multiples, but \(v_2(8)=3\).
+\end{intuitionbox}
+
+\begin{example}[The lock at \(n=705\)]\label{ex:type1}
+The primes 499 and 997 satisfy \(997=2\cdot499-1\).
+The interval endpoints are 497025 and 498436. The only multiples of 499 in this
+open interval are 497503 and 498002, with cofactors 997 and 998.
+By \cref{prop:type1}, 497503 is also the only multiple of 997.
+\end{example}
+
+\newpage
+\section{Type II Cunningham locks}
+
+\begin{theorem}[Integral obstruction]\label{thm:type2}
+Let \(p_1,p_2,q_1,q_2\) be four distinct primes. Assume that the elements of
+\(I_n\) divisible by at least one of them are exactly
+\[
+ C=2p_1p_2,\qquad A=p_1q_2,\qquad B=p_2q_1,
+\]
+and each of these four primes that divides one of those elements has valuation 1 there.
+Then \(v_{p_1}-v_{p_2}+v_{q_1}-v_{q_2}\) vanishes on \(I_n\).
+The span of the interval's valuation vectors has dimension at most \(|\suppP|-1\)
+over each of \(\Q\) and \(\F_2\).
+\end{theorem}
+\begin{proof}
+The square conditions on \(C\) exclude \(p_1=2\) or \(p_2=2\). If \(q_1=2\),
+then \(B\) is a proper divisor of \(C\) in \(I_n\), contradicting the argument
+at the start of \cref{lem:pivots}. The same reasoning excludes \(q_2=2\) using \(A\).
+Each of the three rows thus uses one prime in \(\{p_1,q_1\}\) and one in
+\(\{p_2,q_2\}\), each with valuation 1. Their signed sums vanish, as do
+all other rows. Evaluating the functional on the coordinate vector at \(p_1\)
+gives 1 over either field. Its kernel is a hyperplane.
+\end{proof}
+
+\begin{center}
+\begin{tikzpicture}[
+  prime/.style={draw,rounded corners=3pt,minimum width=32mm,minimum height=8mm,
+  font=\small\bfseries,inner sep=3pt}, edge label/.style={fill=white,inner sep=2pt,font=\small},
+  plus/.style={prime,draw=TealAccent,fill=IntuitionBg},
+  minus/.style={prime,draw=NavyBlue,fill=SoftBg}]
+\node[plus] (p1) at (0,0) {\(p_1=2011\)};
+\node[plus] (q1) at (0,-2.1) {\(q_1=4021\)};
+\node[minus] (p2) at (7.5,-2.1) {\(p_2=2029\)};
+\node[minus] (q2) at (7.5,0) {\(q_2=4057\)};
+\node[font=\small,text=TealAccent] at (0,0.75) {coefficient \(+1\)};
+\node[font=\small,text=NavyBlue] at (7.5,0.75) {coefficient \(-1\)};
+\draw[thick,NavyBlue] (p1) -- node[edge label] {\(C=8160638\)} (p2);
+\draw[thick,TealAccent] (p1) -- node[edge label] {\(A=8158627\)} (q2);
+\draw[thick,TealAccent] (q1) -- node[edge label] {\(B=8158609\)} (p2);
+\end{tikzpicture}
+
+\small Type II lock at \(n=2856\). Edges record the rows that use the four primes.
+\end{center}
+
+\begin{example}[The lock at \(n=2856\)]\label{ex:type2}
+The open interval has endpoints 8156736 and 8162449. The integer cofactors of its
+multiples of 2011 are 4057 and 4058. For 2029 they are 4021 and 4022.
+For 4021 and 4057 the only cofactors are 2029 and 2011 respectively. This gives
+exactly \(C,A,B\) with valuation 1 at each incident prime.
+\end{example}
+
+\begin{intuitionbox}[The bipartite lock]
+Assign opposite signs to the two prime sets in the diagram. Each edge then contributes
+\(+1-1=0\). Reducing this identity modulo two preserves the obstruction.
+The factor 2 on \(C\) is outside the four selected coordinates.
+\end{intuitionbox}
+
+\newpage
+\section{Reproducible bounded scans}
+
+The exact incidence conditions reduce the search to prime pairs. A base prime divides
+two distinct interval members, so it is at most \(2n-1\). In Type II, divide the
+center and its crossing by the same base prime. The cofactors differ by 1, since an
+intermediate integer cofactor would give a fourth row or an additional incidence.
+Thus \(q_i=2p_i\pm1\). Type I uses the same neighboring-cofactor relation.
+
+The replay sieves the necessary primes and enumerates both signs. The center determines
+\(n\) by its integer square root. For a prime \(p\), the admissible cofactors range from
+\(\lfloor n^2/p\rfloor+1\) to \(\lfloor(n^2+2n)/p\rfloor\), inclusive.
+The script compares the resulting prime supports with the expected rows and checks
+the square divisibility conditions. The following tables list every lock of these two
+types through \(n=5000\).
+
+\begin{center}
+\begin{minipage}[t]{.29\linewidth}
+\centering
+\small\textbf{Type I}\\[3pt]
+\begin{tabular}{@{}rrr@{}}
+\toprule
+\(n\)&\(p\)&\(q\)\\
+\midrule
+705&499&997\\
+1288&911&1823\\
+3013&2131&4261\\
+3590&2539&5077\\
+3596&2543&5087\\
+3607&2551&5101\\
+3893&2753&5507\\
+4190&2963&5927\\
+4750&3359&6719\\
+\bottomrule
+\end{tabular}
+\end{minipage}
+\hfill
+\begin{minipage}[t]{.58\linewidth}
+\centering
+\small\textbf{Type II}\\[3pt]
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+\(n\)&\(p_1\)&\(p_2\)&\(q_1\)&\(q_2\)\\
+\midrule
+2856&2011&2029&4021&4057\\
+2857&1973&2069&3947&4139\\
+2940&2029&2131&4057&4261\\
+3019&2129&2141&4259&4283\\
+3076&2131&2221&4261&4441\\
+3316&2339&2351&4679&4703\\
+3400&2351&2459&4703&4919\\
+4173&2939&2963&5879&5927\\
+4332&3019&3109&6037&6217\\
+\bottomrule
+\end{tabular}
+\end{minipage}
+\end{center}
+
+\begin{keyresult}[Independent integer checks]
+The replay compares residue signatures through \(n=200\) and \(r=10\).
+It also extracts private valuation pivots in both sparse families and checks
+the prime-cube obstruction for the same range of moduli. It verifies 40 Pell
+equalities, sample higher-power span inequalities, both odd-power products,
+and 5001 members of the square-triple family.
+\end{keyresult}
+
+The prime-cube intervals through \(n=200\) are
+\[
+ 2,\ 5,\ 11,\ 18,\ 36,\ 46,\ 70,\ 82,\ 110,\ 156,\ 172.
+\]
+A prime cube triggers the rough-set obstruction exactly at moduli divisible by 3.
+The lock tables record incidence patterns and certify a loss of at least one rank where
+they occur. Other valuation obstructions could exist outside these two patterns.
+
+\newpage
+\section{Lean declarations}
+
+\begin{leanbox}[Formal statement map]
+All names are relative to \texttt{LegendreConjecture.PowerClassIndependence}.
+\smallskip
+
+\begin{tabularx}{\linewidth}{@{}lX@{}}
+\toprule
+\textbf{Result} & \textbf{Lean declaration}\\
+\midrule
+Power classes & \lean{legendre\_power\_class\_injective}\\
+Cores and nonsquare products & \lean{legendre\_squarefree\_part\_injective}\\
+Quadratic radicals & \lean{legendre\_sqrt\_linearIndependent}\\
+Square span & \lean{span\_transition\_square\_lower}\\
+Pell equality & \lean{span\_transition\_square\_pell\_sharp}\\
+Higher-power span & \lean{span\_transition\_rth\_lower}\\
+Closed endpoints & \lean{closed\_interval\_square\_collision}\\
+Prime and semiprime rows & \lean{legendre\_P2\_zmod\_independent}\\
+Prime-cube dichotomy & \lean{legendre\_rough\_two\_thirds\_zmod\_independent\_iff}\\
+Rough rows over \(\F_2\) & \lean{legendre\_rough\_two\_thirds\_f2\_independent}\\
+Even-power obstruction & \lean{two\_term\_even\_power\_impossible}\\
+Odd-power examples & \lean{two\_term\_odd\_power\_witnesses}\\
+Square triples & \lean{three\_term\_square\_linear\_family}\\
+Type I rank bound & \lean{cunningham\_type1\_f2\_lock}\\
+Unique companion multiple & \lean{cunningham\_type1\_unique\_crossing}\\
+Type I exact multiples & \lean{cunningham\_type1\_exact\_multiples}\\
+Lock at 705 & \lean{cunningham\_type1\_witness\_705}\\
+Type II functional and ranks & \lean{cunningham\_type2\_q\_lock}\\
+Lock at 2856 & \lean{cunningham\_type2\_witness\_2856}\\
+\bottomrule
+\end{tabularx}
+\end{leanbox}
+
+The Lean interval is \texttt{Ioc (n\string^2) (n\string^2 + 2*n)}.
+Valuation independence is stated with integer coefficients and divisibility at
+each prime. The rank statements use the span of the valuation vectors indexed by
+\(\suppP\). In Type II the formal incidence hypothesis requires the two checks
+\(p_1^2\nmid C\) and \(p_2^2\nmid C\). The combination of distinctness and the
+interval conditions supplies every remaining valuation-one assertion in the proof.
+The radical argument constructs the quadratic steps directly inside \(\R\).
+
+\begin{thebibliography}{1}
+\bibitem{besicovitch}
+A.~S. Besicovitch.
+\newblock On the linear independence of fractional powers of integers.
+\newblock \emph{Journal of the London Mathematical Society}, s1-15(1):3--6, 1940.
+\newblock \href{https://doi.org/10.1112/jlms/s1-15.1.3}{doi:10.1112/jlms/s1-15.1.3}.
+\end{thebibliography}
+
+\end{document}
