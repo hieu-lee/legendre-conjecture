@@ -48,7 +48,7 @@ Formalized in `LegendreConjecture/LegendreSidon.lean` and `LegendreConjecture/Hy
 - **Semiprimes with both factors above $n/2$.** For $n\ge4$, the number of prime pairs $n/2<p\le q$ with $pq\in I_n$ is at most the number of primes in $(n/2,n]$ plus the number of twin pairs $(q,q+2)$ with $n<q\le2n$. At $n=10^6$, both $501121\cdot1995527$ and $501121\cdot1995529$ lie in $I_n$. [HyperbolaForest.lean](LegendreConjecture/HyperbolaForest.lean)
 - **Infinite-Order Multiplicative Independence:** Both $\mathbb{P}_2(I_n) = \{m \in I_n : \Omega(m) \le 2\}$ and the $n^{2/3}$-rough set $R_{n^{2/3}}(I_n)$ are multiplicatively independent over $\mathbb{Z}$ (hence $k$-fold Sidon for every $k \ge 1$).
 
-### 4. Nine Structural Breakthroughs on Prime Structure in $I_n$ (Lean 4 Formalizations + PDF Papers)
+### 4. Structural Breakthroughs on Prime Structure in $I_n$ (Lean 4 Formalizations + PDF Papers)
 
 Each breakthrough below pairs a standalone, zero-warning, axiom-clean Lean 4 formalization with a reproducible Python verification script and a self-contained LaTeX/PDF research paper under `papers/`. Where a paper combines Lean-verified exact finite/structural theorems with classical or analytic paper arguments (noted explicitly per row), the paper's formal verification ledger marks the exact boundary:
 
@@ -63,6 +63,9 @@ Each breakthrough below pairs a standalone, zero-warning, axiom-clean Lean 4 for
 | **07** | **Kummer Carry-Split Anatomy of $\binom{n^2+2n}{2n}$:** Exact 3-regime $p$-adic anatomy (bijective squarefree $2n$-rough part $R_n$, forced mid-regime band, edge exclusions), 3-split $O(n^{2/3}\log n)$ higher-carry bound cancelling $\theta(2n)$ identically, self-contained Erdős primorial bound $\prod_{p\le N}p \le 4^N$, and unconditional all-$n\ge 1$ lower bound $P^+(I_n) > (\ln 2)^{-1} n\log n$. | [07-kummer-binomial-anatomy.pdf](papers/07-kummer-binomial-anatomy.pdf) | [KummerBinomialAnatomy.lean](LegendreConjecture/KummerBinomialAnatomy.lean) | [verify_07_kummer_binomial.py](scripts/verify_07_kummer_binomial.py) |
 | **08** | **Fermat-Slice Split-Prime Rigidity & Gaussian Annulus Geometry:** Exact $1 \bmod 4$ common-divisor bound $p^e < 2\sqrt{2n}$ and finite private split-prime log-mass bounds on $\mathcal{F}_n$ (with the $3/4$ asymptotic limit proved analytically on paper), Gaussian annulus norm-fiber gap $2n \le c^2+5c$ (asymptotically sharp leading constant $c/\sqrt{2n} \to 1$ via a Lean-verified Pell family), exact Gaussian Sidon classification ($\mathcal{A}_n / \mathbb{Z}[i]^\times$ is Sidon iff $1\le n\le 5$), and exact Gaussian factor-graph $C_4$ criterion. | [08-gaussian-fermat-geometry.pdf](papers/08-gaussian-fermat-geometry.pdf) | [GaussianFermatGeometry.lean](LegendreConjecture/GaussianFermatGeometry.lean) | [verify_08_gaussian_fermat.py](scripts/verify_08_gaussian_fermat.py) |
 | **09** | **Pronic Mirror Duality, Lorentzian Layers & Quadratic Jacobsthal:** Mirror involution $m m^* = P^2 + k(2n+1-k)$ with dual Legendre-symbol splitting and sharp triangular gcd ceiling $2n \le (c+1)(c+2)$, Lorentzian shell bijection with exact $\sqrt{2}-1$ phase transition and closed occupied-layer formula $L(n)$ (two-term asymptotic proved analytically on paper), and Quadratic Jacobsthal separation $J_\square(2310) = 12 < 13 = j(2310)-1$. | [09-mirror-lorentzian-jacobsthal.pdf](papers/09-mirror-lorentzian-jacobsthal.pdf) | [MirrorLorentzianLayers.lean](LegendreConjecture/MirrorLorentzianLayers.lean) | [verify_09_mirror_lorentzian.py](scripts/verify_09_mirror_lorentzian.py) |
+| **10** | **Quadratic Jacobsthal Boundedness, Rootless-Tail Ceilings & Superlinear Growth:** Exact iff boundedness classification of $M(S) = \sup_{\operatorname{supp}(P)\subseteq S} J_\square(P) < \infty$ for arbitrary prime sets $S$, sharp rootless-tail ceiling $d B_d(F,A)^2 - 1$ with Mathlib Dirichlet attainment, exact inert-tail suprema $3, 24, 168$ ($1680$ in replay) for $P_+ = 2, 10, 130, 2210$, six-prime cover of all $4^m$ using Fermat-number factors, exact primorial sequence through $P_{12}$, and unconditional proof on paper that $J_\square(P(x)) \gg x\frac{\log\log x}{\log\log\log x}$ ($J_\square(P_k)/p_k \to \infty$). | [10-quadratic-jacobsthal-ceilings.pdf](papers/10-quadratic-jacobsthal-ceilings.pdf) | [QuadraticJacobsthalTheory.lean](LegendreConjecture/QuadraticJacobsthalTheory.lean) | [verify_10_quadratic_jacobsthal.py](scripts/verify_10_quadratic_jacobsthal.py) |
+| **11** | **Complete Small-Support Prime-Lock Classification & $\ell^1$ Word Complexity:** Universal dyadic multiple theorem ($n$-smooth for $n \ge 2$), pigeonhole covering-number localization, degree-1 isolation of the $k=2$ product graph, complete classification of all $\mathbb{Q}$-locks with $\lvert S\rvert\le 4$ and all $\mathbb{F}_2$-locks with $\lvert S\rvert\le 3$ for all $n \ge 1$ (zero 2/3-prime $\mathbb{Q}$-locks and 3-prime $\mathbb{F}_2$-locks; every 2-prime $\mathbb{F}_2$-lock is Type-I; every 4-prime $\mathbb{Q}$-lock is sign-synchronized Type-II), defect-2 ($n=27{,}060$) and mixed free+$2$-torsion ($n=40{,}204$) witnesses, and exact $\ell^1$ word-length lower bound $\lVert e \rVert_1 > (n+\frac{1}{2})\log q$ ($q > 1$, $q^4 \le (n^2+1)(n^2+2n)$) with sharp attainment $L_1(10, 2) = 10$. | [11-prime-locks-word-complexity.pdf](papers/11-prime-locks-word-complexity.pdf) | [PrimeLockClassification.lean](LegendreConjecture/PrimeLockClassification.lean) | [verify_11_prime_locks_words.py](scripts/verify_11_prime_locks_words.py) |
+| **12** | **Unconditional Disproof of $\mathbb{Z}$-Independence on the Fermat Slice $\mathcal{F}_n$ & 3-Term Rigidity:** Finite Gaussian conjugate-difference pigeonhole engine and quantitative rank bound proving (via Paper 08's elementary split-prime supply) that $\mathcal{F}_n$ fails $\mathbb{Z}$-independence infinitely often with giant relation rank $\Omega(\sqrt{n}/(\log n)^6)$ despite zero dependencies through $n=500{,}000$; complementary universal 3-term impossibility $a^{e_1} b^{e_2} \ne c^{e_3}$ ($a<c<b \in I_n$), odd-prime support lower bound $r \ge 4$, and four-GCD complexity of 3-fold collisions on $\mathcal{F}_n$. | [12-fermat-slice-dependence-rigidity.pdf](papers/12-fermat-slice-dependence-rigidity.pdf) | [FermatSliceDependence.lean](LegendreConjecture/FermatSliceDependence.lean) | [verify_12_fermat_slice_dependence.py](scripts/verify_12_fermat_slice_dependence.py) |
 
 ---
 
@@ -92,6 +95,9 @@ Each breakthrough below pairs a standalone, zero-warning, axiom-clean Lean 4 for
 │   ├── KummerBinomialAnatomy.lean              # 3-regime Kummer anatomy of binom(n^2+2n, 2n) & P^+(I_n) bound
 │   ├── GaussianFermatGeometry.lean             # Fermat-slice split-prime rigidity & Gaussian annulus geometry
 │   ├── MirrorLorentzianLayers.lean             # Pronic mirror duality, Lorentzian √2-1 transition & Quad Jacobsthal
+│   ├── QuadraticJacobsthalTheory.lean          # Exact J_sq(P) boundedness iff, rootless-tail ceilings & P_8..P_10
+│   ├── PrimeLockClassification.lean            # Complete |S|<=4 prime-lock classification & l^1 word-length bounds
+│   ├── FermatSliceDependence.lean              # Gaussian pigeonhole disproof of F_n independence & 3-term rigidity
 │   ├── ZetaPrimeTrap.lean                      # Uniform two-pole Poisson kernel trap & BGMM / DPC cutoffs
 │   ├── ExponentPairs.lean                      # Exact Q margin proofs for B_q <= 336/109, LW (3.1) & (3.2)
 │   ├── WorldRecordFourier.lean                 # Certified C^+(336/109), C^+(3), C^+(593/200) world records
@@ -104,10 +110,10 @@ Each breakthrough below pairs a standalone, zero-warning, axiom-clean Lean 4 for
 │       ├── TranscendentalBounds.lean           # Pure-Z directed-rounding ZInterval (B = 10^40)
 │       └── CertVerifier.lean                   # Piecewise integral verifier & master theorem world_record_of_cert
 ├── papers/
-│   ├── legendre-paper.sty                      # Shared LaTeX publication style for the 9-paper series
-│   └── 01..09-*.{tex,pdf}                      # 9 self-contained, human-readable PDF research papers
+│   ├── legendre-paper.sty                      # Shared LaTeX publication style for the breakthrough series
+│   └── 01..12-*.{tex,pdf}                      # 12 self-contained, human-readable PDF research papers
 ├── scripts/
-│   ├── verify_01..09_*.py                      # Reproducible Python verification scripts for Breakthroughs 01–09
+│   ├── verify_01..12_*.py                      # Reproducible Python verification scripts for Breakthroughs 01–12
 │   ├── verify_il_proof.py                      # Symbolic Q check of B_q <= 336/109 + AP Poisson reciprocity
 │   ├── certify_rigorous_iv.py                  # Sturm + 120-dps mpmath.iv certifier (A = 3, 336/109, 96/31, 36/11, 4)
 │   ├── verify_goal2_symbolic_audit.py          # Symbolic audit of LW eq. (3.2) (m=1..7), R_6 splitting, Type-II wall
@@ -135,12 +141,12 @@ lake env lean scripts/CheckAxioms.lean
 ```
 The build checks the library's axiom guards. The second command audits every project declaration imported by the library and reports any dependency beyond `propext`, `Classical.choice`, and `Quot.sound`.
 
-### Run Reproducible Checks for Breakthroughs 01–09 (Python 3.9+ stdlib only)
-These nine verification scripts are read-only and require only the Python standard library (no third-party packages):
+### Run Reproducible Checks for Breakthroughs 01–12 (Python 3.9+ stdlib only)
+These twelve verification scripts are read-only and require only the Python standard library (no third-party packages):
 
 ```bash
-# Reproducible checks for Breakthroughs 01–09 (~50s total):
-for s in scripts/verify_0[1-9]_*.py; do python3 "$s" || exit 1; done
+# Reproducible checks for Breakthroughs 01–12:
+for s in scripts/verify_0[1-9]_*.py scripts/verify_1[0-2]_*.py; do python3 "$s" || exit 1; done
 ```
 
 ### Run Python Symbolic & Pure `mpmath.iv` Certification Scripts

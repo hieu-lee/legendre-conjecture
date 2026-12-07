@@ -24,6 +24,9 @@ public import LegendreConjecture.GcdSpectralHall
 public import LegendreConjecture.KummerBinomialAnatomy
 public import LegendreConjecture.GaussianFermatGeometry
 public import LegendreConjecture.MirrorLorentzianLayers
+public import LegendreConjecture.QuadraticJacobsthalTheory
+public import LegendreConjecture.PrimeLockClassification
+public import LegendreConjecture.FermatSliceDependence
 public import LegendreConjecture.ZetaPrimeTrap
 public import LegendreConjecture.ExponentPairs
 public import LegendreConjecture.Fourier.PolyCert

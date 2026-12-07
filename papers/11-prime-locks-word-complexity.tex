@@ -1,0 +1,617 @@
+\documentclass[11pt]{article}
+\usepackage{legendre-paper}
+\papernumber{11}
+\runningtitle{Prime-Locking Classification \& Word Complexity}
+\leanmodule{LegendreConjecture.PrimeLockClassification}
+\reproscript{scripts/verify\_11\_prime\_locks\_words.py}
+\hypersetup{pdftitle={Complete Classification of Small-Support Prime-Locking Obstructions and Word-Length Complexity}}
+\newcommand{\In}{I_n}
+\newcommand{\Pn}{P_n}
+\newcommand{\len}{\mathcal L}
+\newcommand{\code}[1]{\texttt{\small #1}}
+\setlength{\emergencystretch}{1em}
+
+\begin{document}
+\makebreakthroughtitle
+  {Complete Classification of Small-Support Prime-Locking Obstructions,
+   Sign-Synchronization, and Exact \(\ell^1\) Word-Length Complexity on \(\langle I_n\rangle\)}
+  {Prime Structure in Legendre Intervals}
+  {In the open interval between consecutive squares, every integer at most \(n\) has a
+  multiple formed using a power of two and a last factor at most \(n\).
+  We use this geometry and a covering argument to classify rational locks on two,
+  three, and four primes, and parity locks on two and three primes.
+  The surviving patterns use primes of the form \(2p\pm1\), with matching signs
+  in the rational pattern. Two rational locks coexist at \(n=27060\).
+  At \(n=40204\) a parity lock coexists with a rational lock.
+  A second argument bounds the least number of interval factors needed to represent a
+  positive rational number. It gives the exact value \(L_1(10,2)=10\)
+  and an explicit family of ratios of length two.}
+
+\section{The interval and its prime coordinates}
+For \(n\ge1\), set
+\[
+  \In=\{n^2+1,\ldots,n^2+2n\},
+  \qquad \Pn=\{p\text{ prime}:p\mid m\text{ for some }m\in\In\}.
+\]
+Write \(v_p(m)\) for the exponent of \(p\) in \(m\), and let
+\(M_p(n)=|\{m\in\In:p\mid m\}|\). An exact support \(S\subseteq\Pn\) is a
+\emph{lock} over a field \(K\) if \(S\ne\varnothing\) and there are coefficients
+\(c_p\in K\setminus\{0\}\), for \(p\in S\), such that
+\[
+             \sum_{p\in S} c_p v_p(m)=0\qquad(m\in\In).
+\]
+We use \(K=\Q\) and \(K=\F_2\). In the second case each coefficient equals one.
+An \(n\)-smooth integer has all prime factors at most \(n\).
+
+\begin{intuitionbox}[Read the rows that touch the support]
+A lock is a relation among the prime coordinates that holds for every interval
+element. If a row has a single supported prime, its valuation prevents a rational
+lock. In characteristic two that same row can survive when the valuation is even.
+This distinction permits a two-prime parity pattern with a square term.
+\end{intuitionbox}
+
+A singleton support cannot lock over either field. A prime above \(n\) has
+valuation one on every row it divides. A prime at most \(n\) has at
+least two consecutive cofactors, one of which is not divisible by that prime.
+The corresponding row again has valuation one.
+
+The valuation vectors generate an integer lattice \(\Lambda_n\subseteq\Z^{\Pn}\).
+Unique factorization identifies \(\Lambda_n\) with the multiplicative group
+\(\langle\In\rangle\) in \(\Q_{>0}^{\times}\). Over a field we write
+\(r_K(n)\) for the dimension of their span. Each independent lock reduces the
+corresponding rank bound by one.
+
+\clearpage
+\section{Dyadic multiples and star functionals}
+\begin{theorem}[Dyadic multiple]\label{thm:dyadic}
+For every \(1\le d\le n\), there are integers \(k,b\) with \(k\ge1\) and
+\(1\le b\le n\) such that \(2^kdb\in\In\).
+\end{theorem}
+\begin{proof}
+Choose the first \(k\ge1\) for which \(D=2^kd>n\).
+If \(k=1\), then \(D\le2n\) since \(d\le n\). Otherwise the preceding
+dyadic step is at most \(n\), so again \(D\le2n\).
+Take \(b=\lfloor n^2/D\rfloor+1\). Then
+\[
+ n^2<Db\le n^2+D\le n^2+2n.
+\]
+If \(b\ge n+1\), the facts \(D\ge n+1\) and \(Db<(n+1)^2\)
+give a contradiction.
+\end{proof}
+
+The same upper-end argument applies to every even cofactor. If \(2d>n\)
+and \(d(2a)\in\In\), then \(a\le n\). In particular, if \(p\le n\)
+is prime and \(p(2a)\in\In\) with \(2p>n\), that row is \(n\)-smooth.
+
+\begin{corollary}[Rational star exclusion]\label{cor:star}
+Every prime \(p\le n\) divides an \(n\)-smooth interval element. If
+\(c_pv_p+\sum_{q\in\Pn,\ q>n}c_qv_q\) vanishes on \(\In\) over \(\Q\),
+then \(c_p=0\). Over \(\F_2\), a vanishing star with \(c_p=1\) forces an
+\(n\)-smooth interval element with positive even \(p\)-valuation.
+\end{corollary}
+\begin{proof}
+Apply \cref{thm:dyadic} with \(d=p\). Since \(2\le p\le n\), every prime
+divisor of \(m=2^kpb\) is at most \(n\). At \(m\) the star evaluates to
+\(c_pv_p(m)\), where \(v_p(m)\ge1\). Over \(\Q\) this forces
+\(c_p=0\). Over \(\F_2\) it forces \(v_p(m)\equiv0\pmod2\) when
+\(c_p=1\).
+\end{proof}
+
+\begin{keyresult}[A parity star does occur]
+At \(n=705\), the primes \(p=499\) and \(q=997=2p-1\) have the following
+incidences. The interval contains exactly two multiples of \(p\), namely
+\(497503=pq\) and \(498002=2p^2\), and exactly one multiple of \(q\), namely
+\(pq\). Their valuations on the pair are \((1,1)\) and \((2,0)\).
+Thus \(v_p+v_q\) vanishes over \(\F_2\), with \(p\le705<q\).
+\end{keyresult}
+
+To check these assertions, the exact cofactors of any \(p>0\) are the
+consecutive integers from \(\lfloor n^2/p\rfloor+1\) to
+\(\lfloor(n^2+2n)/p\rfloor\), inclusive. We use this cofactor interval
+for every numerical incidence certificate in this paper.
+
+\clearpage
+\section{Covering bounds and the primes two and three}
+\begin{lemma}[Covering bound]\label{lem:cover}
+Let \(|S|=s\ge2\). For a rational lock with \(s\le p\) for all \(p\in S\),
+\(M_p(n)\le s-1\) and \(2n<sp\) for every \(p\in S\).
+For a parity lock with \(s+1\le p\) for all \(p\in S\),
+\(M_p(n)\le s\) and \(2n<(s+1)p\).
+\end{lemma}
+\begin{proof}
+Fix \(p\in S\). If \(pt\in\In\), some prime in \(S\setminus\{p\}\)
+must divide \(t\) over \(\Q\), since otherwise the row evaluates to
+\(c_pv_p(pt)\ne0\). Over \(\F_2\), some prime in \(S\) must divide \(t\),
+since otherwise the support contributes exactly one to the valuation sum.
+A prime at least \(k\) divides at most one member of a block of \(k\)
+consecutive cofactors. Take \(k=s\) over \(\Q\) and \(k=s+1\) over
+\(\F_2\). The available primes can cover at most \(k-1\) cofactors.
+Finally, if \(kp\le2n\), the first \(k\) multiples of \(p\) above \(n^2\)
+all belong to \(\In\). The lower bound \(M_p(n)\ge k\) contradicts the cover.
+\end{proof}
+
+For the support sizes of interest we can first remove the very small primes.
+For \(n\ge8\), if a rational support of size at most four contains \(2\),
+its other primes must cover six consecutive cofactors of \(2\).
+The primes \(3\) and \(5\) each cover at most two and any larger prime
+covers at most one. Three primes therefore cover at most five cofactors.
+With \(2\) excluded, four consecutive cofactors of \(3\) also exceed the
+capacity of three other primes.
+
+If a parity support of size at most three contains \(2\), take three
+consecutive \emph{odd} cofactors of \(2\) from the first six cofactors.
+Their pairwise differences are \(2\) or \(4\). Any other prime covers at
+most one, and there are at most two other primes. For a three-prime parity
+support that contains \(3\) and excludes \(2\), five consecutive cofactors
+of \(3\) have capacity at most \(2+1+1=4\), even allowing \(3\) itself.
+
+For \(n\le7\), extend the coefficients by zero off the support.
+Each row \(m\) in the table gives the equation \(\sum_p c_pv_p(m)=0\).
+The listed odd multiples of coefficients vanish by elementary row combinations.
+Back substitution shows that \(c_2=c_3=0\) in either field.
+
+\begin{center}
+\begin{tabular}{@{}rll@{}}
+\toprule
+\(n\) & Rows used & Vanishing coefficient multiples \\
+\midrule
+1 & \(2,3\) & \(c_2,c_3\) \\
+2 & \(6,8\) & \(3c_2\), then \(c_3\) \\
+3 & \(10,12,15\) & \(3c_2\), then \(c_3\) \\
+4 & \(18,24\) & \(5c_2\), then \(c_3\) \\
+5 & \(27,32\) & \(5c_2,3c_3\) \\
+6 & \(40,45,48\) & \(11c_2\), then \(c_3\) \\
+7 & \(50,54,60\) & \(7c_2,7c_3\) \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\clearpage
+\section{How even rows constrain the support}\label{sec:geometry}
+By \cref{lem:cover}, every supported prime satisfies \(p>n/2\) in the
+rational cases \(2\le s\le4\) and the parity cases \(2\le s\le3\).
+All are odd. Call a supported prime \emph{small} if it is at most \(n\)
+and \emph{large} if it exceeds \(n\). The covering condition says
+that every row \(pt\) with \(p\in S\) has a supported prime dividing \(t\).
+Over \(\Q\) that prime must differ from \(p\).
+
+\subsection{Product restrictions}
+If supported primes \(p,r\) divide a row in the sense that
+\(m=prk\), then \(k\le3\). In fact
+\((2p)(2r)\ge(n+1)^2\), so \(k\ge4\) is impossible. If one
+of \(p,r\) is large, \(2pr\ge(n+1)^2\), forcing \(k=1\).
+If both are small, \(pr\le n^2\), forcing \(k\ge2\).
+Two large primes cannot appear in such a product.
+
+Consequently, a large prime \(q\in S\) occurs in a row \(pq\) with
+\(p\) small. It occurs in exactly one row. Distinct supported cofactors
+\(p,r\) are odd and differ by at least two, so \(pq\) and \(rq\) would
+differ by at least \(2q>2n\). This exceeds the width of \(\In\).
+Some small prime must exist, since every supported prime occurs.
+
+\subsection{Even and odd cofactors of a small prime}
+Fix a small prime \(p\). An even cofactor occurs, since the first multiple
+of \(2p\) above \(n^2\) is at most \(n^2+2p\le n^2+2n\).
+Any even cofactor has the form \(2r\) for a small supported prime \(r\).
+To see this, apply covering and write the row as \(prk\).
+The prime \(r\) is odd, so \(k\) is even and the product restrictions
+force \(k=2\) with \(r\) small.
+
+There is only one even cofactor. Two rows \(2pr_1,2pr_2\), with distinct
+odd \(r_1,r_2\), differ by at least \(4p>2n\). Symmetry of the product
+pairs \(p\) with \(r\). Over \(\F_2\) one may have \(p=r\).
+Over \(\Q\), the row \(2p^2\) would have just one supported prime.
+
+The small prime \(p\) has at least two multiples in the interval.
+Since its cofactors form a consecutive block containing exactly one even
+cofactor \(2r\), every odd cofactor is one of \(2r-1,2r+1\), with at least
+one present. By the product restrictions, such an odd cofactor is a large
+supported prime \(q\), or is \(3s\) for a small supported prime \(s\).
+
+\begin{intuitionbox}[Start with the least small prime]
+Let \(p\) be the least small prime and \(r\) its even-row partner.
+An odd cofactor of \(r\) is \(2p\pm1\). It cannot equal \(3s\) for a
+small supported prime \(s\), since \(s\ge p\) and \(3p>2p+1\).
+It must be a large prime \(q\), with unique row \(rq\).
+This gives a large prime attached to the partner of the least small prime.
+\end{intuitionbox}
+
+\clearpage
+\section{The parity classification}
+\begin{theorem}[Type I and exclusion of triples]\label{thm:type1}
+A two-prime subset supports a parity lock if and only if it has the form
+\(\{p,q\}\), where \(p\) is odd, \(q=2p\pm1\), and the multiples
+of \(p\) in \(\In\) are exactly \(2p^2,pq\). There is no
+three-prime parity lock.
+\end{theorem}
+\begin{proof}[Proof for two primes]
+Choose the least small prime \(p\), its even partner \(r\), and the
+large prime \(q\) with row \(rq\), as in \cref{sec:geometry}.
+The support has room for only one small prime, so \(r=p\).
+The only even row is \(2p^2\). An odd cofactor of \(p\) cannot be
+\(3p\), since \(3p>2p+1\). Hence the only odd row is \(pq\).
+
+Conversely, let these be the only two multiples of \(p\).
+We show that the only multiple of \(q\) is \(pq\).
+For \(q=2p+1\), the numbers \(q(p-1)\) and \(q(p+1)\) lie,
+respectively, at or below the preceding \(p\)-multiple \(p(2p-1)\)
+and at or above the following \(p\)-multiple \(p(2p+2)\).
+These two \(p\)-multiples lie outside the interval.
+For \(q=2p-1\), the lower comparison is with \(p(2p-2)\).
+The upper comparison gives \(q(p+1)=p(2p+1)-1\), where
+\(p(2p+1)\) is at or above the upper square.
+Equality with that square is impossible, since \(p(2p+1)\)
+has \(p\)-valuation one. Thus \(q(p+1)\ge(n+1)^2\).
+The valuation sum \(v_p+v_q\) is even on both supported rows.
+\end{proof}
+
+\begin{proof}[Proof for three primes]
+Use the same \(p,r,q\). If \(r=p\), let \(t\) be the third prime.
+If \(t\) is large, it can only cross \(p\), so both \(q\) and \(t\)
+would be distinct prime neighbors \(2p\pm1\).
+For \(p\ge5\) prime, one of these neighbors is a multiple of \(3\)
+greater than \(3\). The size-three localization gives \(p\ge5\).
+
+If \(t\) is small, its even partner must be itself because \(p\) is already
+paired with itself. An odd row of \(t\) cannot cross \(q\), which already
+crosses \(p\). Its cofactor is therefore \(3p\) or \(3t\).
+The cofactor \(3t\) is too large to equal \(2t\pm1\).
+The row \(3pt\) would give \(p\) the odd cofactor \(3t>2p+1\).
+Both possibilities contradict the cofactor block.
+
+If \(r\ne p\), the support is \(\{p,r,q\}\).
+Every odd cofactor of \(p\) must be \(3p\). The alternative \(3r\)
+exceeds \(2r+1\), and \(q\) already crosses \(r\).
+It follows that \(M_p(n)=2\) and \(3p^2\in\In\).
+If \(2n<3p\), then \(2(n+1)\le3p+1\).
+For \(p\ge3\), \((3p+1)^2<12p^2\), which would give
+\((n+1)^2<3p^2\). Thus \(2n\ge3p\) and there must be at least
+three multiples of \(p\), a contradiction.
+\end{proof}
+
+\clearpage
+\section{The rational classification and synchronized signs}
+\begin{theorem}[Type II and exclusion of smaller supports]\label{thm:type2}
+There are no rational locks on two or three primes.
+A four-prime rational lock consists of primes
+\(p_1<p_2\le n<q_1<q_2\) with \(q_i=2p_i+\varepsilon\)
+for a common \(\varepsilon\in\{-1,1\}\).
+The rows meeting the support are exactly
+\[
+                    C=2p_1p_2,\qquad A=p_1q_2,\qquad B=p_2q_1.
+\]
+Conversely, any such prime and row configuration gives a rational lock.
+\end{theorem}
+\begin{proof}
+Let \(p_1\) be least among the small primes and let \(p_2\) be its
+even-row partner. They are distinct in characteristic zero.
+By \cref{sec:geometry} there is a large prime \(q_1\) with row \(p_2q_1\)
+and \(q_1=2p_1\pm1\). Any third small prime would require a fourth
+small prime as even partner, since \(p_1,p_2\) are paired.
+Together with \(q_1\), that would require five support members.
+Thus the small primes are exactly \(p_1,p_2\).
+
+Take an odd cofactor of \(p_1\). It cannot be \(3p_2\), since it is
+\(2p_2\pm1\). The rational covering condition excludes \(p_1\)
+as a covering prime. Thus the odd cofactor is a large prime \(q_2\),
+different from \(q_1\) because a large prime crosses only one small prime.
+There are now four supported primes, and each large prime has just its
+crossing row. The even-row pairing and the same odd-cofactor argument
+at \(p_2\) show that the three displayed rows are all the incidences.
+
+Write \(A=C+\varepsilon_2p_1\) and \(B=C+\varepsilon_1p_2\).
+If \(\varepsilon_1\ne\varepsilon_2\), the multiple
+\(C+\varepsilon_1p_1\) lies strictly between \(C\) and \(B\).
+It is a new multiple of \(p_1\) in the interval, which contradicts the
+incidence list. Hence \(\varepsilon_1=\varepsilon_2\), and \(q_1<q_2\).
+
+For the converse, first exclude \(p_1=2\). In that case
+\(p_2\le n<q_1\le5\) forces \(p_2=3\), \(q_1=5\), and \(q_2=7\).
+Membership of \(C=12\) forces \(n=3\), where \(10\) would be
+an extra supported row. Thus \(p_1,p_2\) are both odd.
+On the three rows, the respective support valuation vectors in the order
+\((p_1,p_2,q_1,q_2)\) are
+\[
+           (1,1,0,0),\qquad (1,0,0,1),\qquad (0,1,1,0).
+\]
+The functional with coefficients \((1,-1,1,-1)\) annihilates each row.
+Outside these rows all four valuations vanish.
+\end{proof}
+
+\begin{intuitionbox}[Why the signs agree]
+The two crossing rows have offsets of magnitudes \(p_1\) and \(p_2\)
+from the center. Opposite signs expose another multiple spaced by the
+smaller prime on the longer side. Removing this extra incidence
+forces the two Cunningham pairs to have the same sign.
+\end{intuitionbox}
+
+\clearpage
+\section{Independent defects in the same interval}
+The following table gives independently checkable certificates.
+For Type I the offsets are for \((2p^2,pq)\). For Type II the offsets
+are for \((C,A,B)\) in the order in \cref{thm:type2}. Each offset is
+relative to \(n^2\).
+
+\begin{center}
+\small
+\begin{tabular}{@{}rcll@{}}
+\toprule
+\(n\) & Type & Supported primes & Offsets \\
+\midrule
+705 & I & \(499,997\) & \(977,478\) \\
+2856 & II & \(2011,2029,4021,4057\) & \(3902,1891,1873\) \\
+27060 & II & \(18787,19489,37573,38977\) & \(36086,17299,16597\) \\
+27060 & II & \(18899,19373,37799,38747\) & \(17054,35953,36427\) \\
+40204 & I & \(28429,56857\) & \(54466,26037\) \\
+40204 & II & \(28411,28447,56821,56893\) & \(53818,25407,25371\) \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Check primality by trial division through the square root, and check
+each incidence list with the quotient endpoints in \cref{cor:star}.
+For \(n=27060\) the two rational functionals have disjoint supports,
+so they are independent and \(r_\Q(27060)\le|P_{27060}|-2\).
+At \(n=40204\) the rational functional reduces to a parity functional.
+It is independent of the Type I functional over \(\F_2\). This gives
+\[
+           r_\Q(40204)\le|P_{40204}|-1,
+           \qquad r_{\F_2}(40204)\le|P_{40204}|-2.
+\]
+
+\begin{figure}[h!]
+\centering
+\begin{tikzpicture}[
+  prime/.style={draw,rounded corners=2pt,minimum width=18mm,minimum height=7mm,
+    font=\small,fill=SoftBg}, x=1cm,y=1cm,
+  typeone/.style={TealAccent,very thick},
+  typetwo/.style={NavyBlue,very thick}]
+  \node[prime] (p1) at (-3,1.7) {28411};
+  \node[prime] (p)  at (0,1.7) {28429};
+  \node[prime] (p2) at (3,1.7) {28447};
+  \node[prime] (q1) at (-3,0) {56821};
+  \node[prime] (q)  at (0,0) {56857};
+  \node[prime] (q2) at (3,0) {56893};
+  \draw[typetwo] (p1) to[bend left=43] node[above,font=\scriptsize] {even row \(2p_1p_2\)} (p2);
+  \draw[typeone] (p.north west) to[out=107,in=73,looseness=1.6] (p.north east);
+  \node[font=\scriptsize,TealAccent] at (0,2.38) {\(2p^2\)};
+  \draw[typetwo] (p1) -- (q2);
+  \draw[typetwo] (p2) -- (q1);
+  \draw[white,line width=5pt] (p) -- (q);
+  \draw[typeone] (p) -- (q);
+  \node[font=\scriptsize,anchor=west,MutedGray] at (4.15,1.7) {small primes};
+  \node[font=\scriptsize,anchor=west,MutedGray] at (4.15,0) {companions \(2x-1\)};
+  \node[font=\small,TealAccent] at (0,-0.65) {Type I};
+  \node[font=\small,NavyBlue] at (-3,-0.65) {Type II};
+\end{tikzpicture}
+\caption{The small primes at \(n=40204\) are in arithmetic progression with
+step 18. The two crossed edges are \(p_1q_2,p_2q_1\). They intersect as
+drawn and share no endpoint. The loop gives valuation two at \(p\).}
+\label{fig:mixed}
+\end{figure}
+
+The exact finite calculation in \cref{sec:replay} gives equality in both
+mixed rank bounds. The integer cokernel therefore has free rank one and
+exactly one even Smith invariant. In particular it contains an element
+of order two.
+
+\clearpage
+\section{Word length from the interval endpoints}
+\label{sec:length}
+For \(q\in\langle\In\rangle\), write \(q=\prod_{m\in\In}m^{e_m}\) with
+integer exponents. The word length \(L_1(n,q)\) is the minimum of
+\(\sum_m|e_m|\) over all such representations. Repeating positive and
+negative factors gives two lists of lengths
+\[
+     A=\sum_{e_m>0}e_m,\qquad B=\sum_{e_m<0}(-e_m).
+\]
+Conversely, a pair of lists produces an exponent word by canceling common
+letters. Its length can only decrease under cancellation. Minimizing over
+lists gives the same \(L_1(n,q)\).
+
+\begin{theorem}[Endpoint and logarithmic bounds]\label{thm:word}
+Let \(a=n^2+1\), \(b=n^2+2n\), \(W=A+B\), and \(D=A-B\).
+Every representation of \(q>0\) satisfies
+\begin{align}
+  a^A &\le q b^B, &
+  q a^B &\le b^A, \label{eq:sandwich}\\
+  |\log q-D\mu| &\le W\delta, &
+  \mu&=\tfrac12\log(ab),\qquad \delta=\tfrac12\log(b/a).
+  \label{eq:logbound}
+\end{align}
+\end{theorem}
+\begin{proof}
+The numerator product is between \(a^A\) and \(b^A\).
+The denominator product is between \(a^B\) and \(b^B\).
+The first product equals \(q\) times the second, giving
+\eqref{eq:sandwich}. Taking logarithms gives
+\[
+       A\log a-B\log b\le\log q\le A\log b-B\log a.
+\]
+The lower and upper endpoints are \(D\mu-W\delta\) and
+\(D\mu+W\delta\). This is \eqref{eq:logbound}.
+\end{proof}
+
+For fixed \(D\) we also have \(W\ge|D|\) and \(W\equiv D\pmod2\).
+Thus the exact endpoint lower bound is the least integer \(W\) over all
+\(D\in\Z\) meeting these constraints and
+\(W\ge|\log q-D\mu|/\delta\). The comparison in
+\eqref{eq:sandwich} implements the same test using integer arithmetic
+for a positive integer \(q\), and rational arithmetic for any positive
+rational \(q\). Some endpoint-feasible pairs of lengths may admit no word.
+The endpoint bound depends only on the extreme letters.
+
+\begin{intuitionbox}[The imbalance controls the center]
+An extra numerator letter adds about \(2\log n\) to the logarithm.
+The differences between individual letters are much smaller.
+For each imbalance \(D\), the possible logarithms are confined to an
+interval centered at \(D\mu\). Increasing \(W\) widens that interval by
+\(\delta\) on either side per letter.
+\end{intuitionbox}
+
+\clearpage
+\section{The balanced crossover and sharp attainment}
+\begin{theorem}[Balanced crossover]\label{thm:crossover}
+Suppose \(q>1\) and \(q^4\le ab\). Then zero is a nearest integer
+index \(D\) to \(\log q/\mu\). Every word for \(q\) has
+\[
+  W\ge\frac{\log q}{\delta}>
+        \left(n+\frac12\right)\log q .
+\]
+Among words with \(D=0\), the endpoint bound is
+\(W\ge2\lceil\log q/\log(b/a)\rceil\).
+\end{theorem}
+\begin{proof}
+The power inequality is equivalent to \(0<\log q\le\mu/2\).
+If \(D\le0\), the distance to \(D\mu\) is at least \(\log q\).
+If \(D\ge1\), it is at least \(\mu-\log q\ge\log q\).
+Apply \eqref{eq:logbound}, then use \(\log x<x-1\) for \(x>1\):
+\[
+  \log(b/a)<\frac{2n-1}{n^2+1}<\frac{4}{2n+1}.
+\]
+The last comparison follows from \((2n-1)(2n+1)=4n^2-1\).
+For \(D=0\) we have \(W=2A\). Rounding \(A\) upward gives the even bound.
+\end{proof}
+
+\begin{figure}[h!]
+\centering
+\begin{tikzpicture}[x=4.2cm,y=1.8cm]
+  \draw[-{Latex[length=2mm]},MutedGray] (-0.08,0) -- (1.22,0) node[right] {\(x\)};
+  \draw[-{Latex[length=2mm]},MutedGray] (0,-0.08) -- (0,0.95);
+  \draw[densely dashed,MutedGray] (0.5,0) -- (0.5,0.54);
+  \draw[very thick,TealAccent] (0,0) -- (0.5,0.5);
+  \draw[very thick,NavyBlue] (0.5,0.5) -- (1,0);
+  \draw[dotted,TealAccent,thick] (0.5,0.5) -- (0.83,0.83);
+  \draw[dotted,NavyBlue,thick] (0.5,0.5) -- (0.17,0.83);
+  \fill[WarmGold] (0.5,0.5) circle[radius=1.5pt];
+  \node[below] at (0.5,0) {\(1/2\)};
+  \node[below] at (1,0) {\(1\)};
+  \node[left] at (0,0) {\(0\)};
+  \node[font=\small,TealAccent,rotate=22] at (0.26,0.29) {\(D=0\)};
+  \node[font=\small,NavyBlue,rotate=-22] at (0.78,0.27) {\(D=1\)};
+\end{tikzpicture}
+\caption{For \(x=\log q/\mu\) between zero and one, the heavy segments
+give the distance to the nearest lattice point, in units of \(\mu\).}
+\label{fig:crossover}
+\end{figure}
+
+At \(n=10\), the exact endpoint test eliminates every pair with \(A+B<10\)
+for \(q=2\). Here \(a=101,b=120\). For \(0\le W\le9\), any
+\(D\ge1\) forces the ratio to be at least
+\(a^A/b^{A-1}\ge a^9/b^8>2\).
+Any \(D\le-1\) has numerator-to-denominator ratio at most
+\(b^8/a^9<1\). For \(D=0\), \(A=B\le4\) and \(120^4<2\cdot101^4\).
+The upper bound is attained by the exact identity
+\[
+             \frac{117\cdot119^2\cdot120^2}{102^2\cdot104\cdot105^2}=2 .
+\]
+Five letters occur on each side, so \(L_1(10,2)=10\).
+
+\clearpage
+\section{Consecutive ratios and reproducibility}\label{sec:replay}
+\begin{theorem}[Consecutive ratio of length two]\label{thm:ratio}
+If \(j\ge1\) and \(j(j+1)<n\), then
+\(
+ L_1\bigl(n,(n-j+1)/(n-j)\bigr)=2.
+\)
+\end{theorem}
+\begin{proof}
+Set \(u=n-j\) and \(k=n+j+1\). The two products satisfy
+\[
+      uk=n^2+n-j(j+1),\qquad
+      (u+1)k=n^2+2n+1-j^2 .
+\]
+Both products belong to \(\In\), so their ratio gives a two-letter word.
+The target lies strictly between one and two since \(u\ge2\).
+The empty word equals one. Every single positive letter is at least
+two, and every single inverse letter is at most one half.
+Thus no shorter word attains the target.
+\end{proof}
+
+The words telescope. For \(t\ge1\) with \(t(t+1)<n\),
+\[
+     \prod_{j=1}^t \frac{n-j+1}{n-j}=\frac{n}{n-t}.
+\]
+This gives a word of length at most \(2t\) for the final ratio.
+
+\subsection{Exact finite replay}
+The Python verifier factors each interval by removing every prime at most
+\(n\). Any remaining factor exceeds \(n\) and must be prime, because a
+product of two such factors is at least \((n+1)^2\).
+For each large prime, it chooses one row as a pivot and subtracts it from
+the other rows containing that prime. This leaves an equivalent rank
+problem on the small-prime columns. Binary elimination gives the
+\(\F_2\) rank. Elimination modulo the prime \(65521\) certifies a
+rational lower bound by a nonzero minor. Independent disjoint locks
+give the matching upper bound. This certifies the full spaces of
+annihilators in the checked intervals and therefore their small supports.
+
+\begin{center}
+\begin{tabular}{@{}rll@{}}
+\toprule
+\(n\) & Type I pairs & Type II base pairs \\
+\midrule
+\(1\)--\(2000\) & 2 locks & 0 locks \\
+27359 & none & \((19301,19391),(19319,19373)\) \\
+41918 & \((29641,59281)\) & \((29611,29671)\) \\
+52030 & \((36791,73583)\) & \((36761,36821)\) \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The script checks every displayed large interval by exact divisibility and
+replays the rank calculation at \(n=40204\). It checks the integer
+sandwich for the sharp witness at \(n=10\), the crossover at \(q=7\)
+between \(n=5\) and \(n=7\), and 57,640 telescoping identities.
+The nearest indices are respectively one and zero. The corresponding
+endpoint bounds on the lengths are 11 and 18.
+
+\clearpage
+\section{Formal declaration ledger}
+The Lean module uses finite sets of natural numbers for intervals and
+supports. \(M_p(n)\) is \code{multCount n p}.
+\code{IsQLock} and \code{IsF2Lock} require every coefficient on the
+given support to be nonzero. The word predicates use the numerator
+and denominator lists described in \cref{sec:length}.
+
+\begin{leanbox}[Dyadic multiples and localization]
+\begin{itemize}
+\item \code{legendre\_dyadic\_smooth\_multiple} proves \cref{thm:dyadic}.
+\item \code{legendre\_even\_cofactor\_smooth} gives the bound on the half-cofactor.
+\item \code{no\_type0\_star\_lock} proves \cref{cor:star}, including the parity restriction.
+\item \code{type0\_star\_F2\_counterexample} verifies the parity star at 705.
+\item \code{legendre\_lock\_pigeonhole\_Q} and \code{legendre\_lock\_pigeonhole\_F2}
+prove \cref{lem:cover}.
+\item \code{legendre\_k2\_graph\_deg\_le\_one} gives uniqueness of the even partner.
+\end{itemize}
+\end{leanbox}
+
+\begin{leanbox}[Classification and defects]
+\begin{itemize}
+\item \code{legendre\_no\_single\_prime\_locks} excludes singleton supports over both fields.
+\item \code{legendre\_no\_two\_prime\_Q\_lock} and
+\code{legendre\_no\_three\_prime\_Q\_lock} exclude the two smaller rational supports.
+\item \code{legendre\_two\_prime\_F2\_lock\_iff\_type1} and
+\code{legendre\_no\_three\_prime\_F2\_lock} prove \cref{thm:type1}.
+\item \code{legendre\_four\_prime\_Q\_lock\_iff\_type2\_synced} proves \cref{thm:type2}.
+\item \code{cunningham\_defect2\_witness\_27060} certifies the two rational patterns and rank bound.
+\item \code{cunningham\_mixed\_witness\_40204} certifies the mixed patterns and both rank bounds.
+\end{itemize}
+\end{leanbox}
+
+\begin{leanbox}[Word length]
+\begin{itemize}
+\item \code{WordRepresents} states the product equality for two lists of interval letters.
+\item \code{legendre\_word\_length\_integer\_sandwich} and
+\code{legendre\_word\_length\_master\_lower} prove \cref{thm:word}.
+\item \code{legendre\_word\_length\_d0\_crossover} proves nearest-index minimization and the strict
+linear lower bound in \cref{thm:crossover}.
+\item \code{legendre\_word\_length\_sharp\_witness\_10\_2} certifies the identity and minimal length.
+\item \code{legendre\_consecutive\_ratio\_word\_length\_two} proves \cref{thm:ratio}.
+\end{itemize}
+\end{leanbox}
+
+The finite replay uses Python 3.9 or later and standard-library arithmetic.
+The human proofs cover all \(n\ge1\), with only the explicitly displayed
+small-coefficient cases in the localization proof handled by a finite table.
+\end{document}

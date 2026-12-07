@@ -1,0 +1,683 @@
+\documentclass[11pt]{article}
+\usepackage{legendre-paper}
+\papernumber{12}
+\runningtitle{Fermat-Slice Dependence \& 3-Term Rigidity}
+\leanmodule{LegendreConjecture.FermatSliceDependence}
+\reproscript{scripts/verify\_12\_fermat\_slice\_dependence.py}
+\hypersetup{pdftitle={Fermat Slice Multiplicative Dependence and Three Term Rigidity},
+  pdfsubject={Prime Structure in Legendre Intervals, Breakthrough 12}}
+
+\newcommand{\GI}{\mathbb Z[i]}
+\newcommand{\Norm}{\operatorname{N}}
+\newcommand{\ord}{\operatorname{ord}}
+\newcommand{\offsets}{\mathcal T}
+\newcommand{\slice}{\mathcal F}
+\newcommand{\val}{\mathbf v}
+\newcommand{\leanname}[1]{\texttt{\footnotesize\color{NavyBlue!85!black}#1}}
+
+\begin{document}
+\makebreakthroughtitle{Unconditional Disproof of $\Z$-Multiplicative Independence on the Primitive Fermat Slice $\slice_n$ and Universal Three-Term Rigidity on $I_n$}
+{Gaussian conjugate differences produce many dependent columns in a single slice}
+{The primitive values $n^2+t^2$ are multiplicatively independent for every $n\le500{,}000$ in an exhaustive scan. We prove that infinitely many slices have rational relation dimension at least a constant times $\sqrt n/(\log n)^6$. The proof places Gaussian products in angular sectors, cancels their common factors, and counts the surviving conjugate differences. We also exclude all positive power identities $a^u b^v=c^w$ with $a<c<b$ in a single Legendre interval. Every primitive slice relation uses at least four distinct odd primes, and each factor in a disjoint three-fold collision at $n\ge512$ must share nonunit Gaussian divisors in at least four of six indexed comparisons.}
+
+\section{Half a million independent slices}
+
+For $n\ge1$ put
+\[
+ I_n=\{n^2+1,\ldots,n^2+2n\},\qquad T_n=\lfloor\sqrt{2n}\rfloor,
+ \qquad
+ \offsets_n=\{1\le t\le T_n:\gcd(n,t)=1\}.
+\]
+The primitive Fermat slice is the set $\slice_n=\{a_t:t\in\offsets_n\}$, where
+$a_t=n^2+t^2$. The offset $t$ is a unique label for the value $a_t$. A
+multiplicative relation is a nonzero vector $(e_t)_{t\in\offsets_n}$ of integers
+with $\prod_t a_t^{e_t}=1$ in the positive rationals. Unique factorization makes
+this the system
+\begin{equation}\label{eq:valuation}
+ \sum_{t\in\offsets_n}e_t\,\ord_p(a_t)=0
+ \qquad\text{for every prime }p.
+\end{equation}
+Let $\nu(n)$ denote the nullity over $\Q$ of this valuation matrix. A nonzero
+rational vector can be multiplied by a common denominator to give a nonzero
+integer vector. Thus $\nu(n)>0$ is equivalent to a multiplicative relation.
+
+\begin{keyresult}[Dependence at arbitrarily large indices]
+There exist $c>1$ and $c_0>0$ such that, for every sufficiently large real $X$,
+some integer $n$ satisfies
+\[
+ \tfrac12 X^3<n\le(cX)^3,\qquad
+ \nu(n)\ \ge\ c_0\frac{\sqrt n}{(\log n)^6}.
+\]
+In particular, universal multiplicative independence of primitive Fermat slices is false.
+\end{keyresult}
+
+For the first $500{,}000$ indices the matrix has full column rank. This is
+consistent with the dominance of private primes proved in Breakthrough~08
+\cite{paper08}. A prime that divides only one column forces the coefficient of
+that column to vanish. Even in the scan, at most $21$ columns in any slice
+survive the deletion of all columns with an odd prime at least $2T_n$.
+
+\begin{intuitionbox}[Many inputs, few available prime coordinates]
+Products of distinct split primes are easy to prescribe in $\GI$. Their individual angles can
+be far from the horizontal axis. Two products in one narrow sector have a conjugate difference
+whose angle is close to zero. After cancellation their norm still uses only the prescribed
+primes. If enough different outputs have the same real coordinate, these columns outnumber
+the available prime coordinates, even when almost every other column has a private prime.
+\end{intuitionbox}
+
+\section{The finite conjugate-difference theorem}
+
+Write $\Norm(z)=z\overline z$ and $|z|=\sqrt{\Norm(z)}$ for $z\in\GI$. For $U\ge1$ let
+\[
+ H(U)=\sum_{j=1}^{\lfloor U\rfloor}\lfloor\sqrt{2j}\rfloor.
+\]
+It bounds the number of positive integral points with real coordinate $\le U$ and
+ordinate in the Fermat wedge. We use the convention $\binom ab=0$ when $a<0$ or
+$b>a$ for $b\ge0$. Every sum below is finite.
+
+\begin{theorem}[Finite squarefree engine]\label{thm:finite}
+Let $X\ge1$, $c>1$, $U=cX$, and let $P$ be a set of $Q$ distinct primes
+$p\equiv1\pmod4$ in $(X,U]$. Take an integer $m\ge3$ and an integer
+$L\ge 3U^{m/2}$. Put $M=\binom Qm$ and
+\begin{equation}\label{eq:excess}
+ E=\frac{M^2}{2L}-\frac M2
+    -\sum_{r=1}^{m-1}\binom{Q-2r}{m-r}H(U^r).
+\end{equation}
+If $E>U^mQ$, there is an $n$ with $\tfrac12 X^m<n\le U^m$ such that
+\[
+ \nu(n)\ \ge\ \left\lceil E/U^m\right\rceil-Q\ \ge\ 1.
+\]
+The theorem also holds with $H(V)$ replaced by
+$\tfrac{2\sqrt2}{3}V^{3/2}+\sqrt{2V}$.
+\end{theorem}
+
+\subsection{Gaussian primes and the angular construction}
+Fermat's two-square theorem gives $p=a^2+b^2$ for a split prime
+$p\equiv1\pmod4$. Neither coordinate is zero, since a prime is not
+a square. The coordinates differ, since $p$ is odd. Order them so that
+$a>b>0$, and put $\pi_p=a+bi$. By multiplicativity of the norm, every
+factorization of $\pi_p$ has a factor of norm one, which is a Gaussian
+unit. The same holds for $\overline{\pi_p}$, and irreducibles are primes in the
+Euclidean domain $\GI$. The two primes are non-associate. Indeed
+$\overline{\pi_p}=\epsilon\pi_p$ would imply
+$\overline{\pi_p}^{\,2}=\epsilon p$, whereas the absolute imaginary part
+of the left-hand side is $2ab$, strictly between $0$ and $p$.
+Primes corresponding to distinct $p$ have different norms and are
+therefore non-associate.
+
+For each $m$-element subset $A\subseteq P$ form the product
+$z_A=\prod_{p\in A}\pi_p$. Its norm is the product of the rational
+primes in $A$. Multiplication by a unique unit gives $\widetilde z_A$
+with angle $\theta_A\in[0,\pi/2)$. The norm is squarefree and greater than
+one, so neither coordinate can vanish. Partition $[0,\pi/2)$ into $L$
+half-open sectors of equal angular width. If their sizes are
+$b_0,\ldots,b_{L-1}$, the number $B$ of unordered pairs in one sector
+satisfies
+\begin{equation}\label{eq:pair-count}
+ B=\tfrac12\sum_{j<L}b_j^2-\tfrac M2
+ \ \ge\ \frac{M^2}{2L}-\frac M2.
+\end{equation}
+Here $\sum_j b_j=M$ and the inequality is Cauchy--Schwarz.
+
+For a pair of different subsets let $S=A\cap B$ and $r=m-|S|$.
+The ordered conjugate difference is
+\begin{equation}\label{eq:difference}
+ q_{A,B}=\frac{\widetilde z_A\overline{\widetilde z_B}}{\prod_{p\in S}p}
+       =\epsilon_A\overline{\epsilon_B}
+         \prod_{p\in A\setminus B}\pi_p
+         \prod_{p\in B\setminus A}\overline{\pi_p}.
+\end{equation}
+The second expression proves integrality, since each common factor becomes
+$\pi_p\overline{\pi_p}=p$. The Gaussian norm is squarefree and is a product
+of $2r$ primes in $(X,U]$. In particular the coordinates are coprime. A
+rational prime dividing both coordinates would contribute its square to
+the norm. The imaginary part is nonzero, since a nonzero real Gaussian
+integer has square norm. Swapping the pair conjugates $q_{A,B}$. We
+order it so that its imaginary part is positive, and write $q_{A,B}=n+it$.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Latex,scale=.91]
+  \fill[TealAccent!16] (0,0) -- (25:3.74)
+    arc[start angle=25,end angle=39,radius=3.74] -- cycle;
+  \draw[->,MutedGray] (0,0) -- (4.22,0) node[above right,inner sep=2pt] {$\Re z$};
+  \draw[->,MutedGray] (0,0) -- (0,3.54) node[above] {$\Im z$};
+  \foreach \a in {13,25,39,55,72}
+    \draw[MutedGray!65,densely dashed] (0,0) -- (\a:3.64);
+  \draw[->,thick,NavyBlue] (0,0) -- (29:3.15) node[right] {$\widetilde z_B$};
+  \draw[->,thick,TealAccent] (0,0) -- (35:3.57) node[right] {$\widetilde z_A$};
+  \draw[WarmGold,thick] (29:2.55) arc[start angle=29,end angle=35,radius=2.55];
+  \node[WarmGold] at (32:2.14) {$\phi$};
+  \node[MutedGray,align=center] at (2.03,-.70) {One sector of $[0,\pi/2)$};
+
+  \begin{scope}[xshift=6.45cm]
+    \fill[TealAccent!16] (0,0) -- plot[domain=0:1.55,samples=60]
+      ({1.53*\x*\x},{\x}) -- (3.68,0) -- cycle;
+    \draw[->,MutedGray] (0,0) -- (4.08,0) node[above right,inner sep=2pt] {$\Re z$};
+    \draw[->,MutedGray] (0,0) -- (0,3.05) node[above] {$\Im z$};
+    \draw[TealAccent,thick] plot[domain=0:1.55,samples=60] ({1.53*\x*\x},{\x});
+    \node[TealAccent,anchor=south] at (2.59,1.51) {$t^2=2n$};
+    \draw[->,thick,NavyBlue] (0,0) -- (3.08,.72)
+      node[above right,inner sep=2pt] {$n+it$};
+    \draw[MutedGray,dotted] (3.08,.72) -- (3.08,0) node[below] {$n$};
+    \draw[WarmGold,thick] (1.1,0) arc[start angle=0,end angle=13.2,radius=1.1];
+    \node[WarmGold] at (.89,.29) {$\phi$};
+    \node[MutedGray,align=center] at (2.03,-.70) {After conjugation and cancellation};
+  \end{scope}
+\end{tikzpicture}
+\caption{The left panel shows two unit-normalized products in one angular sector.
+The right panel shows their conjugate difference after division by the common rational
+factor. The shaded wedge contains the positive offsets of the Fermat slice. The
+diagram enlarges the small angle to show the construction.}\label{fig:bucket}
+\end{figure}
+
+\subsection{Landing in the primitive wedge}
+The angle $\phi=\theta_A-\theta_B$ after ordering satisfies
+$0<\phi<\pi/(2L)\le\pi/6$. Division by a positive rational integer
+changes the modulus and preserves this angle. Put $R=|q_{A,B}|$.
+The norm calculation gives $X^r<R\le U^r$ and
+\begin{align}
+  \tfrac12 X^r &< R\cos\phi=n\le U^r,\label{eq:abscissa}\\
+  \frac{t^2}{n}
+   &=R\frac{\sin^2\phi}{\cos\phi}
+     < \frac{\pi^2}{2\sqrt3}\frac{U^r}{L^2}
+     \le\frac{\pi^2}{18\sqrt3}<2.\label{eq:wedge}
+\end{align}
+We used $\cos\phi\ge\sqrt3/2$ and $\sin\phi\le\phi$. By
+\eqref{eq:abscissa}--\eqref{eq:wedge} and coprimality, any such
+$t$ is in $\offsets_n$. Figure~\ref{fig:bucket} illustrates the two
+geometric steps.
+
+\subsection{Recovering the pair from its residual factors}
+The point $(n,t)$ determines the actual Gaussian number $n+it$.
+Its prime factors up to units determine $A\setminus B$ from the
+$\pi_p$ factors and $B\setminus A$ from the $\overline{\pi_p}$ factors.
+The order selected by the positive imaginary part ensures that this
+information is unambiguous. The remaining choice is the set $S$, of
+size $m-r$, from the $Q-2r$ primes outside the symmetric difference.
+Every such $S$ specifies at most one unordered input pair. Hence
+\begin{equation}\label{eq:fiber}
+ \#\{ \text{pairs of residual size }r\text{ giving }(n,t)\}
+ \ \le\ \binom{Q-2r}{m-r}.
+\end{equation}
+For $r=m$ the map is injective. For $r<m$ the number of distinct
+outputs is at most $H(U^r)$ by \eqref{eq:abscissa}.
+
+\begin{intuitionbox}[Why subtract the lower residual sizes]
+Pairs with a large intersection can have a much smaller residual
+product, and many choices of the cancelled set can give the same output.
+Subtracting every pair accounted for by these smaller residual sizes
+leaves a collection of disjoint inputs. Each pair in this collection
+then represents a different slice offset at its real coordinate.
+\end{intuitionbox}
+
+\begin{proof}[Proof of Theorem~\ref{thm:finite}]
+Subtract the upper bounds \eqref{eq:fiber} for $r<m$ from
+\eqref{eq:pair-count}. There are at least $E$ disjoint pairs, with distinct
+outputs whose real coordinates satisfy $\tfrac12X^m<n\le U^m$.
+There are at most $\lfloor U^m\rfloor$ eligible positive integers $n$.
+One $n$ has at least $\lceil E/U^m\rceil$ of these offsets. Their norms
+are supported on $P$. The restriction of \eqref{eq:valuation} to these
+columns has rank at most $Q$. Extending its kernel vectors by zero
+embeds it in the full kernel. The hypothesis on $E$ gives the asserted
+positive nullity.
+
+For the continuous bound, put $k=\lfloor V\rfloor$. For $k\ge1$,
+$\sum_{j=1}^{k-1}\sqrt j\le\int_1^k\sqrt s\,ds$ by monotonicity.
+Adding $\sqrt k$ and discarding the lower endpoint term yields
+\[
+ H(V)\le\sqrt2\bigl(\tfrac23 k^{3/2}+\sqrt k\bigr)
+       \le \tfrac{2\sqrt2}{3}V^{3/2}+\sqrt{2V}.
+\]
+The case $k=0$ has empty sum.
+\end{proof}
+
+\section{Infinitely many slices with large nullity}\label{sec:asymptotic}
+
+The finite theorem uses only the number of available primes. A
+prime number theorem in arithmetic progressions would suffice here.
+The weighted estimate derived from the circle count in
+Breakthrough~08 also supplies what is needed. We include the
+conversion because the window is important.
+
+\begin{lemma}[Elementary split-prime supply]\label{lem:supply}
+There is a constant $c>1$ for which, for every sufficiently large $X$,
+\[
+ \#\{p\text{ prime}: X<p\le cX,\ p\equiv1\pmod4\}
+     \ \ge\ X/\log(cX).
+\]
+\end{lemma}
+\begin{proof}
+The weighted Mertens estimate in \cite{paper08} states that
+\[
+ W(y):=\sum_{\substack{p^k\le y\\p\equiv1\ (4)}}\frac{\log p}{p^k}
+  =\tfrac12\log y+O(1).
+\]
+Its proof uses the circle estimate
+$\sum_{j\le y}(1*\chi_4)(j)=(\pi/4)y+O(\sqrt y)$ and the
+Chebyshev upper bound for ordinary primes. Choose $K$ bounding the
+error for $y\ge2$ and choose $c$ with $\tfrac12\log c>2K+2$.
+Then $W(cX)-W(X)>2$ for $X\ge2$. The total sum
+$\sum_{p,k\ge2}\log(p)/p^k$ over prime bases and exponents at least two
+converges, by comparison with $\sum_{j\ge2}2\log(j)/j^2$.
+Consequently the contribution of proper powers exceeding $X$ tends
+to zero. The primes between $X$ and $cX$ contribute more than one for
+all sufficiently large $X$. Each contributes at most $\log(cX)/X$.
+\end{proof}
+
+\begin{theorem}[Nullity growth from split-prime supply]\label{thm:growth}
+Assume the conclusion of Lemma~\ref{lem:supply} for a fixed $c>1$.
+There exists $c_0>0$ such that, for every sufficiently large $X$, some
+$n$ in $(X^3/2,(cX)^3]$ has
+$\nu(n)\ge c_0\sqrt n/(\log n)^6$.
+\end{theorem}
+\begin{proof}
+Take $m=3$, $U=cX$ and $L=\lceil 3U^{3/2}\rceil$. With $Q$ the
+split-prime count, $Q\ge X/\log U$, $Q\le U$, and eventually $Q\ge4$.
+For $Q\ge4$, $\binom Q3\ge Q^3/24$, and $L\le4U^{3/2}$. Thus
+for a constant $a>0$ depending only on $c$,
+\[
+ \frac{M^2}{2L}\ \ge\ a\frac{X^{9/2}}{(\log U)^6}.
+\]
+The three losses and the rank capacity have ordinary polynomial upper bounds:
+\begin{align*}
+ M/2 &= O_c(X^3),\\
+ \binom{Q-2}{2}H(U) &= O_c(X^{7/2}),\\
+ (Q-4)H(U^2) &= O_c(X^4),\\
+ U^3 Q &= O_c(X^4).
+\end{align*}
+Here the third estimate is used after $Q\ge4$. Since
+$(\log U)^6/\sqrt X\to0$, eventually
+$E-U^3Q\ge (a/2)X^{9/2}/(\log U)^6>0$.
+Theorem~\ref{thm:finite} gives an $n$ in the window with
+\[
+ \nu(n)\ \ge\ \frac{E-U^3Q}{U^3}
+ \ \ge\ \frac{a}{2c^3}\frac{X^{3/2}}{(\log U)^6}.
+\]
+For large $X$, $\log U\le \log n$ by the lower bound on $n$, while
+$\sqrt n\le c^{3/2}X^{3/2}$ by the upper bound. These inequalities give
+the assertion, for example with $c_0=a/(2c^{9/2})$.
+\end{proof}
+
+Lemma~\ref{lem:supply} makes the conclusion unconditional. The lower
+endpoint grows without bound, so the construction cannot be explained
+by any fixed set of indices.
+
+\section{Rigidity of the middle base throughout \texorpdfstring{$I_n$}{In}}
+
+\begin{theorem}[Arbitrary positive exponents]\label{thm:three}
+For every $n\ge1$, let $a<c<b$ be members of $I_n$. For positive integers
+$u,v,w$ one has $a^u b^v\ne c^w$. This includes the balanced case $w=u+v$.
+\end{theorem}
+\begin{proof}
+There are only two members when $n=1$. Suppose $n\ge2$ and assume
+$a^u b^v=c^w$. For such $n$, the ratio of any two members of $I_n$ lies
+strictly between $1/2$ and $2$. If $u\ge w$, the valuation identity
+forces $\ord_p(a)\le\ord_p(c)$ for every prime $p$, so $a$ divides
+$c$. The ratio bound and $a\ne c$ exclude this. The same argument
+for $b$ gives $v<w$.
+
+For a prime $p$, write $A=\ord_p(a)$, $B=\ord_p(b)$, and
+$C=\ord_p(c)$. From $uA+vB=wC$ we have both $uA\le wA$ and
+$uA\le wC$. Hence $uA\le w\min(A,C)$. Likewise
+$vB\le w\min(B,C)$. Adding and cancelling $w>0$ gives
+\[
+ C\le\min(A,C)+\min(B,C).
+\]
+Therefore $c\mid\gcd(c,a)\gcd(c,b)$. The gcds divide the positive gaps
+$c-a$ and $b-c$. These gaps sum to at most $2n-1$, so
+\[
+ c\ \le\ \gcd(c,a)\gcd(c,b)
+ \ \le\ (c-a)(b-c)
+ \ \le\ \tfrac14(b-a)^2<n^2<c,
+\]
+a contradiction.
+\end{proof}
+
+The proof applies to offsets of every shape inside the interval. Its
+ordering assumption locates the singleton base $c$ between the other
+two bases. This gives the sum-of-gaps bound, and the manuscript's
+three-term claim has precisely this scope.
+
+\begin{intuitionbox}[The role of the interval width]
+Each prime power on the singleton side must be paid for by clipped
+valuations of the two other bases. A gcd records the clipped valuation
+and is at most the corresponding gap. Two positive gaps with total
+less than $2n$ have product less than $n^2$, even though every interval
+member exceeds $n^2$.
+\end{intuitionbox}
+
+\section{Support and the structure of possible collisions}
+
+\subsection{A bound for each shared odd prime power}
+For distinct offsets $t,u\in\offsets_n$ and an odd prime $p$, suppose
+$p^j$ with $j\ge1$ divides both $a_t$ and $a_u$. It divides
+$(t-u)(t+u)$. The prime $p$ does not divide $t$ or $u$. If it divided
+$t$, the divisibility of $n^2+t^2$ would give $p\mid n$ and
+contradict $\gcd(n,t)=1$. Thus $p$ cannot divide both $t-u$ and
+$t+u$, since it is odd. The whole prime power divides one of the
+two factors. The resulting bound is
+\begin{equation}\label{eq:shared}
+ p^j\le t+u\le 2T_n-1.
+\end{equation}
+Also $4\nmid a_t$, because at least one of $n,t$ is odd and a square
+is $0$ or $1$ modulo $4$. Every odd prime divisor of $a_t$ splits.
+Indeed $-1$ is a quadratic residue modulo that prime, by division by
+$t^2$ in $n^2+t^2\equiv0$.
+
+\subsection{The odd-prime support threshold}
+\begin{theorem}\label{thm:support}
+Suppose an integer relation is supported on a subset of $\offsets_n$
+whose slice values use at most $r$ distinct odd primes, with $2$
+also allowed. Then
+\[
+ n^2<2(2T_n-1)^r.
+\]
+In particular $r=1,2,3$ require $n\le3,15,2047$, respectively.
+\end{theorem}
+\begin{proof}
+Delete zero coefficients. Both signs occur because every $a_t>1$.
+Let $s_+$ and $s_-$ be the sums of absolute coefficients on each
+side. Reverse the relation if needed so that $s_+\ge s_->0$.
+Write $D=2T_n-1$ and, for each odd prime $p$ in the support,
+let $d_p$ be the largest $d\ge0$ with $p^d\le D$.
+
+For any $p$, at most one coefficient can be attached to a value
+with $\ord_p(a_t)>d_p$, by \eqref{eq:shared}. Thus at least one side
+has all its valuations at most $d_p$. If this is the positive side,
+its weighted valuation is at most $s_+d_p$. If it is the negative
+side, equality of the products bounds the positive valuation by
+$s_-d_p\le s_+d_p$. For $p=2$, the positive valuation is at most
+$s_+$ directly. Consequently the positive product divides
+$\bigl(2\prod_{p\ {\rm odd}}p^{d_p}\bigr)^{s_+}\le(2D^r)^{s_+}$.
+Each factor in that product exceeds $n^2$. Comparing and taking the
+$s_+$-th root proves the inequality.
+
+For $r=1$ the inequality gives $n^2<4\sqrt{2n}$ and hence $n^3<32$.
+For $r=2$ it gives $n^2<16n$. For $r=3$ it gives
+$n^2<32\sqrt2\, n^{3/2}$, so $n<2048$. The case $r=0$ would give
+$n^2<2$ and leaves only $n=1$, whose slice is a singleton.
+\end{proof}
+
+The argument has no lower bound on the number of terms relative
+to $r$. In particular it applies when the number of terms exceeds
+$r$ and when both equal three. The replay in \cref{sec:replay}
+checks full slice rank throughout the cutoff $n\le2047$. Together
+with Theorem~\ref{thm:support} this proves the universal lower
+bound of four odd primes for a relation. It does not assert that
+four suffice.
+
+\subsection{Disjoint three-fold products}\label{sec:gcd}
+A three-fold collision is an equality between two products of
+three slice values. We allow repetition within either triple.
+A collision is disjoint if no offset on one side appears on the
+other.
+
+\begin{lemma}[Norm of a primitive Gaussian divisor]\label{lem:norm-divisor}
+Let $g=a+bi$ have coprime coordinates. If $g$ divides an integer
+$d$ in $\GI$, then $\Norm(g)$ divides $d$ in $\Z$.
+\end{lemma}
+\begin{proof}
+Write $gh=d$. Multiplication by $\bar g$ gives
+$\Norm(g)h=d\bar g$. Equating real and imaginary parts shows that
+$\Norm(g)$ divides both $da$ and $db$. B\'ezout's identity gives
+integer coefficients combining $a,b$ to one, and hence combining
+$da,db$ to $d$.
+\end{proof}
+
+\begin{theorem}[Four indexed common divisors]\label{thm:gcd}
+Suppose a disjoint three-fold collision occurs at $n\ge512$.
+For every left factor $z_i=n+it_i$, at least four of the six
+indexed gcds
+\[
+ \gcd(z_i,w_j),\qquad \gcd(z_i,\bar w_j)\qquad(1\le j\le3)
+\]
+are nonunits in $\GI$, where $w_j=n+iu_j$.
+\end{theorem}
+\begin{proof}
+Fix $z=z_i$. The norm equality gives $z\mid\prod_{j=1}^3w_j\bar w_j$.
+In a unique factorization domain, if $z$ divides a product, it divides
+the product of its gcds with each factor. To see this, fix a prime of
+valuation $k$ in $z$ and valuations $\ell_j$ across the other factors.
+Then $\sum_j\ell_j\ge k$ implies $\sum_j\min(k,\ell_j)\ge k$.
+Apply this to the six indexed factors.
+
+Every common divisor $g$ of $z$ and $w_j$ divides
+$i(t_i-u_j)$, while a common divisor of $z$ and $\bar w_j$ divides
+$i(t_i+u_j)$. Since $i$ is a unit the same divisibilities hold
+without it. A rational common divisor of the coordinates of $g$
+would also divide those of $z$, so $g$ is primitive. By
+Lemma~\ref{lem:norm-divisor} its norm is at most $|t_i-u_j|$ or
+$t_i+u_j$, as applicable. Disjointness makes both bounds positive
+and at most $2T_n-1$.
+
+If only three of the six gcds were nonunits, their product would
+have norm at most $(2T_n-1)^3$; unit gcds contribute one.
+But for $n\ge512$,
+\[
+ (2T_n-1)^3<(2\sqrt{2n})^3=16\sqrt2\,n^{3/2}\le n^2<\Norm(z).
+\]
+This violates divisibility. The same proof applies to each of the
+left factors separately.
+\end{proof}
+
+The gcds are indexed by the occurrences in the opposite triple
+and by the conjugation choice. Their associate classes need
+not be distinct. In particular a split confined to the three
+same-sign comparisons cannot account for any left factor of
+a disjoint collision at these indices.
+
+\section{Certified numerical thresholds}\label{sec:thresholds}
+
+For existence somewhere below $U^m$, suppose every slice with
+$n\le U^m$ is independent. For a fixed $r$ there are then at most
+$Q$ outputs per index, since their prime support is contained
+in $P$. Combining this with the geometric bound gives capacity
+$\min\{U^rQ,H(U^r)\}$ for output points of this size. Thus a contradiction
+follows already from
+\begin{equation}\label{eq:global}
+ \frac{M^2}{2L}-\frac{M}{2}>
+ U^mQ+\sum_{r=1}^{m-1}\binom{Q-2r}{m-r}
+            \min\{U^rQ,H(U^r)\}.
+\end{equation}
+This strengthens the global existence test. The finite window
+and rank conclusions of Theorem~\ref{thm:finite} use the full
+geometric bound for the lower residual sizes.
+
+\subsection{Signed products and their fibers}
+There is also a signed variant with $M=2^m\binom Qm$. In each input
+product choose either $\pi_p$ or $\overline{\pi_p}$ for each selected
+$p$. On taking the conjugate difference, a common prime carrying
+the same sign cancels, and a common prime carrying opposite signs
+survives with exponent two on one Gaussian prime. A prime selected
+by only one input survives with exponent one. Each rational prime
+in the norm therefore enters through only one of its two
+conjugate factors. If a rational prime divided both coordinates
+it would divide the Gaussian number and both conjugate factors
+would occur. This proves primitivity; a real residual would then
+be a unit, which is impossible since some prime survives.
+
+For residual size $r$ let $d$ be the number of surviving squared
+factors. The output determines the signs on both inputs at those
+$d$ primes. It also determines the orientation of the Gaussian
+prime at each of the $2(r-d)$ single factors. The single factors
+can be assigned to either input, with $r-d$ on each side. Once
+they are assigned, their input signs are determined by the output
+and by which input gets conjugated. The common cancelled set can
+use any remaining rational primes and can carry either sign at
+each of them. Thus the fiber is bounded by
+\begin{equation}\label{eq:signed}
+ \binom{2(r-d)}{r-d}\binom{Q-(2r-d)}{m-r}2^{m-r}
+ \ \le\ \binom{2r}{r}\binom Q{m-r}2^{m-r}.
+\end{equation}
+The first binomial matters even for $r=m$: fixed output signs do
+not determine which input carried each surviving prime. The
+concrete replay finds a fiber of size $20$ among disjoint signed inputs.
+
+The signed analogue of \eqref{eq:global} uses the right-hand bound
+of \eqref{eq:signed} in every residual size, with $U^mQ$ as the
+point capacity at $r=m$. One may use $L=\lceil(6/5)U^{m/2}\rceil$
+when $U^m\ge16$. Indeed $\pi/(2L)\le(55/42)U^{-m/2}$ from
+$\pi<22/7$. For $|\phi|$ below this bound, $\cos\phi\ge 1-\phi^2/2>1/2$,
+and
+\[
+ R\frac{\sin^2\phi}{\cos\phi}
+ \ \le\ \frac{(55/42)^2}{1-(55/42)^2/32}<2.
+\]
+This verifies the wedge criterion for the signed row of the table
+below.
+
+\subsection{Input to the exact arithmetic check}
+Let $\theta_1(y)=\sum_{p\le y,\ p\equiv1\ (4)}\log p$.
+Bennett, Martin, O'Bryant and Rechnitzer \cite[Theorem~1.2]{bennett}
+give
+\[
+ \bigl|\theta_1(y)-y/2\bigr|< y/(160\log y)
+ \qquad(y\ge8\cdot10^9).
+\]
+For $P$ containing all split primes in $(X,U]$ with such endpoints,
+\[
+ \frac{U-X}{2}-\delta
+   \le \theta_1(U)-\theta_1(X)
+   \le\frac{U-X}{2}+\delta,\qquad
+ \delta=\frac{U}{160\log U}+\frac{X}{160\log X}.
+\]
+Each summand in the difference is bounded between $\log X$
+and $\log U$. This gives an interval $[Q_{\min},Q_{\max}]$ for its
+count. For powers of ten, the verifier bounds $\log10$ using
+\[
+ \log10=2\sum_{j=0}^\infty\frac{(9/11)^{2j+1}}{2j+1}.
+\]
+After $J$ terms the error is at most
+$2(9/11)^{2J+1}/((2J+1)(1-(9/11)^2))$.
+The verifier rounds the interval outward and uses rational
+arithmetic. It bounds $M^2/(2L)$ at $Q_{\min}$ and bounds $M/2$
+and all capacities at $Q_{\max}$. It also rounds each square root
+in a geometric upper bound upward by integer square root.
+
+\begin{table}[htbp]
+\centering
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Inputs & $m$ & $X$ & $U$ & Bound on $n$ & Ratio exceeds\\
+\midrule
+Squarefree & 4 & $10^{15}$ & $10^{17}$ & $10^{68}$ & $1.297$\\
+Squarefree & 3 & $10^{24}$ & $10^{26}$ & $10^{78}$ & $1.634$\\
+Signed & 4 & $10^{14}$ & $10^{16}$ & $10^{64}$ & $1.808$\\
+\bottomrule
+\end{tabular}
+\caption{Existence certificates. The ratio compares a lower bound for
+close pairs with an upper bound for pairs possible under independence.
+Each row gives an upper bound on the first dependent index.}
+\label{tab:bounds}
+\end{table}
+
+The two squarefree certificates improve the proposed bounds
+$10^{70.8}$ and $10^{79.7}$. The signed certificate uses the fiber
+bound \eqref{eq:signed} and yields $10^{64}$.
+The proposed signed value $10^{59}$ is not certified by these
+calculations. None of the rows specifies the dependent index.
+
+\section{Computation and proof ledger}\label{sec:replay}
+
+The independence replay closes the finite part of the support
+argument. For a given $n$, sieve odd primes below $2T_n$ using the two
+roots of $n^2+t^2\equiv0\pmod p$, and also remove a possible factor of
+$2$. If a cofactor remains, any of its prime divisors is at least
+$2T_n$ and private by \eqref{eq:shared}. A relation coefficient at
+that column must be zero. Compute the rank of the remaining columns
+over the field of order $1{,}000{,}000{,}007$. A full-rank minor
+modulo this prime has nonzero integer determinant and therefore
+establishes full rational rank. If the modular test fails, the
+program computes rational rank directly.
+
+\begin{table}[htbp]
+\centering
+\begin{tabular}{@{}lr@{}}
+\toprule
+Calculation & Result\\
+\midrule
+Default scan of primitive slices & $5{,}000$ independent\\
+Extended scan of primitive slices & $500{,}000$ independent\\
+Largest remaining column count in extended scan & $21$, first at $414{,}199$\\
+Ordered-by-value triples $a<c<b$ in $I_n$, $n\le50$ & $2{,}082{,}500$ checked\\
+Triple products in primitive slices, $n\le50$ & $1{,}736$ checked\\
+Squarefree simulation on split primes through $149$ & $17$ pairs, $17$ outputs\\
+Signed simulation on the same primes & $1{,}474$ pairs, $211$ outputs\\
+\bottomrule
+\end{tabular}
+\caption{Deterministic replay results. The extended rank scan also
+excludes distinct multisets of any fixed product length over its range.}
+\end{table}
+
+The concrete simulation uses floating-point angles to select small
+test pairs, then checks the exact coordinate division, norm, wedge,
+coprimality and fiber inequalities in integers. The finite theorem
+uses real angles and exact sector membership. The numerical
+existence checks are independent of these simulations.
+
+\begin{samepage}
+Run the default calculation with
+\begin{quote}
+ \ttfamily\small python3 scripts/verify\_12\_fermat\_slice\_dependence.py
+\end{quote}
+Append \verb|--limit 500000| for the extended scan.
+Python optimization must be disabled so that assertions execute.
+\end{samepage}
+
+\begin{leanbox}[Lean declaration ledger]
+The checked finite engine uses the discrete $H$ and a positive integer
+sector count $L\ge 3\sqrt{U^m}$. The asymptotic declaration takes the
+split-prime supply as a hypothesis. Lemma~\ref{lem:supply} proves
+that input in the manuscript.
+
+\smallskip\noindent\textbf{Finite construction and asymptotic consequence}
+
+\noindent\begin{tabular}{@{}l@{\hspace{1.15em}}l@{}}
+\leanname{gaussian\_prime\_of\_one\_mod\_four} &
+  \leanname{gaussian\_conjugate\_difference\_fiber\_bound}\\
+\leanname{finite\_bucket\_pair\_lower\_bound} &
+  \leanname{wedgeCapacity\_le\_integral}\\
+\leanname{same\_angular\_sector\_difference} &
+  \leanname{fermat\_slice\_nullity\_of\_supported\_subset}\\
+\leanname{gaussian\_angular\_difference\_in\_slice} &
+  \leanname{fermat\_slice\_relation\_of\_nullity}\\
+\leanname{gaussian\_conjugate\_difference\_cancel} &
+  \leanname{fermat\_slice\_pigeonhole\_of\_distinct\_outputs}\\
+\leanname{gaussian\_conjugate\_difference\_norm} &
+  \leanname{fermat\_slice\_conjugate\_difference\_pigeonhole}\\
+\leanname{gaussian\_conjugate\_difference\_recover} &
+  \leanname{fermat\_slice\_giant\_collapse\_of\_prime\_supply}
+\end{tabular}
+
+\smallskip\noindent\textbf{Rigidity and finite cutoffs}
+
+\noindent\begin{tabular}{@{}l@{\hspace{1.15em}}l@{}}
+\leanname{legendre\_no\_balanced\_three\_term\_relation} &
+  \leanname{fermat\_slice\_independent\_le\_15}\\
+\leanname{legendre\_no\_general\_three\_term\_relation} &
+  \leanname{fermat\_slice\_no\_relation\_le\_two\_odd\_primes}\\
+\leanname{fermat\_slice\_small\_support\_bound} &
+  \leanname{fermat\_slice\_three\_fold\_four\_shared\_factors}\\
+\leanname{fermat\_slice\_small\_support\_numeric\_cutoffs} &
+\end{tabular}
+
+\smallskip
+The signed numerical bound and the finite $r=3$ support check use
+the Python replay. The nullity is for the full valuation matrix,
+with coordinates for all primes dividing any slice value.
+\end{leanbox}
+
+\begin{thebibliography}{9}
+\bibitem{paper08}
+Legendre Conjecture Research Series,
+\emph{Fermat-Slice Split-Prime Rigidity and Gaussian Annulus Norm-Fiber
+\& Sidon Geometry on $I_n$}, Breakthrough 08.
+
+\bibitem{bennett}
+M. A. Bennett, G. Martin, K. O'Bryant, and A. Rechnitzer,
+\emph{Explicit bounds for primes in arithmetic progressions},
+Illinois J. Math. \textbf{62} (2018), 427--532.
+\href{https://doi.org/10.1215/ijm/1552442664}{doi:10.1215/ijm/1552442664}.
+\end{thebibliography}
+\end{document}

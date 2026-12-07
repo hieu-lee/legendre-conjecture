@@ -1,0 +1,830 @@
+\documentclass[11pt]{article}
+\usepackage{legendre-paper}
+\papernumber{10}
+\runningtitle{Quadratic Jacobsthal Ceilings \& Superlinear Growth}
+\leanmodule{LegendreConjecture.QuadraticJacobsthalTheory}
+\reproscript{scripts/verify\_10\_quadratic\_jacobsthal.py}
+\hypersetup{pdftitle={Quadratic Jacobsthal Ceilings and Superlinear Growth}}
+\newcommand{\Js}{J_{\square}}
+\newcommand{\Tmax}{T_{\max}}
+\newcommand{\Supp}{\operatorname{supp}}
+\newcommand{\lgtwo}{\log_2}
+\newcommand{\lgthree}{\log_3}
+\newcommand{\Code}[1]{\texttt{\small #1}}
+\begin{document}
+\makebreakthroughtitle
+  {Exact Boundedness Classification, Sharp Rootless-Tail Ceilings, and Unconditional Superlinear Growth of the Quadratic Jacobsthal Function \(\Js(P)\)}
+  {Prime Structure in Legendre Intervals}
+  {For every prime set \(S\), the quadratic Jacobsthal maxima on moduli supported on \(S\)
+  are bounded exactly when there is a positive squarefree \(d\) that no prime in \(S\) divides
+  and for which \(-d\) has roots at only finitely many primes in \(S\).
+  The proof is elementary. A square-class test gives a sharp ceiling over a fixed base and a
+  rootless tail, including inert-tail suprema \(3,24,168,1680\).
+  For the full primorial \(P(x)=\prod_{p\le x}p\) we prove unconditionally
+  \(\Js(P(x))\gg x\lgtwo x/\lgthree x\). A presieve leaves a small set of offsets,
+  Pollack's theorem supplies primes to repair the exceptional ones, and distinct reserved primes
+  cover the rest. We also give a GRH refinement, kernel-checked algebraic proofs, and a
+  reproducible computation of exact primorial values through the twelfth prime.}
+
+\section{Square shifts in Legendre intervals}
+
+Write \(\Supp(P)=\{p:p\text{ prime},\ p\mid P\}\) for \(P\ge1\). A witness \(a\in\N\)
+\emph{covers} a positive offset \(k\) at modulus \(P\) if \(\gcd(a^2+k,P)>1\).
+The quadratic Jacobsthal maximum is
+\[
+  \Js(P)=\max\{L\ge0:\exists a\in\N,\
+                        \gcd(a^2+k,P)>1\quad(1\le k\le L)\}.
+\]
+Breakthrough 09 introduced this square-shift version of Jacobsthal's problem and
+compared it with the classical maximum \(j(P)-1\), in which the initial shift may be
+any integer \cite{paper09}. The distinction is that a prime \(p\) can cover only a
+class \(-a^2\bmod p\), and it commits to one such class for the entire interval.
+CRT makes the choices at distinct primes independent.
+
+The length-zero cover always exists, and the set of covered lengths is downward closed.
+For every \(a\) there is a \(k\in[1,P]\) with \(a^2+k\equiv1\pmod P\), so \(\Js(P)<P\).
+Divisibility by primes is all that matters, hence \(\Js(P)=\Js(\rad(P))\).
+The same length bound holds with an arbitrary shift. Since a square shift is one such
+shift, \(\Js(P)\le j(P)-1\).
+
+\begin{intuitionbox}[What primorial covers say about Legendre intervals]
+Every covered term is a multiple of a prime in the chosen modulus. Once a CRT
+witness is known, adding multiples of that modulus to \(a\) gives arbitrarily large
+starting squares with the same covered prefix. For large \(a\) each term of that
+prefix is composite. Legendre's conjecture concerns the entire \(2a\)-term interval
+between \(a^2\) and \((a+1)^2\). The constructions here control the prefix length
+in terms of the prime cutoff of the modulus.
+\end{intuitionbox}
+
+\section{A product witness that defeats a rootless tail}
+\label{sec:local}
+
+A prime \(p\) is \emph{rootless for \(d\)} if \(r^2+d=0\) has no solution in \(\F_p\).
+Such a prime is odd and does not divide \(d\), since squaring is the identity in
+\(\F_2\) and zero is a square in every field. For odd \(p\) the condition is
+\(\leg{-d}{p}=-1\).
+
+\begin{lemma}[Local rootless test]\label{lem:local}
+If \(p\) is rootless for \(d\), then
+\[
+ p\mid a^2+d t^2\quad\Longleftrightarrow\quad p\mid a\text{ and }p\mid t.
+\]
+\end{lemma}
+\begin{proof}
+If \(t\ne 0\) in \(\F_p\), dividing by \(t^2\) gives the forbidden root \(a/t\).
+If \(t=0\), the equation gives \(a^2=0\), hence \(a=0\). If both vanish, so does the sum.
+\end{proof}
+
+\begin{theorem}[Uniform product ceiling]\label{thm:product}
+Let \(d\ge1\) and let \(F\) be a finite set of primes, none dividing \(d\).
+Set \(P_F=\prod_{p\in F}p\). If each prime divisor of \(P\ge1\) is in \(F\)
+or is rootless for \(d\), then
+\[
+                             \Js(P)\le dP_F^2-1 .
+\]
+\end{theorem}
+\begin{proof}
+For each candidate witness \(a\), take \(t=\prod_{p\in F,\,p\nmid a}p\).
+At a prime of \(F\), exactly one of \(a\) and \(t\) vanishes. Since \(p\nmid d\),
+the sum \(a^2+d t^2\) does not vanish there. A prime divisor of \(P\) outside
+\(F\) cannot divide \(t\), so \cref{lem:local} excludes it as well.
+Thus \(d t^2\) is an uncovered offset in \([1,dP_F^2]\).
+\end{proof}
+
+\begin{intuitionbox}[The obstruction uses a whole square class]
+A single prime can hit some members of a rootless square class through divisibility
+of the multiplier \(t\). Choosing the multiplier as a product of base primes
+removes this option for every tail prime at once. The same product toggles
+vanishing at each base prime.
+\end{intuitionbox}
+
+\section{Which sets of primes give bounded maxima?}
+\label{sec:classification}
+
+For a set of primes \(S\), put
+\[
+ C_S(k)=\{p\in S:\exists r\in\F_p,\ r^2+k=0\},\qquad
+ M(S)=\sup_{\substack{P\ge1\\\Supp(P)\subseteq S}}\Js(P)
+       \ \in\N\cup\{\infty\}.
+\]
+In particular, \(p\mid k\) qualifies \(p\) for \(C_S(k)\). This case drives the
+ramification condition in the classification.
+
+\begin{proposition}[Simultaneous finite-support test]\label{prop:test}
+A positive modulus supported on \(S\) covers \([1,L]\) exactly when there exists
+one \(a\in\N\) with the following property. For every \(k\in[1,L]\) for which
+\(C_S(k)\) is finite there is a \(p\in C_S(k)\) with \(p\mid a^2+k\).
+\end{proposition}
+\begin{proof}
+A covering witness already satisfies the condition. Conversely, retain the residues
+of \(a\) at every prime in the finite union of the finite sets \(C_S(k)\).
+For each remaining \(k\), choose a prime from its infinite \(C_S(k)\) outside
+the retained set and all primes chosen for earlier offsets. Assign a root of
+\(-k\) there. CRT realizes the resulting finite assignment by one natural
+number. The product of its primes is the required modulus.
+\end{proof}
+
+\begin{theorem}[Exact boundedness classification]\label{thm:classification}
+For every prime set \(S\), \(M(S)<\infty\) if and only if there is a positive
+squarefree integer \(d\) such that no \(p\in S\) divides \(d\) and \(C_S(d)\)
+is finite.
+\end{theorem}
+\begin{proof}
+With such a \(d\), apply \cref{thm:product} to \(F=C_S(d)\). It bounds
+\(\Js(P)\) uniformly for all positive \(P\) supported on \(S\).
+
+Conversely, suppose no such \(d\) exists and fix \(L\). For any
+\(k\in[1,L]\) with finite \(C_S(k)\), write \(k=d t^2\), with \(d\) positive
+and squarefree. Multiplying a root for \(-d\) by \(t\) shows that
+\(C_S(d)\subseteq C_S(k)\), so \(C_S(d)\) is finite.
+Our hypothesis then supplies \(p\in S\) dividing \(d\), hence dividing \(k\).
+The choice \(a=0\) covers each such \(k\) at its chosen prime. All the
+finite-support constraints are therefore compatible, and \cref{prop:test} covers
+\([1,L]\). Since \(L\) was arbitrary, \(M(S)=\infty\).
+\end{proof}
+
+The finite-support test can detect obstructions that involve several square classes.
+For \(S=\{2\}\cup\{p:p\equiv7\pmod8\}\), the supplementary laws of quadratic
+reciprocity give \(C_S(1)=C_S(2)=\{2\}\).
+The first offset needs odd \(a\), the second even \(a\), and \(M(S)=1\).
+Looking only at square offsets would miss the parity conflict at \(k=2\).
+The classification and the simultaneous test need no information about how often
+a prime occurs in a residue class.
+
+\section{Exact ceilings for a fixed base and a rootless tail}
+\label{sec:tail}
+
+Let \(F\) and \(P_F\) have the meaning of \cref{thm:product}. Let \(A\) be a
+set of rootless primes for \(d\) disjoint from \(F\). A multiplier \(t\ge1\)
+is \emph{admissible} if no prime of \(A\) divides it. Define \(B_d(F,A)\)
+as the smallest \(b\ge1\) for which there is no single \(a\) satisfying
+\[
+ \gcd(a^2+d t^2,P_F)>1\qquad
+                  (1\le t\le b,\ t\text{ admissible}).
+\]
+The product witness for \(F\) has no prime divisor in \(A\). Thus
+\(B_d(F,A)\le P_F\), including the case \(F=\varnothing\).
+
+\begin{theorem}[Rootless-tail ceiling and attainment]\label{thm:tail}
+If \(\Supp(Q)\subseteq A\), then
+\[
+                         \Js(P_F Q)\le dB_d(F,A)^2-1.
+\]
+If every positive \(k\notin d\N_{>0}^2\) has infinitely many roots at primes of
+\(A\), equality holds for some finite \(Q\) supported on \(A\).
+\end{theorem}
+\begin{proof}
+Put \(B=B_d(F,A)\). At an admissible multiplier, \cref{lem:local} rules out
+every prime of \(Q\). A cover of length \(dB^2\) would therefore cover all
+admissible tests through \(B\) at the base, which contradicts its definition.
+
+For attainment, first choose the base residues to pass the admissible tests
+through \(B-1\). For each inadmissible multiplier below \(B\), select one
+dividing prime in \(A\) and assign zero there. These assignments cover every
+offset \(d t^2<dB^2\), and they agree if a prime is selected more than once.
+For each remaining offset below \(dB^2\), use a fresh prime of \(A\) with
+a root of its negative. CRT combines all the assignments and the product
+of the used tail primes gives \(Q\).
+\end{proof}
+
+\begin{corollary}[Dirichlet sharpness]\label{cor:dirichlet}
+Suppose \(d\) is positive and squarefree. The ceiling is attained if \(A\) is
+the set of odd rootless primes for \(d\) with finitely many primes deleted.
+In particular, the tail primes can be required to exceed any fixed cutoff.
+\end{corollary}
+\begin{proof}
+Write \(k=e t^2\) with \(e\) positive squarefree and \(e\ne d\).
+We construct a reduced class \(b\) modulo \(8de\) with Jacobi
+symbols \(\leg{-d}{b}=-1\) and \(\leg{-e}{b}=1\).
+Choose a prime \(q\) dividing exactly one of \(d,e\). Set \(\lambda_p=-1\)
+at \(p=q\) and \(\lambda_p=1\) at every other prime. Take
+\(\epsilon=1\) if \(q\mid d\) and \(\epsilon=-1\) if \(q\mid e\).
+Choose \(b\bmod 8\) to give \(\leg{-1}{b}=\epsilon\) and
+\(\leg{2}{b}=\lambda_2\). The four odd residues modulo 8 realize all
+four sign pairs by the supplementary laws. At each odd \(p\mid de\),
+choose a nonzero class \(b\bmod p\) whose Legendre symbol compensates
+for the sign in quadratic reciprocity and gives \(\leg{p}{b}=\lambda_p\).
+Either Legendre sign is available in \(\F_p^\times\), and CRT realizes
+the chosen residues. Multiplicativity and squarefreeness give
+\[
+  \leg{-d}{b}=\epsilon\prod_{p\mid d}\lambda_p=-1,
+  \qquad \leg{-e}{b}=\epsilon\prod_{p\mid e}\lambda_p=1 .
+\]
+By quadratic reciprocity and the supplementary laws, for nonzero
+integer \(c\) the symbol \(\leg{c}{b}\) on odd denominators depends only
+on \(b\bmod 4|c|\). Thus every prime in the reduced class modulo
+\(8de\) is rootless for \(d\) and admits a root of \(-e\). Multiplying
+a root by \(t\) gives one for \(-k\). Dirichlet's theorem supplies
+infinitely many such primes \cite{dirichlet}. Deleting finitely many
+still leaves infinitely many, so \cref{thm:tail} applies.
+\end{proof}
+
+If a base prime divides \(d\), the conclusion changes. Assign zero at that
+prime to cover every offset of core \(d\). For all other cores, the same
+two-character argument supplies infinitely many tail primes, so fresh choices
+and CRT give covers of arbitrary length. In the unramified case, taking
+\(A=\Supp(Q)\) gives an additional exact statement about the square-class
+tests alone. Their maximal prefix has length \(B_d(F,A)-1\), since one can
+assign zero at every prime of \(Q\) while keeping the base residues fixed.
+
+\section{Centered progressions and concrete inert tails}
+\label{sec:inert}
+
+Let \(P_+\) be positive with prime factors among 2 and the primes \(1\pmod4\).
+Write \(\Tmax(P_+)\) for the largest \(T\) such that some \(a\) covers all
+\(t^2\), \(1\le t\le T\), at \(P_+\). Set \(R=\rad(P_+)\). CRT gives
+\(i^2\equiv-1\pmod R\). Hence for \(u\equiv i a\pmod R\) the test is
+\[
+ \gcd(a^2+t^2,R)>1
+  \quad\Longleftrightarrow\quad \gcd((t-u)(t+u),R)>1 .
+\]
+Multiplication by \(i\) is invertible modulo \(R\). In particular,
+\[
+  \Tmax(P_+)+1=\max_{u\bmod R}\min\{t\ge1:\gcd((t-u)(t+u),R)=1\}.
+\]
+A classical cover with shift \(b\) uses the single residue \(-b\) at each
+prime. Choosing \(u=b\) includes all these hits. The paired Jacobsthal
+function \(j_2(P_+)\) allows two shifts of equal parity instead of the
+centered shifts \(-u,u\) \cite[Def.~2.1]{paired}. Thus
+\[
+                      j(P_+)-1\le \Tmax(P_+)\le j_2(P_+)-1 .
+\]
+At each odd base prime the centered classes must form \(\{u,-u\}\),
+possibly a singleton. The paired problem allows any two classes there.
+At 2 both models give one class. CRT realizes any choices of two local
+classes at odd primes and a common class at 2, or a common parity chosen
+freely when 2 is absent. This shows how the paired searches in
+\cref{tab:centered} relate to the centered ones.
+
+\begin{table}[htbp]
+\centering
+\caption{Centered and paired maxima. The witness column gives a square root
+\(a\) for \(\Tmax\). The paired column reports the first guaranteed
+coprime length \(j_2\).}\label{tab:centered}
+\begin{tabular}{rrrr@{\qquad}rrrr}
+\toprule
+\(P_+\)&\(\Tmax\)&\(a\)&\(j_2\)&\(P_+\)&\(\Tmax\)&\(a\)&\(j_2\)\\
+\midrule
+1&0&0&1&65&3&31&5\\
+2&1&1&2&130&7&107&10\\
+5&1&2&3&1105&4&107&9\\
+10&3&1&6&2210&9&721&18\\
+13&1&5&3&32045&6&25522&13\\
+26&3&3&6&64090&13&25031&26\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+For \(d=1\), the rootless primes are exactly those \(q\equiv3\pmod4\).
+If all primes dividing \(Q\) are inert and exceed \(t_0=\Tmax(P_+)+1\),
+all multipliers up to \(t_0\) are admissible. Therefore \(\Js(P_+Q)\le t_0^2-1\).
+This ceiling is sharp even if the cutoff on tail primes is increased.
+In contrast, for any \(r\) such primes \(q_1,\ldots,q_r\), the simultaneous
+classical congruences \(b\equiv-i\pmod{q_i}\) cover \([1,r]\). Along
+products of distinct such primes the ratio \(\Js(P_+Q)/(j(P_+Q)-1)\)
+tends to zero.
+
+\begin{proposition}[Sharpness of the strict cutoff]\label{prop:221}
+The base \(P_+=221\) has \(\Tmax=2\). Allowing the inert prime \(3=t_0\)
+permits \(\Js(221\cdot3\cdot7\cdot11\cdot19\cdot23)\ge9>t_0^2-1\).
+\end{proposition}
+\begin{proof}
+The squares \(1,4,9\) are distinct modulo both 13 and 17. Hence each
+prime can hit at most one of the first three square offsets. The shift
+root \(161\) hits 1 at 13 and 4 at 17. The last claim follows from the
+following divisors in offset order for \(a=2566413\):
+\[
+                  13,\ 11,\ 3,\ 17,\ 7,\ 3,\ 23,\ 19,\ 3 .
+\]
+\end{proof}
+
+The full inert family changes the admissibility test. It permits precisely
+those \(t\) whose prime factors are 2 or are \(1\pmod4\). For base 2 the
+tests \(t=1,2\) demand opposite parities, so \(B_1=2\). The witness
+\(P=6,a=1\) covers the first three offsets. For a fixed inert tail, the
+maximum over base 2 is 3 exactly when a tail prime is \(3\pmod8\), and
+is 1 otherwise. Indeed, odd \(a\) is forced at offset 1 and also covers
+offset 3 at 2. At offset 2 one needs a prime with a root of \(-2\), and
+among the inert primes these are precisely the primes \(3\pmod8\).
+
+For base 10, an odd \(a\) must cover \(t=2,4\) at 5. Their squares are
+distinct modulo 5. An even \(a\) must cover \(t=1,5\) at 5, which also
+requires distinct squares. The admissible positives below 5 are \(1,2,4\),
+and \(a=2\) covers all three at the base. Thus \(B_1=5\).
+Here \(P=31293570=10\cdot3\cdot7\cdot11\cdot19\cdot23\cdot31\) and
+\(a=13263582\) attain 24. One divisor for each successive offset is
+\[
+\begin{array}{rrrrrrrrrrrr}
+ 5&2&3&2&7&2&11&2&3&2&5&2\\
+ 19&2&3&2&23&2&7&2&3&2&31&2 .
+\end{array}
+\]
+
+For base 130, the admissible tests through 13 are \(1,2,4,5,8,10,13\).
+If \(a\) is even, the three odd multipliers have pairwise distinct squares
+modulo both 5 and 13, so those two primes cannot cover all three.
+If \(a\) is odd, the even multipliers \(2,4,8,10\) have distinct squares
+at 13 and at most two can hit the same square class at 5. Thus 13 is a
+failed test. The root \(a=92\) passes all the earlier admissible tests,
+so \(B_1=13\), giving the ceiling 168. The verifier constructs a finite
+tail witnessing equality. For base 2210 the corresponding first failure
+is at 41. The base assignment \(a=1006\) covers the admissible
+\(t<41\), while the finite residue enumeration described in
+\cref{sec:finite} rejects a cover through 41. The verifier constructs
+a finite product attaining 1680. \Cref{tab:tails} reports both the
+finite-prefix experiments and the exact suprema.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Exact values along the initial inert products and suprema over two
+tail families. Each numeric column headed by a prime uses the product through
+that prime. Large primes exceed \(\Tmax(P_+)+1\).}\label{tab:tails}
+\begin{tabular}{r*{9}{r}rr}
+\toprule
+\(P_+\)&1&3&7&11&19&23&31&43&47&Large&All\\
+\midrule
+1    &0&0&0&0&0&0&0&0&0&0&0\\
+2    &1&3&3&3&3&3&3&3&3&3&3\\
+5    &1&2&3&3&3&3&3&3&3&3&3\\
+10   &2&5&9&12&16&22&24&24&24&15&24\\
+130  &4&9&11&17&22&27&34&41&51&63&168\\
+2210 &7&11&17&22&27&34&41&51&57&99&1680\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{proposition}[A single shift covering every power of four]\label{prop:fermat}
+For \(P=5\cdot17\cdot257\cdot65537\cdot641\cdot6700417\), the root
+\(a=3055131224730544384\) satisfies \(\gcd(a^2+4^m,P)>1\) for every \(m\ge0\).
+\end{proposition}
+\begin{proof}
+The first four primes are \(2^{2^n}+1\) for \(1\le n\le4\). The last two
+factor \(2^{32}+1\). Use the period and residue pairs \((h,r)\) below.
+In each column \(4^{h/2}\equiv-1\pmod p\), hence \(4^h\equiv1\pmod p\).
+Choosing \(a\equiv 2^{h/2+r}\pmod p\) gives \(a^2\equiv-4^r\pmod p\).
+\[
+\begin{array}{c|rrrrrr}
+p&5&17&257&65537&641&6700417\\
+h&2&4&8&16&32&32\\
+r&1&2&4&8&16&0\\
+a\bmod p&4&16&256&65536&640&65536
+\end{array}
+\]
+The exponent classes partition the integers modulo 32. For each \(m\),
+its column's prime divides \(a^2+4^m\). The displayed integer \(a\) realizes
+all six residue assignments.
+\end{proof}
+
+\section{Exact finite computations}
+\label{sec:finite}
+
+Let \(P_k\) be the product of the first \(k\) primes. The root \(a=1\)
+covers every \(k'\) with \(1\le k'\le p_{k+1}-2\), since \(1+k'\)
+is between 2 and \(p_{k+1}-1\) and has a prime factor at most \(p_k\).
+\Cref{tab:primorial} gives the exact values, which exceed this easy bound
+starting at \(P_5\).
+
+The finite problem is a union of residue masks. For each prime \(p\) and
+each \(r=0,\ldots,\lfloor p/2\rfloor\), the mask marks the offsets
+\(k\equiv-r^2\pmod p\). Squaring is invariant under negation, so these
+masks exhaust the possible assignments. For a square-class test the mask
+instead marks the tested multipliers with \(r^2+d t^2\equiv0\pmod p\).
+The paired calculation uses masks for all pairs at odd primes and singleton
+masks at 2. A union with at most one mask per prime covers the test set
+if and only if a witness exists. For quadratic covers, CRT turns the
+chosen roots into a shift and gcd checks verify every reported offset.
+
+The search branches on an uncovered offset and tries each unused prime
+and mask that could cover it. Any successful completion must take one of
+these branches. A branch can be cut if an offset has no possible prime, or
+if the sum of the maximal remaining per-prime hit counts is smaller than
+the number of uncovered offsets. An independent enumeration chooses all
+classes at one prime before moving to the next. It rejects a branch when
+even the union of all its remaining masks misses an offset. With either
+search, a success at length \(L\) and exhaustion at \(L+1\) certify the
+maximum. In the inert-family ceiling calculation the rootless lemma reduces
+admissibility through \(B\) to checking primes at most \(B\).
+The replay also constructs a finite attaining product by choosing fresh
+inert primes, and checks its CRT witness directly.
+
+\begin{table}[htbp]
+\centering
+\caption{Exact primorial maxima and their CRT witnesses.}\label{tab:primorial}
+\begin{tabular}{rrrrr}
+\toprule
+\(k\)&\(p_k\)&\(p_{k+1}-2\)&\(\Js(P_k)\)&\(a\)\\
+\midrule
+1&2&1&1&1\\
+2&3&3&3&1\\
+3&5&5&5&1\\
+4&7&9&9&1\\
+5&11&11&12&1872\\
+6&13&15&17&11287\\
+7&17&17&22&121992\\
+8&19&21&27&8197387\\
+9&23&27&34&85023732\\
+10&29&29&41&6173298421\\
+11&31&35&51&151420910137\\
+12&37&39&57&2312224369591\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Unconditional superlinear growth}
+\label{sec:analytic}
+
+\begin{theorem}\label{thm:superlinear}
+Let \(P(x)=\prod_{p\le x}p\) and let \(\log_j\) denote the \(j\)-fold
+iterated natural logarithm. For all sufficiently large \(x\),
+\[
+                    \Js(P(x))\gg x\frac{\lgtwo x}{\lgthree x}.
+\]
+In particular, \(\Js(P_k)/p_k\longrightarrow\infty\).
+\end{theorem}
+
+Ford, Heath-Brown and Konyagin use a \(0/-1\) presieve and a quadratic
+large sieve to construct prime gaps containing perfect powers
+\cite[Sec.~4]{fhbk}. Their congruence assignment leaves an exceptional
+set and their subsequent sieve proves compositeness on that set. A
+matrix argument plays a related role for Maier and Rassias
+\cite[Sec.~3]{maier}. Here every offset must have a divisor at most \(x\).
+The new step in the following proof repairs the bad offsets inside the
+presieve band and keeps the final reserve untouched.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  stage/.style={draw=NavyBlue!55,fill=SoftBg,rounded corners=3pt,
+     text width=3.35cm,minimum height=2.3cm,align=center,inner sep=6pt,font=\small},
+  flow/.style={-{Stealth[length=2mm]},thick,draw=TealAccent},
+  node distance=6mm]
+\node[stage] (pre) {\textbf{Presieve}\\[3pt]
+  Assign \(0\) or \(1\) at primes \(p\le x/2\). Keep at most \(N/8\) offsets.};
+\node[stage,right=of pre] (repair) {\textbf{Repair bad cores}\\[3pt]
+  Use Pollack's primes to reassign at most \(x^{1/1000}\) old zero classes.};
+\node[stage,right=of repair] (tail) {\textbf{Greedy reserve}\\[3pt]
+  Each remaining offset has at least \(N/4\) eligible primes in \((x/2,x]\).};
+\draw[flow] (pre.east) -- (repair.west);
+\draw[flow] (repair.east) -- (tail.west);
+\end{tikzpicture}
+\caption{The construction assigns at most one root per prime. The reserve
+has \(N\) primes and is untouched until the final step.}\label{fig:repair}
+\end{figure}
+
+\subsection{Bad cores and the presieve}
+
+Let \(c>0\) be a sufficiently small fixed constant. Set
+\[
+ f=c\,\frac{\lgtwo x}{\lgthree x},\qquad
+ Y=\lfloor xf\rfloor,\qquad w=\lceil2f\rceil+2,\qquad
+ z=(\log x)^{1/4}.
+\]
+Let \(\mathcal R=\{p:x/2<p\le x\}\) and \(N=|\mathcal R|\).
+The prime number theorem gives \(N\sim x/(2\log x)\).
+Call a squarefree \(d\le Y\) bad if fewer than \(N/4\) primes in
+\(\mathcal R\) satisfy \(\leg{-d}{p}=1\). At most one reserve prime divides
+\(d\) since \((x/2)^2>Y\). Thus a bad core has
+\[
+                  \left|\sum_{p\in\mathcal R}\leg{-d}{p}\right|
+                            \ge N/2-1 .
+\]
+Heath-Brown's quadratic large sieve \cite[Thm.~1]{hb} gives
+\[
+ \sum_{\substack{d\le Y\\d\text{ squarefree}}}
+     \left|\sum_{p\in\mathcal R}\leg{-d}{p}\right|^2
+       \ll_\epsilon (xY)^\epsilon(x+Y)N.
+\]
+To use its odd squarefree form, write \(d=2^e v\), \(e\in\{0,1\}\),
+absorb the factor \(\leg{-2^e}{p}\) into the coefficients, and use
+quadratic reciprocity separately for the two odd classes of \(v\pmod4\).
+After division by \((N/2-1)^2\), a sufficiently small fixed \(\epsilon\)
+bounds the number of bad cores by \(x^{1/1000}\) for large \(x\).
+For a good core \(d\), the same splitting primes are available at
+every \(k=d t^2\le Y\), since \(t\le\sqrt Y<x/2\).
+
+At most one bad core is \(z\)-smooth. A smooth squarefree core has
+primitive quadratic conductor at most \(4\prod_{p\le z}p\), which is
+below \(\exp((\log x)^{1/3})\) for large \(x\). For the nonprincipal
+primitive real characters with this common conductor bound, the
+classical zero-free region and Landau--Page give, with one possible
+exception, no zeros in
+\[
+       \Re s>1-c_0/\sqrt{\log x},\qquad |\Im s|\le \exp(\sqrt{\log x}),
+\]
+for a sufficiently small absolute \(c_0>0\). The conductor bound and
+height make the usual logarithm of conductor times height
+\(O(\sqrt{\log x})\). The Page exclusion is at the common bound, so it
+applies simultaneously to the smooth cores. The truncated explicit
+formula then gives
+\[
+ \sum_{n\le v}\Lambda(n)\chi(n)
+                   = O\bigl(x\exp(-c_1\sqrt{\log x})\bigr)
+                 \qquad(x/2\le v\le x)
+\]
+for the other characters \cite{characters}. Indeed the truncated sum
+of \(1/|\rho|\) is polylogarithmic by the zero count and the reflected
+zero-free strip near zero. The truncation error is
+\(O(x\log^C x/\exp(\sqrt{\log x}))\) for a fixed \(C\), using a
+half-integer endpoint so the truncated formula holds uniformly. Removing prime powers and applying
+partial summation shows \(\sum_{p\in\mathcal R}\chi(p)=o(N)\).
+Distinct squarefree cores yield distinct primitive characters. The core
+\(1\) is good by the prime number theorem in the fixed classes modulo 4.
+
+Assign \(a\equiv0\) at all primes \(p\le w\) and \(z<p\le x/2\).
+Assign \(a\equiv1\) at the remaining primes \(w<p\le z\). If the unique
+bad smooth core \(d_0>1\) exists, put zero at one prime divisor of
+\(d_0\), replacing its 1-assignment if necessary. This covers every
+offset of that core. Any surviving offset with a prime factor
+\(r>z\) must have \(r>x/2\). The complementary factor is at most
+\(2f<w\) and must equal 1, since any of its prime factors has a
+zero assignment. Thus survivors are smooth integers or primes in
+\((x/2,Y]\). Every surviving bad offset is a prime.
+
+The number of smooth integers up to \(Y\) is at most
+\[
+               Y^{1/4}\prod_{p\le z}(1-p^{-1/4})^{-1}
+                   = x^{1/4+o(1)}.
+\]
+This estimate follows by summing \((Y/n)^{1/4}\) over smooth integers,
+using \(\sum_{n\le z}n^{-1/4}=O(z^{3/4})\) for the Euler product.
+For the prime survivors, sieve \([1,Y]\) by removing \(0\bmod p\) at
+each \(p\le Y^\eta\), where \(\eta>0\) is fixed and sufficiently small,
+and also \(-1\bmod p\) at the primes \(w<p\le z\) that still have
+a 1-assignment. The prime survivors satisfy these exclusions since
+they exceed \(x/2>Y^\eta\). The local densities are \(1/p\) or \(2/p\),
+and the CRT remainder at squarefree \(b\le Y^{1/2}\) is bounded by
+\(2^{\omega(b)}\le\tau(b)\). The upper-bound fundamental sieve lemma
+at level \(Y^{1/2}\) applies with bounded dimension 2
+\cite[Cor.~19]{sieve}. Summing the remainders costs \(O(Y^{1/2}\log Y)\).
+Mertens' estimates give the prime survivor bound
+\[
+ \ll \frac{Y}{\log Y}\prod_{w<p\le z}\left(1-\frac1{p-1}\right)
+       +Y^{1/2}\log Y
+ \ll \frac{Y}{\log Y}\frac{\log w}{\log z}.
+\]
+Omitting the one reassigned prime costs a factor at most 2. Since
+\(\log w\asymp\lgthree x\) and \(\log z=\tfrac14\lgtwo x\),
+choosing \(c\) small makes the total survivor count less than \(N/8\)
+for all sufficiently large \(x\).
+
+\subsection{Repair inside the zero-assignment band}
+
+Let \(Z=x^{1/100}\). For each prime \(r\in(x/2,Y]\), there are
+\(\gg Z\) distinct primes \(q\in(Z,x/2]\) with \(\leg{-r}{q}=1\).
+The constants in this assertion are uniform in \(r\).
+To prove it, apply Pollack's small prime residue theorem
+\cite[Thm.~1.3]{pollack} to the primitive quadratic character of
+\(-r\), whose conductor \(m\) is \(r\) or \(4r\).
+Taking \(\epsilon=1/24\) and \(A=2\) gives at least \((\log m)^2\)
+split primes up to \(m^{7/24}<x^{1/3}\).
+Choose one such prime \(b>4f\) and fix a root \(u_0\) of \(-r\) modulo
+\(b\). The set of positive \(u\le\sqrt x\) in this class has cardinality
+\(H\asymp\sqrt x/b\gg x^{1/6}\).
+
+Consider the product of \(u^2+r\) over these \(u\). Each factor is
+divisible by \(b\), and every prime factor \(q\ne b\) is therefore at
+most \((x+Y)/b<x/2\). In particular \(q\ne r\).
+The product has logarithm at least \(H\log(x/2)\).
+We bound the contribution of the small primes as follows.
+
+\begin{itemize}
+\item The simple root at \(b\) has one lift at every power. Among
+the progression indices there is one class modulo \(b^{j-1}\)
+at which \(b^j\) divides a term. The logarithmic contribution of
+\(b\) is at most
+\[
+ H\frac b{b-1}\log b+O(\log(2Y))
+                 \le (1/3+o(1))H\log x.
+\]
+\item At every odd \(q\ne b,r\), the equation has at most two roots
+at each power of \(q\): any roots modulo \(q\) are nonzero and lift
+uniquely. The step \(b\) is invertible there. At 2, the odd target
+has at most four roots modulo each power, giving contribution
+\(O(H+\log Y)\).
+Thus the primes \(q\le Z\), \(q\ne b\), contribute at most
+\[
+ 2H\sum_{q\le Z}\frac{\log q}{q-1}+O(H+Z\log(2Y))
+                  \le (2/100+o(1))H\log x.
+\]
+Here each power contributes a counting error of at most the number
+of roots, and \(Z\ll H\). Mertens' estimate bounds the sum.
+\end{itemize}
+
+Consequently \(\gg H\log x\) of the logarithm comes from primes
+\(q>Z\) different from \(b\). Any such \(q\) divides at most
+\(2(H/Z+1)\) terms, and its contribution from one term is bounded
+by \(\log(2Y)\) for large \(x\). Since \(H\gg Z\), there must be
+\(\gg Z\) distinct such primes. Each has a nonzero root of \(-r\),
+which proves the assertion.
+
+For each bad prime offset \(r\) that survived the presieve, choose
+one of these primes \(q\), excluding all prime divisors of all bad
+cores and all previously chosen repair primes. The excluded set
+has size \(O(x^{1/1000}\log Y)=o(Z)\). Each repair prime lies in the
+original zero-assignment band since \(Z>z\). Replace its assignment
+by a root of \(-r\). This covers every bad prime survivor.
+
+Changing a zero assignment can uncover only multiples of the
+changed prime. At most \(O(x^{1/1000}Y/Z)=o(N)\) offsets become
+uncovered. We claim that all of them have good cores. If a changed
+\(q\) divides a newly uncovered \(k=d t^2\) with bad \(d\), the
+exclusion rule gives \(q\nmid d\) and hence \(q\mid t\).
+A smooth bad core retains its chosen small zero-assignment. A
+core with a factor in \((z,x/2]\) also retains a zero-assignment
+because repair primes do not divide bad cores. Every other
+nonsmooth core has a factor exceeding \(x/2\), giving
+\(t^2\le 2f\), which contradicts \(q>Z\). This proves the claim.
+
+\subsection{Greedy completion}
+
+After the repairs, fewer than \(N/4\) offsets remain and all
+have good cores. Each can use at least \(N/4\) primes in the
+untouched reserve, so we can assign them distinct primes
+greedily. Choose a root of the negative of its offset at each
+assigned prime. CRT completes the construction of one \(a\)
+covering \([1,Y]\). This proves \cref{thm:superlinear}.
+
+\section{Under GRH}
+\label{sec:grh}
+
+\begin{theorem}\label{thm:grh}
+Under GRH for Dirichlet \(L\)-functions,
+\[
+           \Js(P(x))\gg x\frac{\log x\,\lgthree x}{(\lgtwo x)^2}.
+\]
+\end{theorem}
+\begin{proof}
+Use the same reserve and presieve with
+\[
+ z=\exp\left(\frac{\log x\,\lgthree x}{100\lgtwo x}\right),
+ \qquad f=c\,\frac{\log z}{\log\log z},\qquad
+ Y=\lfloor xf\rfloor,\qquad w=\lceil2f\rceil+2.
+\]
+The GRH explicit formula gives
+\(\sum_{p\in\mathcal R}\chi(p)=O(\sqrt x\log^2(xY))\)
+uniformly for the nonprincipal primitive characters of conductor
+at most \(4Y\) \cite{characters}. The bound is \(o(N)\),
+so every core is good. Since \(z=Y^{o(1)}\), the sieve estimate for
+prime survivors still applies. From \(\log w\asymp\log\log z\)
+it bounds their number by \(O(cx/\log x)\).
+
+For smooth survivors use Rankin's inequality with
+\(\sigma=1-6\lgtwo x/\log x\). The logarithm of the Euler product
+is bounded by
+\[
+ \sum_{p\le z}p^{-1}+
+ O\bigl((1-\sigma)z^{1-\sigma}\log z+1\bigr)
+                  \le \lgtwo x+o(\lgtwo x).
+\]
+Indeed, \(p^{1-\sigma}-1\le (1-\sigma)p^{1-\sigma}\log p\);
+Mertens' bound for \(\sum_{p\le z}(\log p)/p\) controls the
+excess, and \(\sum_p p^{-2\sigma}\) controls the higher terms.
+Here \((1-\sigma)\log z=(6/100)\lgthree x\), so the error is
+\(o(\lgtwo x)\). Hence the smooth count is at most
+\[
+ Y^\sigma\prod_{p\le z}(1-p^{-\sigma})^{-1}
+                  \le x(\log x)^{-4+o(1)}=o(N).
+\]
+For small fixed \(c\) fewer than \(N/4\) offsets survive and
+the same greedy assignment works directly. The resulting length
+has the order in the statement.
+\end{proof}
+
+Since \(p_{k+1}/p_k\to1\), the unconditional lower bound already
+exceeds any fixed multiple of \(p_{k+1}\) eventually. The inherited
+classical upper bound \(\Js(P_k)\le j(P_k)-1\) and Iwaniec's
+estimate give \(\Js(P_k)\ll p_k^2\) \cite{iwaniec}. A more recent
+bound for all moduli with \(k\) prime factors gives
+\(\Js(P_k)\ll k^2/(\log\log(3k))^2\) by the same comparison
+\cite[Thm.~1.1]{quadraticbound}. These estimates leave a gap between
+the lower and upper scales.
+
+\begin{table}[htbp]
+\centering
+\caption{Finite Rankin-style experiments. The \(x\)-primorial covers
+through the reported length. Each row is a lower bound.}\label{tab:rankin}
+\begin{tabular}{rrrrrrr}
+\toprule
+\(x\)&Largest prime&Test length&Presieve cutoff&\(w\)&\(z\)&Covered length\\
+\midrule
+1000&997&1500&333&2&11&1484\\
+3000&2999&6000&1000&2&11&5006\\
+10000&9973&20000&3333&2&11&18306\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The experiments in \cref{tab:rankin} try 72 deterministic settings
+at each \(x\). They select a negative-square class of maximal remaining
+coverage at each tail prime and directly check the final CRT root.
+Their parameters differ from those in the asymptotic proof.
+
+\section{Formal verification and reproduction}
+
+The Lean 4.36 module imports the coverage predicates of Breakthrough 09.
+A covering maximum is the index of the first failed successor test.
+The square-class maximum is based on the first failed positive test.
+In the finite-support proof, induction adds one fresh prime to an
+existing assignment via CRT, preserving all earlier congruences.
+The numerical lower bounds use kernel reduction of gcd checks.
+
+\begin{leanbox}[Public declaration ledger]
+\small\raggedright
+\begin{description}[leftmargin=1em]
+\item[Coverage and maxima]
+\Code{isQuadCovered\_mono}, \Code{isQuadCovered\_iff\_rad},
+\Code{not\_isQuadCovered\_self}, \Code{J\_sq},
+\Code{isQuadCovered\_J\_sq}, \Code{not\_isQuadCovered\_J\_sq\_succ},
+\Code{isQuadCovered\_iff\_le\_J\_sq}.
+\item[Rootlessness and prime sets]
+\Code{IsRootless}, \Code{rootless\_dvd\_add\_mul\_sq\_iff},
+\Code{product\_witness\_uncovered}, \Code{quad\_jacobsthal\_product\_ceiling},
+\Code{SupportedOn}, \Code{QuadRootPrimes},
+\Code{quad\_jacobsthal\_simultaneous\_test}, \Code{quad\_jacobsthal\_bounded\_iff}.
+\item[Square-class ceilings]
+\Code{IsSquareClassCovered}, \Code{B\_d}, \Code{rootless\_tail\_ceiling},
+\Code{rootless\_tail\_sharpness}, \Code{rootless\_tail\_sharpness\_dirichlet},
+\Code{T\_max}, \Code{classicalRunMax}, \Code{classicalRunMax\_le\_T\_max},
+\Code{inert\_tail\_large\_ceiling}.
+\item[Inert and Fermat examples]
+\Code{inert\_tail\_supremum\_two}, \Code{J\_sq\_six},
+\Code{inert\_tail\_supremum\_ten}, \Code{inert\_tail\_ten\_attainment},
+\Code{inert\_tail\_ten\_exact}, \Code{inert\_tail\_supremum\_130},
+\Code{inert\_tail\_130\_attainment}, \Code{strict\_cutoff\_sharp\_221},
+\Code{fermat\_six\_primes\_cover\_all\_four\_pows}.
+\item[Primorial witnesses]
+\Code{primorial\_eight\_cover\_27}, \Code{primorial\_nine\_cover\_34},
+\Code{primorial\_ten\_cover\_41}.
+\end{description}
+\end{leanbox}
+
+The full-tail attainment proof calls Mathlib's Dirichlet theorem after
+constructing the sign class of \cref{cor:dirichlet} by CRT. The superlinear bound and the GRH refinement
+are analytic proofs in \cref{sec:analytic,sec:grh}. The exact primorial
+upper refutations and the base-2210 supremum are exhaustive Python
+calculations. Run the standard-library verifier with
+\begin{quote}
+\small\texttt{python3 scripts/verify\_10\_quadratic\_jacobsthal.py}
+\end{quote}
+to reproduce the tables, congruence assignments and exact witnesses as JSON.
+The output includes both search counts through the tenth primorial
+and exact hexadecimal CRT roots and moduli for the Rankin rows.
+
+\begin{thebibliography}{99}
+\bibitem{paper09}
+Legendre Conjecture Research Series, Breakthrough 09,
+\emph{Pronic Mirror Duality, Lorentzian Hyperbolic Layers, and Quadratic
+Jacobsthal Obstruction}, accompanying series paper.
+
+\bibitem{paired}
+M. Ziller and J. F. Morack,
+\emph{Divisibility in paired progressions, Goldbach's conjecture, and the infinitude of prime pairs},
+\href{https://arxiv.org/abs/1706.00317}{arXiv:1706.00317}, 2017.
+
+\bibitem{dirichlet}
+A. V. Sutherland, \emph{Dirichlet's theorem and primes in arithmetic progressions},
+MIT 18.785 lecture notes, 2021.
+\href{https://ocw.mit.edu/courses/18-785-number-theory-i-fall-2021/mit18_785f21_lec18.pdf}{Lecture 18}.
+
+\bibitem{fhbk}
+K. Ford, D. R. Heath-Brown and S. Konyagin,
+\emph{Large gaps between consecutive prime numbers containing perfect powers},
+in \emph{Analytic Number Theory}, Springer, 2015.
+\href{https://arxiv.org/abs/1411.6543}{arXiv:1411.6543}.
+
+\bibitem{maier}
+H. Maier and M. Th. Rassias,
+\emph{Large gaps between consecutive prime numbers containing perfect
+\(k\)-th powers of prime numbers},
+\href{https://arxiv.org/abs/1512.03936}{arXiv:1512.03936}, 2016.
+
+\bibitem{hb}
+D. R. Heath-Brown, \emph{A mean value estimate for real character sums},
+Acta Arithmetica \textbf{72} (1995), 235--275.
+\href{https://www.impan.pl/en/publishing-house/journals-and-series/acta-arithmetica/all/72/3/108575/a-mean-value-estimate-for-real-character-sums}{Journal record}.
+
+\bibitem{characters}
+T. Tao, \emph{Complex-analytic multiplicative number theory},
+UCLA 254A lecture notes, 2014.
+\href{https://terrytao.wordpress.com/2014/12/09/254a-notes-2-complex-analytic-multiplicative-number-theory/}{Notes 2}.
+
+\bibitem{sieve}
+T. Tao, \emph{Some sieve theory}, UCLA 254A lecture notes, 2015.
+\href{https://terrytao.wordpress.com/2015/01/21/254a-notes-4-some-sieve-theory/}{Notes 4}.
+
+\bibitem{pollack}
+P. Pollack, \emph{Bounds for the first several prime character nonresidues},
+Proc. Amer. Math. Soc. \textbf{144} (2016), 2815--2826.
+\href{https://arxiv.org/abs/1508.05035}{arXiv:1508.05035}.
+
+\bibitem{iwaniec}
+H. Iwaniec, \emph{On the problem of Jacobsthal},
+Demonstratio Mathematica \textbf{11} (1978), 225--231.
+\href{https://doi.org/10.1515/dema-1978-0121}{Journal record}.
+\bibitem{quadraticbound}
+OpenAI, \emph{A quadratic bound for Jacobsthal's function},
+preprint, 2026.
+\href{https://github.com/openai/math/blob/main/preprints/A-quadratic-bound-for-Jacobsthals-function-September-25-2026/paper.pdf}{Manuscript}.
+\end{thebibliography}
+\end{document}
