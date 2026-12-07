@@ -1,7 +1,20 @@
 module
 
+public import LegendreConjecture.Basic
+public import LegendreConjecture.IntervalSieve
+public import LegendreConjecture.BlockSieve
+public import LegendreConjecture.TangentSieve
+public import LegendreConjecture.FoldedDivisors
+public import LegendreConjecture.SquarefreeFold
+public import LegendreConjecture.FoldedProfiles
+public import LegendreConjecture.IntervalFourier
+public import LegendreConjecture.PrimeCounts
+public import LegendreConjecture.GapPacking
+public import LegendreConjecture.SquareIntervalUpper
+public import LegendreConjecture.PrimePowers
 public import LegendreConjecture.LegendreSidon
 public import LegendreConjecture.HyperbolaForest
+public import LegendreConjecture.RowGeometry
 public import LegendreConjecture.ZetaPrimeTrap
 public import LegendreConjecture.ExponentPairs
 public import LegendreConjecture.Fourier.PolyCert

@@ -70,11 +70,48 @@ Across 8 waves of analytic, combinatorial, spectral, algebraic, graph-theoretic,
 |---|---|---|
 | **Single-test-function RH explicit formula (`C^+(A)`)** | $\limsup \frac{p_{n+1}-p_n}{\sqrt{p_n}\log p_n} \le 0.82398$ (this repo) | CMS §4.5 dual bound $\mathcal{C}^+(A) \le \mathcal{C}^+(1) = 2$ imposes a hard method floor of $0.5\sqrt{x}\log x$ — still losing by $\log x$ to Legendre! |
 | **Zero-density / Hilbert $L^2$ / Gallagher bootstrap** | Exact Gallagher constant $\kappa_2^{\mathrm{Gall}}(T) = 2T$ | $L^2$ Gallagher bound is 100% logically equivalent to the CMS $L^\infty$ bound ($0.0000$ gain); Montgomery–Vaughan Hilbert inequality is *strictly worse* ($\kappa_2^{\mathrm{MV}} = 3.039\,T$ on real zeros, $4.000\,T$ on AH) due to small zero gaps. |
-| **Direct 4th moment $M_4(X, \alpha\sqrt{X}) < c_0 X^{5/2}$** | Sharp $c_0^* = \frac{8192}{3125} = 2.62144$ ($\alpha^* = 1.6$); $c_0^* = 3.99549$ with BT | **Cannot shave even $(\log X)^{0.01}$ off RH's $X^{5/2}(\log X)^4$ without refuting AH!** A single global sequence obeying RH + exact RvM + exact Montgomery pair correlation ($|\alpha| \le 1$) achieves $M_4(X, \sqrt{X}) \ge \frac{1}{16} X^{5/2}(\log X)^4$. Both $\Lambda = \Lambda_R + (\Lambda - \Lambda_R)$ splitting ($R < X^{1/4}$) and $\ell^2$-decoupling fail completely. |
+| **Direct 4th moment $M_4(X, \alpha\sqrt{X}) < c_0 X^{5/2}$** | Sharp $c_0^* = \frac{8192}{3125} = 2.62144$ ($\alpha^* = 1.6$); $c_0^* = 3.99549$ with BT | For the actual Chebyshev function, the RH second-moment bound and the arithmetic upper bound $|\psi(x+h)-\psi(x)-h|\ll h$ already give $M_4\ll X^{5/2}\log^2 X$ on $X\le x\le 2X$, for $h\asymp\sqrt X$. Two logarithms and the leading constant still separate this estimate from the single-gap threshold. [Goldston–Yang, Lemma 6](https://arxiv.org/pdf/1601.06902#page=6) |
 | **Hyperbola star-forest incidence & rough sieve** | Allowed composite multiplier $1.2606\times$ (trivial sieve) $\to 1.4114\times$ (Liu–Wu $D = n^{4/3}$) | **Adversarial Cofactor Barrier:** $|B_0| \sim 2\ln(1/\theta)n \ll \frac{n^{2-\theta}}{\log n}$, so no cardinality-only incidence/Turán/sum-product bound can rule out empty $I_n$. Even at full Elliott–Halberstam ($D = n^2$), the Buchstab DDE locks $U_{\mathrm{star}}(\theta; 2) \equiv L(\theta; 2)$ identically (**Selberg parity wall**). |
 | **Multiplicative functions $g_\alpha(m) = S_n(m)^{-\alpha}$ & MR** | Exact variance $= \zeta(7)\operatorname{Var}(\pi)$ | $92.4\%$ of $g_3$'s mass sits on primes (zero factors $\le n$, killing Matomäki–Radziwiłł Ramaré factorization); even with the exact $L^2$ variance oracle, Chebyshev's exceptional set $|E| \le 0.7211\,n\log n$ misses pointwise Legendre ($|E| < n$) by exactly $\log n$. |
 | **Algebraic, $p$-adic, elliptic, & 2D Gaussian-annulus** | $L^k$ filters $(\varphi/m)^k$, Hurwitz $H(4q-t^2)$, $\binom{n^2+2n}{2n}$, $\mathrm{lcm}(I_n)$, $x^2+Dy^2$ | $(\varphi/m)^k$ is an exact Eratosthenes sieve; Hurwitz measure *suppresses* primes ($0.506\times$–$0.560\times$); rough composites swallow $86\%+$ of $\log\mathrm{lcm}(I_n)$; 2D Gaussian-annulus lattice error **degrades** level of distribution from $x^{1/2}$ to $x^{1/3}$. |
 | **Spectral divisibility, coprimality, & Boolean/entropy** | Exact perfection $\omega = \vartheta(\overline{G}) = \chi$ on $\Gamma_{\mathrm{cop}}(I_n)$; desert LP | Explicit 111-digit Quadratic Jacobsthal prime-free witness $M$ matches all global spectra, traces, Hoffman/Turán bounds, and Tier 0–3 Desert LPs ($\min |Z| = 0$). **Two-Scale CRT Chasm:** $|\Phi_n^{-1}(1)| \ge e^{(1-o(1))n}$ ($>10^{1083}$ at $n=5000$), so product-space hypercontractivity/KKL cannot distinguish the $N$-point real curve $n \mapsto (n^2 \bmod p)$. |
+
+The fourth-moment estimate uses the arithmetic size of a prime increment. Brun–Titchmarsh bounds the contribution of primes to $\psi(x+h)-\psi(x)$ by $O(h)$ for $x\asymp X$ and $h\asymp\sqrt X$. For each exponent $j\ge2$, consecutive $j$-th powers in this range are separated by at least $2\sqrt X$, so proper prime powers contribute $O(\log^2 X)$. Write $E_h(x)=\psi(x+h)-\psi(x)-h$. The inequality $|E_h|^4\ll h^2|E_h|^2$ and the RH bound $\int_X^{2X}|E_h(x)|^2\,dx\ll Xh\log^2(4X/h)$ give the entry in the table. A construction using only constraints on zero ordinates must also respect this arithmetic estimate to yield a lower bound for the fourth moment of the actual prime measure. [Goldston–Yang, formula (6.4)](https://arxiv.org/pdf/1601.06902#page=6)
+
+#### A necessary constant for the medium-prime sieve
+
+Let $S_2(n)$ count prime pairs $(p,q)$ with $n^{2/3}<p\le n/2$ and $n^2<pq<(n+1)^2$. Any eventual upper bound $S_2(n)\le Cn/\log n$ requires $C\ge\log 2$. In particular, the coefficient $0.63$ in Laic's proposed proof fails for arbitrarily large $n$. [Laic, §3.2](https://doi.org/10.5281/zenodo.18470365)
+
+To see this, write $D_N=\sum_{N\le n<2N}S_2(n)$ and, for fixed positive $a,b$ with $b\le1$, put
+
+$$
+T_N(a,b)=\sum_{\substack{aN^{2/3}<p\le bN\\p\ \mathrm{prime}}}
+\left(\pi(4N^2/p)-\pi(N^2/p)\right).
+$$
+
+Each pair in this sum has $q>N^2/p\ge p$, so its product lies strictly between consecutive squares for exactly one $n\in[N,2N)$. The allowed range of $p$ for that $n$ contains $((2N)^{2/3},N/2]$ and lies inside $(N^{2/3},N]$. Thus $T_N(2^{2/3},1/2)\le D_N\le T_N(1,1)$.
+
+The prime number theorem gives $\pi(4y)-\pi(y)=(3+o(1))y/\log y$ uniformly for $y\ge N$. Write $A=aN^{2/3}$ and $B=bN$. Applying the prime number theorem again by partial summation to the decreasing weight $1/(t\log(N^2/t))$ gives
+
+$$
+T_N(a,b)\sim 3N^2\int_A^B\frac{dt}{t\log t\log(N^2/t)}
+\sim \frac{3N^2}{\log N}\int_{2/3}^1\frac{du}{u(2-u)}
+=\frac{3\log 2}{2}\frac{N^2}{\log N}.
+$$
+
+Here $u=\log t/\log N$. Both bounds on $D_N$ have the same leading term. Since $\sum_{N\le n<2N} n/\log n\sim 3N^2/(2\log N)$, the ratio of the two block sums tends to $\log 2$.
+
+For the remaining semiprimes with $p>n/2$, the Lean bound counts at most one pair per smaller prime plus one per twin-cofactor pair. Independently, the standard lower linear-sieve function vanishes for $s\le2$, which includes the parameter used for the first sieve in Laic's §2.2. A proof by this decomposition still needs a lower bound for survivors in each individual square interval. [Lean counting bound](../LegendreConjecture/HyperbolaForest.lean) · [Tao, Theorem 2](https://terrytao.wordpress.com/2015/01/29/254a-supplement-5-the-linear-sieve-and-chens-theorem-optional/)
+
+#### What one empty square interval would imply
+
+Put $X=n^2$. For every $x\in[X,X+n]$ the interval $(x,x+\sqrt{x}]$ lies inside $(n^2,(n+1)^2)$. If the square interval contained no prime, its total von Mangoldt weight would be $O(\log X\log\log X)$ by the bound on proper powers. Thus for all sufficiently large such $n$, every one of these starting points would belong to the exceptional set $\mathcal E_{1/2}(X,1/2)$ of Gafni and Tao. One exception to Legendre would give an exceptional set of measure at least $\sqrt X$. [Prime-power bound](../LegendreConjecture/PrimePowers.lean) · [Gafni and Tao, Definition 1.1](https://arxiv.org/html/2505.24017v1#S1.Thmdefinition1)
+
+At $\theta=\sigma=1/2$, their values $A(1/2)=2$ and $A^*(1/2)=6$ give $\mu_{2,1/2}(1/2)=\mu_{4,1/2}(1/2)=1/2$. This $\sigma$ is included in the supremum of Theorem 1.3. A strict exponent saving below $1/2$ would exclude all sufficiently large empty square intervals. The upper-bound formula itself cannot deliver that saving, even with improved estimates for zeros to the right of the critical line. [Gafni and Tao, Theorem 1.3](https://arxiv.org/html/2505.24017v1#S1.Thmtheorem3)
+
+An exact repetition of the divisibility pattern also cannot produce a second nearby starting square. Take any positive modulus $P$ such that every integer in $(n^2,(n+1)^2)$ shares a prime factor with $P$. For $n\ge817$, Lean proves $P>4n^2$. All squares $k^2$ with $0\le k\le2n$ are therefore distinct modulo $P$. Distinct patterns of divisors at other bases remain possible. [Covering-modulus bound](../LegendreConjecture/IntervalSieve.lean)
+
+Allowing some offsets to survive also has a quantitative cost. Fix $C>0$ and let $P\le n^C$ be squarefree with $k$ prime factors. The $j$th factor is at least $j+1$, so $P\ge(k+1)!$ and $\prod_{p\mid P}(1-1/p)\ge1/(k+1)$. The factorial bound gives $k=o(\log n)$ uniformly in $P$. Inclusion–exclusion therefore leaves at least $2n/(k+1)-2^k$ offsets coprime to $P$, whose ratio to $n/\log n$ tends uniformly to infinity. These offsets require arithmetic information beyond divisibility by primes in $P$ before they can be counted as composite. [Finite inclusion–exclusion bound](../LegendreConjecture/IntervalSieve.lean)
 
 ### 3.2 Obstructions Blocking a Refutation of the Alternative Hypothesis (AH)
 

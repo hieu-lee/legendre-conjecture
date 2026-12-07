@@ -2,7 +2,23 @@
 
 Machine-verified Lean 4 (`v4.36.0`, Mathlib `v4.36.0`) formalizations, pure directed-rounding `mpmath.iv` certification scripts, and research write-ups on Legendre intervals $I_n = (n^2, (n+1)^2)$, short-interval Brun–Titchmarsh sieves, extremal Fourier prime-gap records on RH/GRH, and the $\zeta'(s)$ small-gap trap.
 
-Every Lean 4 module builds cleanly with **0 errors**, **0 warnings**, **0 `sorry`**, **0 `admit`**, **0 `native_decide`**, and **0 custom axioms**, verified by **27 `#guard_msgs in #print axioms` guards** confirming dependence exclusively on standard Lean axioms (`[propext, Classical.choice, Quot.sound]` or subsets thereof).
+The Lean sources build without warnings and use no proof placeholders, native decision proofs, or custom axioms. The build checks the axiom dependencies of the headline theorems with `#guard_msgs` and `#print axioms`.
+
+## Legendre's conjecture
+
+`LegendreConjecture : Prop` states that for every natural number $n \ge 1$ there is a prime $p$ with $n^2 < p < (n+1)^2$. The universal claim remains open. [Formal Conjectures statement](https://github.com/google-deepmind/formal-conjectures/blob/main/FormalConjectures/Wikipedia/LegendreConjecture.lean)
+
+- **Finite verification.** Lean's kernel proves every case $1 \le n \le 1024$ by finding an integer in the interval coprime to $n!$. In this interval that condition is equivalent to primality. [Basic.lean](LegendreConjecture/Basic.lean)
+- **A computable lower bound in each interval.** An odd-order inclusion–exclusion sum for the primes through $n/2$, minus a count of surviving factor pairs, bounds the prime count from below for $n\ge7$. Lean checks the bound and the finite error from truncation. Positivity for every $n$ remains open. [TangentSieve.lean](LegendreConjecture/TangentSieve.lean) · [Argument and computation](docs/04-tangent-sieve.md)
+- **Consecutive primes.** The conjecture is equivalent to $\lfloor\sqrt{p_{k+1}}\rfloor \le \lfloor\sqrt{p_k}\rfloor+1$ for every pair of consecutive primes. It is also equivalent to $\pi(n^2)<\pi((n+1)^2)$ for every $n\ge1$. [Basic.lean](LegendreConjecture/Basic.lean)
+- **Exact sieve for each interval.** Möbius inversion gives the prime count as $M_n+R_n$, where $M_n=2n\prod_{p\le n}(1-1/p)$ and $R_n$ is an explicit signed sum of endpoint remainders. The open step is to prove $R_n>-M_n$ for every $n>1024$. [IntervalSieve.lean](LegendreConjecture/IntervalSieve.lean)
+- **Dependence on the starting square.** Fourier inversion gives the exact prime count using the principal Dirichlet character modulo the primorial. Translating the sieve changes its Fourier phases and preserves every coefficient's magnitude. For large $n$, some translates have $2n$ consecutive integers each divisible by a prime at most $n$, so a lower bound based only on those magnitudes cannot suffice. [IntervalFourier.lean](LegendreConjecture/IntervalFourier.lean) · [Ford, Green, Konyagin, Maynard and Tao, Definition 1 and (1.1)](https://ford126.web.illinois.edu/wwwpapers/primegaps2.pdf#page=3)
+- **Almost primes in every interval.** Lean proves that for every $n\ge1$, some $m\in I_n$ has least prime factor greater than $n^{1/48}$ and at most 95 prime factors counted with multiplicity. For every fixed $c<1$ and every sufficiently large $n$, more than $cn/\log n$ distinct squarefree $m\in I_n$ satisfy that least-factor bound. The formal bound of 95 uses an elementary block sieve. Campbell's 2026 preprint proves the stronger count of three for at least one integer in every interval. [Block sieve in Lean](LegendreConjecture/BlockSieve.lean) · [Campbell, Theorem 1.1](https://arxiv.org/html/2603.10356v2#S1.Thmtheorem1)
+- **Folded divisor sums.** Lean separates the prime contribution from the signed composite contribution. The written argument gives total squarefree weight $2n+o(n)$ in each interval and derives a sufficient upper bound for the remaining composite contribution. Lean also proves that integrating over all cutoffs cancels every product with three or more distinct prime factors and yields an exact comparison with the Dirichlet convolution of the von Mangoldt function with itself. [Prime criterion](LegendreConjecture/SquarefreeFold.lean) · [Cutoff profiles](LegendreConjecture/FoldedProfiles.lean) · [Squarefree first moment](docs/05-squarefree-fold-and-semiprimes.md)
+- **A prime near the square root as a factor.** A written application of the Robert–Sargos exponential-sum estimate and the linear sieve gives $\gg n/\log^2 n$ squarefree $kq\in I_n$ for each sufficiently large $n$, with $n<q\le2n$ prime and $\Omega(k)\le6$. The same discrepancy estimate bounds the contribution of semiprimes with two large factors. [Derivation and test against the prime lower bound](docs/07-prime-factors-in-the-square-strip.md)
+- **Overlapping factor rows.** Four failed overlaps near $\sqrt{m}$ force three distinct nearby square multiples. Lean checks this implication and the Pell recurrence attaining three failures infinitely often. A published height bound then limits the number of failures to three in a growing strip near every sufficiently large square. [RowGeometry.lean](LegendreConjecture/RowGeometry.lean) · [Height argument](docs/06-square-interval-row-geometry.md)
+- **Prime counts and consecutive runs.** For $b\ge0$, $r>0$ and $b+16r<3/2$, Lean proves that more than $rN$ of the indices in $[N,2N)$ have at least $bN/\log N$ primes between their squares, for every sufficiently large $N$. A second Lean theorem charges the full width of each empty interval to its enclosing prime gap. Järviniemi's gap estimate then gives a run of $\gg_\epsilon N^{0.86-\epsilon}$ consecutive nonempty intervals in every sufficiently large dyadic block. [Prime-count estimates](LegendreConjecture/SquareIntervalUpper.lean) · [Finite gap and run inequalities](LegendreConjecture/GapPacking.lean) · [Järviniemi, Theorem 1.1](https://arxiv.org/html/2212.10965v2#S1.Thmtheorem1)
+- **Contribution of higher prime powers.** Put $B=n^2+2n$. Each odd prime exponent $r$ contributes at most one proper power to the interval. Their total von Mangoldt weight is at most $\log B\sum_{3\le r\le\lfloor\log_2 B\rfloor,\ r\;\mathrm{prime}}1/r$. An increase of Chebyshev's $\psi$ exceeding this bound forces a prime in that interval. [PrimePowers.lean](LegendreConjecture/PrimePowers.lean)
 
 ---
 
@@ -27,6 +43,7 @@ The analytical argument in `docs/02-zeta-prime-small-gap-trap.md` shows that, as
 Formalized in `LegendreConjecture/LegendreSidon.lean` and `LegendreConjecture/HyperbolaForest.lean`:
 - **Multiplicative Sidon & $C_4$-freeness:** $a b = c d$ on $I_n \implies \{a, b\} = \{c, d\}$ (sharp: fails on $[n^2, (n+1)^2]$), plus exact divisor-hyperbola identity in terms of $H_n$ and fractional-part discrepancies.
 - **Hyperbola Caterpillar Forest (girth $= \infty$):** $\mathcal{H}_n = \{(a,b) : 2 \le a \le b,\; ab \in I_n\}$ is 100% acyclic (`(hyperbolaGraph n).IsAcyclic`) for every $n \ge 1$, and restricts on semiprimes ($n \ge 4$) to a disjoint union of stars.
+- **Semiprimes with both factors above $n/2$.** For $n\ge4$, the number of prime pairs $n/2<p\le q$ with $pq\in I_n$ is at most the number of primes in $(n/2,n]$ plus the number of twin pairs $(q,q+2)$ with $n<q\le2n$. At $n=10^6$, both $501121\cdot1995527$ and $501121\cdot1995529$ lie in $I_n$. [HyperbolaForest.lean](LegendreConjecture/HyperbolaForest.lean)
 - **Infinite-Order Multiplicative Independence:** Both $\mathbb{P}_2(I_n) = \{m \in I_n : \Omega(m) \le 2\}$ and the $n^{2/3}$-rough set $R_{n^{2/3}}(I_n)$ are multiplicatively independent over $\mathbb{Z}$ (hence $k$-fold Sidon for every $k \ge 1$).
 
 ---
@@ -40,6 +57,11 @@ Formalized in `LegendreConjecture/LegendreSidon.lean` and `LegendreConjecture/Hy
 ├── lake-manifest.json                          # Pinned Mathlib v4.36.0
 ├── LegendreConjecture.lean                     # Root umbrella module
 ├── LegendreConjecture/
+│   ├── Basic.lean                              # Conjecture, equivalent criteria, sieve bounds and finite proof
+│   ├── IntervalSieve.lean                      # Exact Möbius sieve for a single square interval
+│   ├── IntervalFourier.lean                    # Fourier expansion at the square starting point
+│   ├── PrimeCounts.lean                        # Prime counts over blocks of consecutive-square intervals
+│   ├── PrimePowers.lean                        # Higher prime powers and the Chebyshev threshold in one interval
 │   ├── LegendreSidon.lean                      # Multiplicative Sidon, C_4-freeness, divisor-hyperbola
 │   ├── HyperbolaForest.lean                    # Caterpillar forest (acyclic), semiprime stars, Z-independence
 │   ├── ZetaPrimeTrap.lean                      # Uniform two-pole Poisson kernel trap & BGMM / DPC cutoffs
@@ -74,8 +96,9 @@ Formalized in `LegendreConjecture/LegendreSidon.lean` and `LegendreConjecture/Hy
 ### Build and Check All Lean 4 Proofs
 ```bash
 lake build
+lake env lean scripts/CheckAxioms.lean
 ```
-Builds `LegendreConjecture` and all 10 submodules, checking every proof and all 27 `#guard_msgs in #print axioms` guards.
+The build checks the library's axiom guards. The second command audits every project declaration imported by the library and reports any dependency beyond `propext`, `Classical.choice`, and `Quot.sound`.
 
 ### Run Python Symbolic & Pure `mpmath.iv` Certification Scripts
 All certification scripts default to read-only verification mode (leaving `scripts/data/*.json` untouched; pass `--write` to regenerate JSON artifacts). Required Python packages: `mpmath`, `sympy`, `scipy`, `numpy`.

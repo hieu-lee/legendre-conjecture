@@ -409,6 +409,70 @@ theorem semiprime_hyperbola_star_forest (n p₁ p₂ q : ℕ) (hn : 4 ≤ n)
   · exfalso; exact hcontra p₁ p₂ hp₁ hp₂ h12 h1 h2
   · exfalso; exact hcontra p₂ p₁ hp₂ hp₁ h21 h2 h1
 
+/-- If a prime above half the square root has two distinct prime cofactors in the interval,
+those cofactors must be twin primes. -/
+theorem prime_cofactors_eq_add_two {n p a b : ℕ} (hn : 4 ≤ n) (hp : n < 2 * p)
+    (ha : a.Prime) (hb : b.Prime) (hpa : InHyperbola n p a) (hpb : InHyperbola n p b)
+    (hab : a < b) : b = a + 2 := by
+  have hna := (inHyperbola_bipartite hpa).2
+  have hsmall : b < a + 4 := by
+    by_contra! h
+    have := Nat.mul_le_mul_left p h
+    nlinarith only [this, hpa.2.2.1, hpb.2.2.2, hp]
+  have hao := ha.odd_of_ne_two (by omega)
+  have hbo := hb.odd_of_ne_two (by omega)
+  obtain ⟨i, hi⟩ := hao
+  obtain ⟨j, hj⟩ := hbo
+  omega
+
+/-- Both twin cofactors occur for the same prime in the interval above `(10^6)^2`. -/
+example : (501121 : ℕ).Prime ∧ 10 ^ 6 < 2 * (501121 : ℕ) ∧
+    (1995527 : ℕ).Prime ∧ (1995529 : ℕ).Prime ∧
+    InHyperbola (10 ^ 6) 501121 1995527 ∧ InHyperbola (10 ^ 6) 501121 1995529 := by
+  norm_num [InHyperbola]
+
+/-- The number of prime pairs `p ≤ q` with `n / 2 < p` and product between consecutive
+squares is at most the number of possible smaller primes plus the number of twin-prime
+pairs whose smaller member lies in `(n, 2n]`. -/
+theorem card_prime_pairs_le_primes_add_twins {n : ℕ} (hn : 4 ≤ n) (s : Finset (ℕ × ℕ))
+    (hs : ∀ v ∈ s, n < 2 * v.1 ∧ v.1.Prime ∧ v.2.Prime ∧ InHyperbola n v.1 v.2) :
+    s.card ≤ #{p ∈ Ioc (n / 2) n | p.Prime} +
+      #{q ∈ Ioc n (2 * n) | q.Prime ∧ (q + 2).Prime} := by
+  -- Charge the smaller of two cofactors to its twin pair, and the last cofactor to `p`.
+  let f (v : ℕ × ℕ) : ℕ ⊕ ℕ := if (v.1, v.2 + 2) ∈ s then Sum.inr v.2 else Sum.inl v.1
+  rw [← card_disjSum]
+  apply card_le_card_of_injOn f
+  · rintro ⟨p, q⟩ hv
+    obtain ⟨hp, hpp, hqp, hprod⟩ := hs (p, q) hv
+    obtain ⟨hpn, hnq⟩ := inHyperbola_bipartite hprod
+    dsimp only [f]
+    split_ifs with ht
+    · obtain ⟨_, _, hqt, hprodt⟩ := hs (p, q + 2) ht
+      have hq : q ≤ 2 * n := by
+        by_contra! h
+        have hl := Nat.mul_le_mul (show n + 1 ≤ 2 * p by omega) (show 2 * (n + 1) ≤ q + 2 by omega)
+        nlinarith only [hl, hprodt.2.2.2]
+      exact inr_mem_disjSum.2 (mem_filter.2 ⟨mem_Ioc.2 ⟨hnq, hq⟩, hqp, hqt⟩)
+    · exact inl_mem_disjSum.2 (mem_filter.2 ⟨mem_Ioc.2 ⟨by omega, hpn⟩, hpp⟩)
+  · rintro ⟨p, a⟩ ha ⟨p', b⟩ hb he
+    obtain ⟨hp, hpp, hap, hpa⟩ := hs (p, a) ha
+    obtain ⟨hp', hpp', hbp, hpb⟩ := hs (p', b) hb
+    simp only [f] at he
+    split_ifs at he with hta htb htb
+    · have hab : a = b := Sum.inr.inj he
+      subst b
+      exact Prod.ext (semiprime_hyperbola_star_forest n p p' a hn hpp hpp' hpa hpb) rfl
+    · have hpeq : p = p' := Sum.inl.inj he
+      subst p'
+      by_cases hab : a = b
+      · subst b
+        rfl
+      rcases lt_or_gt_of_ne hab with h | h
+      · have ht := prime_cofactors_eq_add_two hn hp hap hbp hpa hpb h
+        exact (hta (ht ▸ hb)).elim
+      · have ht := prime_cofactors_eq_add_two hn hp hbp hap hpb hpa h
+        exact (htb (ht ▸ ha)).elim
+
 /-! ### Part 4: Theorem 4 — Multiplicative Independence of `ℙ₂(I_n)` & `R_{n^{2/3}}(I_n)` -/
 
 /-- `ℙ₂(I_n)`: primes and semiprimes (`Ω(m) ≤ 2`) in the open Legendre interval `(n², (n+1)²)`. -/
@@ -1092,6 +1156,11 @@ end HyperbolaForest
 /-- info: 'HyperbolaForest.semiprime_hyperbola_star_forest' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
 #print axioms HyperbolaForest.semiprime_hyperbola_star_forest
+
+/-- info: 'HyperbolaForest.card_prime_pairs_le_primes_add_twins' depends on axioms:
+    [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms HyperbolaForest.card_prime_pairs_le_primes_add_twins
 
 /-- info: 'HyperbolaForest.legendre_P2_multiplicatively_independent' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
