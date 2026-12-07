@@ -1,0 +1,656 @@
+\documentclass[11pt]{article}
+\usepackage{legendre-paper}
+\papernumber{15}
+\runningtitle{Bilinear Sieve Covariance \& Spectral Diagonalization}
+\leanmodule{LegendreConjecture.BilinearSieveCovariance}
+\reproscript{scripts/verify\_15\_bilinear\_covariance.py}
+\hypersetup{pdftitle={Bilinear Composite-Modulus Covariance, Prime-Power Tower, and Spectral Diagonalization of the Legendre Sieve}}
+
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\J}{\chi}
+\newcommand{\mean}{\mu_1}
+\newcommand{\code}[1]{\texttt{\small #1}}
+\tikzset{
+  sieve node/.style={draw=NavyBlue!48,fill=SoftBg,rounded corners=3pt,
+    align=center,minimum height=11mm,inner xsep=7pt,font=\small},
+  sieve mode/.style={sieve node,draw=TealAccent!70,fill=IntuitionBg},
+  sieve arrow/.style={-{Stealth[length=2mm]},thick,draw=NavyBlue!70}
+}
+
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+  {\small\bfseries\color{TealAccent} LEGENDRE CONJECTURE RESEARCH SERIES
+   \enspace\textbullet\enspace BREAKTHROUGH 15\par}
+  \vspace{7pt}
+  {\LARGE\bfseries\color{NavyBlue}
+   Bilinear Composite-Modulus Covariance,\\
+   Prime-Power Class-Number Tower, and\\
+   Orthogonal Spectral Diagonalization\\
+   of the Legendre Sieve\par}
+\end{center}
+\begin{keyresult}[Abstract]
+The covariance of two Legendre sieve discrepancies reduces to an inner product
+over their common residues. Its dimension is at most half the common modulus.
+At common moduli two and three, a single scalar controls the interaction, and
+Jacobi moments give that scalar for odd squarefree cofactors coprime to the
+common modulus. At odd prime
+powers, lifting a square through one digit yields the first moment, variance,
+and explicit cross-covariances. For a finite weighted sieve, reduced rational
+frequencies give an orthogonal decomposition with weights
+\(4\sin^2(\pi a/q)\).
+\end{keyresult}
+
+\section{Discrepancies in a Legendre interval}
+
+For \(d\geq 1\) and \(n\in\Z\), write \(x\bmod d\) for the least nonnegative
+residue of \(x\), and set
+\[
+ f_d(n)=\frac{n^2\bmod d}{d},
+ \qquad r_d(n)= f_d(n)-f_d(n+1).
+\]
+For \(d\geq 1\) and \(n\geq 0\), the number of multiples of \(d\) in \((n^2,(n+1)^2]\) is
+\((2n+1)/d+r_d(n)\), by subtracting the two floor functions.
+Each \(r_d\) has period \(d\) and mean zero by telescoping. For
+\(L=\lcm(d_1,d_2)\) define
+\[
+ \Cov_k(d_1,d_2)=\frac1L\sum_{n=0}^{L-1}r_{d_1}(n)r_{d_2}(n+k),
+ \qquad C_k(d)=\Cov_k(d,d),\qquad V(d)=C_0(d).
+\]
+An average over any positive multiple of \(L\) gives the same value.
+If \(d_1=1\) or \(d_2=1\), the covariance vanishes.
+
+\begin{intuitionbox}[Two ways to reduce a joint period]
+The CRT groups time indices by the common residue \(n\bmod \gcd(d_1,d_2)\).
+Fourier analysis groups the weighted sieve by the reduced frequency \(a/q\).
+The first grouping explains why only shared moduli interact. The second
+turns the entire quadratic form into a sum of squares.
+\end{intuitionbox}
+
+\clearpage
+\section{CRT factorization and rank}
+\label{sec:crt}
+
+For \(g,a\geq 1\), use the projection \(P_{g,a}\) from period \(ga\) to
+period \(g\):
+\[
+ (P_{g,a}F)(u)=\frac1a\sum_{t=0}^{a-1}F(u+gt),\qquad
+ A_{g,a}(u)=(P_{g,a}r_{ga})(u).
+\]
+The projection commutes with shifts because it averages the whole fiber.
+
+\begin{theorem}[CRT projection]\label{thm:crt}
+For \(\gcd(a,b)=1\) and every integer lag \(k\),
+\[
+ \Cov_k(ga,gb)=\frac1g\sum_{u=0}^{g-1} A_{g,a}(u)A_{g,b}(u+k).
+\]
+\end{theorem}
+\begin{proof}
+The least common period is \(gab\). Write \(n=u+gt\), with \(u<g\)
+and \(t<ab\). At fixed \(u\), the factors depend only on \(t\bmod a\)
+and \(t\bmod b\), respectively. CRT makes those two residues independent
+and uniform. The average of the product is the product of their averages.
+\end{proof}
+
+\begin{center}
+\begin{tikzpicture}[node distance=9mm and 11mm]
+\node[sieve node] (all) {\(n=u+gt\)\\\(0\leq u<g,\;0\leq t<ab\)};
+\node[sieve mode,below left=of all] (left) {\(t\bmod a\)\\\(A_{g,a}(u)\)};
+\node[sieve mode,below right=of all] (right) {\(t\bmod b\)\\\(A_{g,b}(u+k)\)};
+\node[sieve node,below=of all,yshift=-14mm] (product) {Multiply the fiber averages};
+\draw[sieve arrow] (all) -- (left);
+\draw[sieve arrow] (all) -- (right);
+\draw[sieve arrow] (left) -- (product);
+\draw[sieve arrow] (right) -- (product);
+\end{tikzpicture}
+\end{center}
+
+\begin{proposition}[Antisymmetry and dimension]\label{prop:rank}
+On \(0\leq u<g\), \(A_{g,a}(g-1-u)=-A_{g,a}(u)\).
+The matrix of projected pairings at fixed \(g\) and any lag has rank at most
+\(\lfloor g/2\rfloor\). For \(g=2,3\) the bound is attained by the family
+of all projections, since it includes \(a=1\).
+\end{proposition}
+\begin{proof}
+Evenness of \(f_d\) implies \(r_d(d-1-n)=-r_d(n)\).
+Reflecting \(n=u+gt\) also sends \(t\) to \(a-1-t\), a permutation of the
+fiber. There is one free real coordinate per two-point reflection orbit.
+A fixed point, present when \(g\) is odd, contributes zero.
+Every matrix of projected pairings factors through these coordinates on
+the left, even at nonzero lag. For \(g=2\) and \(g=3\), the vectors \(r_g\)
+are respectively \((-1,1)/2\) and \((-1,0,1)/3\).
+Their lag inner products with themselves are nonzero at every lag:
+for \(g=2\) the values are \(\pm1/4\), and for \(g=3\) they are
+\(2/27,-1/27,-1/27\). This proves attainment.
+\end{proof}
+The rank statement applies to the projected pairings, which agree with the
+original covariances on coprime cofactor pairs.
+
+\clearpage
+\section{Dyadic lift and the subinterval formula}
+\label{sec:projection}
+
+\begin{theorem}[Dyadic tower]\label{thm:dyadic}
+If \(d_1,d_2\) are odd, then
+\(\Cov_k(d_1,2d_2)=\tfrac12\Cov_k(d_1,d_2)\) for every \(k\).
+In particular \(\Cov_k(g,2g)=\tfrac12 C_k(g)\) for odd \(g\).
+\end{theorem}
+\begin{proof}
+For odd \(d\) the two lifts \(n,n+d\) have opposite parity, as do
+their squares. Their square residues modulo \(2d\) must be
+\(x,x+d\) in some order, where \(x=n^2\bmod d\). Thus
+\[
+ f_{2d}(n)+f_{2d}(n+d)=f_d(n)+\tfrac12,\qquad
+ r_{2d}(n)+r_{2d}(n+d)=r_d(n).
+\]
+Take \(L=\lcm(d_1,d_2)\), which is odd. The joint period after doubling is
+\(2L\), and \(L\equiv d_2\pmod{2d_2}\) since \(L/d_2\) is odd.
+Pairing the two summands at \(n,n+L\) preserves the first factor and
+replaces the sum of the two second factors by \(r_{d_2}(n+k)\).
+\end{proof}
+
+For odd \(e\), put \(\J_e(x)=\leg{x}{e}\), the Jacobi symbol, and define
+\[
+   H(e)=-\frac1e\sum_{x=1}^{e-1} x\J_e(x).
+\]
+For odd squarefree \(e>1\), \(\J_e\) is a product of nontrivial Legendre
+characters. CRT gives \(\sum_{x=0}^{e-1}\J_e(x)=0\), and
+\(\J_e(-1)=(-1)^{(e-1)/2}\). These elementary properties suffice for the
+covariance identities. For squarefree \(e\equiv3\pmod4\) the normalization
+is the usual \(h(-e)\) when \(e>3\), and \(H(3)=1/3\).
+
+\begin{theorem}[Subinterval projection]\label{thm:project}
+Let \(m\) be odd and squarefree with \(\gcd(g,m)=1\).
+For \(x=u^2\bmod g\) and \(c=g^{-1}x\bmod m\),
+\[
+ (P_{g,m} f_{gm})(u)-(P_{g,m} f_{gm})(0)
+   =\frac{x}{gm}+
+    \frac1m\sum_{\substack{e\mid m\\e>1}}\J_e(g)
+                 \sum_{j=0}^{c-1}\J_e(j).
+\]
+Use \(c=0\) when \(m=1\). For prime \(m=q\), the divisor sum has just
+the Legendre character modulo \(q\).
+\end{theorem}
+\begin{proof}
+In the fiber the residues of \(n\) modulo \(m\) run over all \(y\bmod m\).
+The square residue modulo \(gm\) is \(x+g[(g^{-1}y^2-c)\bmod m]\).
+For a fixed \(y\), increasing \(c\) by one decreases the bracket by one,
+except at \(g^{-1}y^2\equiv c\pmod m\), when it increases by \(m-1\).
+The number of exceptions is \(\prod_{p\mid m}(1+\J_p(gc))=
+\sum_{e\mid m}\J_e(g)\J_e(c)\), by CRT and the prime root count.
+The \(e=1\) term cancels the average of the \(-1\) increments.
+Sum the remaining increments from \(0\) to \(c-1\).
+\end{proof}
+
+\clearpage
+\section{Class-number law at base two}
+\label{sec:two}
+
+For odd squarefree \(m\), set \(B_2(m)=4\Cov_0(2,2m)\). Then
+\begin{equation}
+ B_2(m)=\frac1m\left[1+2
+   \sum_{\substack{e\mid m\\e\equiv3\ (4)}}
+       \J_e(2)\bigl(2-\J_e(2)\bigr)H(e)\right].
+ \label{eq:b2}
+\end{equation}
+To see this, write \(F=P_{2,m}f_{2m}\) and \(s=F(1)-F(0)\).
+The projected discrepancy is \((-s,s)\), so the covariance is \(s/2\).
+In \cref{thm:project}, \(x=1\). For \(m>1\) the cutoff is
+\(c=(m+1)/2\). For every \(e>1\) dividing \(m\), the remainder of \(c\)
+modulo \(e\) is \((e+1)/2\). Whole character periods vanish.
+It remains to evaluate
+\[
+ S=\sum_{1\leq x<e/2}\J_e(x),\qquad
+ T=\sum_{x=1}^{e-1}x\J_e(x),\qquad \varepsilon=\J_e(2).
+\]
+If \(\J_e\) is even, reflection makes the two half sums equal and
+their total is zero, so \(S=0\). If it is odd, the upper half has sum
+\(-S\). Multiplication by two permutes the residues, giving
+\[
+ \varepsilon T
+ =\sum_{x=1}^{e-1}(2x\bmod e)\J_e(x)
+ =2T-e\sum_{x>e/2}\J_e(x)=2T+eS .
+\]
+Thus \(S=(2-\varepsilon)H(e)\), and substituting in
+\cref{thm:project} gives \eqref{eq:b2}. For \(m=1\) the sum is empty
+and \(B_2(1)=1\).
+
+For an odd prime \(q\), the supplementary law at two gives
+\[
+  \Cov_0(2,2q)=\frac1{4q}
+  \begin{cases}
+     1, & q\equiv1\pmod4,\\
+     1-6H(q), & q\equiv3\pmod8,\\
+     1+2H(q), & q\equiv7\pmod8.
+  \end{cases}
+\]
+The branch \(q=3\) gives \(-1/12\) with the elementary value \(H(3)=1/3\).
+
+\subsection{Rank-one lag kernel}
+For any positive \(a,b\) with \(\gcd(a,b)=1\), the projections onto base
+two are \(B_2(a)r_2\) and \(B_2(b)r_2\), with \(B_2\) here defined by
+the covariance itself. The vector \(r_2\) changes sign at each shift.
+Consequently
+\[
+ \Cov_k(2a,2b)=4(-1)^k\Cov_0(2,2a)\Cov_0(2,2b).
+\]
+At base three, the same argument gives
+\[
+ \Cov_k(3a,3b)=
+ \frac{C_k(3)}{V(3)^2}\Cov_0(3,3a)\Cov_0(3,3b).
+\]
+Neither argument needs squarefreeness. That hypothesis enters when the
+scalars are evaluated by character sums.
+
+\clearpage
+\section{Class-number law at base three}
+\label{sec:three}
+
+Let \(m\) be odd, squarefree and coprime to \(3\). Then
+\begin{equation}
+ \Cov_0(3,3m)=\frac{2}{27m}\left[1+
+       \sum_{\substack{e\mid m\\e>1}}\alpha_3(e)\right],
+ \qquad
+ \alpha_3(e)=
+ \begin{cases}
+ -\tfrac32 H(3e), & e\equiv1\pmod4,\\
+ -6H(e), & e\equiv7\pmod{12},\\
+ 3H(e), & e\equiv11\pmod{12}.
+ \end{cases}
+ \label{eq:three}
+\end{equation}
+In the first branch \(3e\) is odd and squarefree, and the Jacobi
+character modulo \(3e\) gives the moment of discriminant \(-3e\).
+For prime \(m=q\ne3\), the sum is the single term \(\alpha_3(q)\).
+
+\begin{proof}
+For \(F=P_{3,m}f_{3m}\) one has \(F(1)=F(2)\) by reflection.
+Hence \(\Cov_0(3,3m)=2(F(1)-F(0))/9\).
+In \cref{thm:project}, \(x=1\) and the inverse of \(3\) reduces to the
+inverse \(c_e\) modulo each \(e>1\) dividing \(m\).
+Thus the divisor coefficient is \(3\J_e(3)\sum_{0\leq x<c_e}\J_e(x)\).
+The cutoff \(c_e\) is \((2e+1)/3\) if \(e\equiv1\pmod3\) and
+\((e+1)/3\) otherwise. Write \(S_j\) for the sum of \(\J_e(x)\) on
+\(j e/3\leq x<(j+1)e/3\), \(j=0,1,2\), and write
+\(\varepsilon=\J_e(3)\).
+
+If the character is odd, reflection gives \(S_2=-S_0\) and \(S_1=0\),
+so either cutoff yields \(S_0\). With \(T=-eH(e)\), multiplication
+by three yields \(\varepsilon T=3T-e(S_1+2S_2)=3T+2eS_0\).
+Thus \(3\varepsilon S_0=\frac32\varepsilon(3-\varepsilon)H(e)\).
+Quadratic reciprocity gives \(\varepsilon=-1\) for \(e\equiv7\pmod{12}\)
+and \(+1\) for \(e\equiv11\pmod{12}\).
+
+If the character is even, \(S_2=S_0\) and \(S_1=-2S_0\).
+The same reciprocity law gives \(\varepsilon=1\) when \(e\equiv1\pmod3\)
+and \(-1\) when \(e\equiv2\pmod3\). In either case
+\(\varepsilon\sum_{x<c_e}\J_e(x)=-S_0\).
+To evaluate \(H(3e)\), group the weighted character sum modulo \(3e\)
+in triples \(x=r,r+e,r+2e\). If \(e\equiv1\pmod3\), the weighted
+sum over a triple, after factoring out \(\J_e(r)\), is
+\(e(3\mathbf1_{r\equiv2\ (3)}-1)\). If \(e\equiv2\pmod3\), it is
+\(e(1-3\mathbf1_{r\equiv1\ (3)})\).
+In both cases the indicated residue class consists of
+\(r=3x\bmod e\) with \(x\) in the middle third. Since
+\(\J_e(r)=\varepsilon\J_e(x)\), the total weighted sum is
+\(3e S_1=-6eS_0\) in both cases. This gives \(H(3e)=2S_0\)
+and the first branch of \eqref{eq:three}.
+\end{proof}
+
+\begin{center}
+\begin{tabular}{rcccccc}
+\toprule
+\(m\)& \(1\)& \(5\)& \(7\)& \(11\)& \(35\)& \(65\)\\
+\midrule
+\(\Cov_0(2,2m)\)& \(1/4\)& \(1/20\)& \(3/28\)& \(-5/44\)& \(-9/140\)& \(1/260\)\\
+\(\Cov_0(3,3m)\)& \(2/27\)& \(-4/135\)& \(-10/189\)& \(8/297\)& \(-4/945\)& \(-28/1755\)\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\clearpage
+\section{First moments across the prime-power tower}
+\label{sec:mean}
+
+Fix an odd prime \(p\). Define \(W_p=H(p)\) for \(p\equiv3\pmod4\)
+and \(W_p=0\) for \(p\equiv1\pmod4\). For \(m\geq0\), set
+\(M_m=\mean(p^m)=p^{-m}\sum_{n<p^m}f_{p^m}(n)\).
+
+\begin{lemma}[A unit fiber contains each square lift once]\label{lem:unit}
+Let \(1\leq a\leq b\) and \(p\nmid u\). As \(n\) ranges over
+\(n\equiv u\pmod{p^a}\) modulo \(p^b\), the squares run exactly once
+over the residues \(n^2\equiv u^2\pmod{p^a}\) modulo \(p^b\).
+\end{lemma}
+\begin{proof}
+There are \(p^{b-a}\) residues in each of the two fibers. If two squares
+agree modulo \(p^b\), then \(p^b\mid(n-n')(n+n')\).
+The second factor is coprime to \(p\) because it is congruent to
+\(2u\pmod p\). Hence \(p^b\mid n-n'\). This proves injectivity and
+therefore bijectivity. The average fractional square is consequently
+\begin{equation}
+  p^{a-b}f_{p^a}(u)+\frac{1-p^{a-b}}2.
+  \label{eq:unitaverage}
+\end{equation}
+\end{proof}
+
+\begin{theorem}[Closed first moment]\label{thm:mean}
+For \(m\geq0\) and \(c=\lfloor(m+1)/2\rfloor\),
+\[
+ M_m=\frac{1-p^{-c}}2-W_p\frac{p^c-1}{p^m(p-1)} .
+\]
+\end{theorem}
+\begin{proof}
+The prime root count gives
+\(\sum_{x<p}(x^2\bmod p)=\sum_{y<p}y(1+\J_p(y))
+=p(p-1)/2-pW_p\).
+For \(p\equiv1\pmod4\), the character moment vanishes by pairing
+\(y,p-y\) and using the complete character sum zero. This proves
+\(M_1=(p-1)/(2p)-W_p/p\), and \(M_0=0\) by definition.
+
+For \(m\geq2\), average \eqref{eq:unitaverage} with \(a=1,b=m\)
+over the \(p-1\) nonzero base residues. Their contribution is
+\((p-1)/(2p)-W_p/p^m\).
+The zero base residue is \(n=pt\), and then
+\(f_{p^m}(pt)=f_{p^{m-2}}(t)\).
+There are \(p\) full periods of this last function in the fiber,
+so its contribution is \(M_{m-2}/p\). Therefore
+\[
+ M_m=\frac{p-1}{2p}-\frac{W_p}{p^m}+\frac{M_{m-2}}p .
+\]
+Iterating gives
+\(\sum_{j=0}^{c-1}p^{-j}\frac{p-1}{2p}
+-W_p\sum_{j=0}^{c-1}p^{j-m}\), including the \(M_1\) term for odd \(m\).
+Both sums are geometric and yield the formula.
+\end{proof}
+
+\clearpage
+\section{Variance and cross-covariance in the tower}
+\label{sec:variance}
+
+\begin{proposition}[Variance of every odd prime power]\label{prop:variance}
+For \(d=p^m\), \(m\geq1\), put \(J_d=3d+1\) if \(d\equiv1\pmod4\)
+and \(J_d=d+1\) if \(d\equiv3\pmod4\). Then
+\[
+ V(d)=\frac{d^2-1}{6d^2}+\frac{J_d}{2d^2}-\frac{4M_m}{d},
+\]
+where \cref{thm:mean} gives \(M_m\).
+\end{proposition}
+\begin{proof}
+For any odd \(d\geq3\), let \(a_n=n^2\bmod d\) and \(h=(d-1)/2\).
+Reflection gives \(d^3V(d)=2\sum_{n<h}(a_{n+1}-a_n)^2\).
+For \(n<h\), let \(s=2n+1<d\). The difference \(a_{n+1}-a_n\)
+is either \(s\) or \(s-d\), so its square equals
+\(s(d-s)+(2s-d)(a_{n+1}-a_n)\).
+The first terms sum to \(d(d^2-1)/12\) using the sums of \(n\) and
+\(n^2\). Summation by parts gives
+\[
+ \sum_{n<h}(4n+2-d)(a_{n+1}-a_n)
+ =d\,a_h-4\sum_{n=1}^h a_n .
+\]
+Since \(a_0=0\) and \(a_{d-n}=a_n\), this proves
+\(d^3V(d)=d(d^2-1)/6+2d a_h-4\sum_{n<d}a_n\).
+The residue \(a_h\) is the inverse of \(4\bmod d\), since
+\(4h^2=(d-1)^2\). The value \(J_d/4\) is in \([0,d)\) and has
+this inverse property. Dividing by \(d^3\) proves the result.
+\end{proof}
+
+\begin{theorem}[Every lag between prime and prime power]\label{thm:lag}
+For \(b\geq2\), let \(s=p^{b-1}\) and
+\(\delta_b=(1-s^{-1})/2-M_{b-2}\). Then for any \(k\),
+\[
+ \Cov_k(p,p^b)=\frac{C_k(p)}{s}+
+ \frac{\delta_b}{p}\bigl(r_p(p-1-k)-r_p(-k)\bigr).
+\]
+\end{theorem}
+\begin{proof}
+Project the fractional square onto the \(p\) base residues. The unit
+fibers give \(s^{-1}f_p+(1-s^{-1})/2\). At residue zero the actual
+average is \(M_{b-2}\), so subtract \(\delta_b\) there. Taking the
+forward difference gives \(s^{-1}r_p\) plus
+\(\delta_b(\mathbf1_{u=p-1}-\mathbf1_{u=0})\).
+Now apply \cref{thm:crt} with cofactors \(1,s\).
+\end{proof}
+At \(k=0\) the difference of the two endpoint values is \(2/p\).
+Inserting \cref{thm:mean} gives the unified zero-lag formula
+\[
+ \Cov_0(p,p^b)
+ =\frac{V(p)}{p^{b-1}}+\frac{p^{\lfloor b/2\rfloor}-1}{p^{b+1}}
+   +\frac{2W_p(p^{\lfloor(b-1)/2\rfloor}-1)}{p^b(p-1)}.
+\]
+At \(b=2\) the two correction terms reduce to \((p-1)/p^3\) and \(0\).
+At \(b=3\) they reduce to \((p-1)/p^4\) and \(2W_p/p^3\).
+
+\clearpage
+\section{Cross-covariance from the square to the cube}
+\label{sec:squarecube}
+
+The projection from modulus \(p^3\) to \(p^2\) keeps one more digit.
+On units, \cref{lem:unit} still applies. For \(u=pt\) with \(t<p\),
+all integers in the fiber have the form \(p(t+pj)\), and their
+fractional squares modulo \(p^3\) equal \(f_p(t)\).
+
+\begin{theorem}[Square-to-cube law]\label{thm:squarecube}
+For every odd prime \(p\),
+\[
+ \Cov_0(p^2,p^3)=
+ \frac{V(p^2)}{p}+\frac{p-1}{p^5}+
+ \frac{p^2+2}{p^4}\left(-\frac{p-1}{2p}+W_p\right).
+\]
+\end{theorem}
+\begin{proof}
+Let \(c=(p-1)/(2p)\). The projected fractional square is
+\(p^{-1}f_{p^2}(u)+c\), minus a correction supported on \(u=pt\).
+That correction is \(\Delta(t)=c-f_p(t)\), since \(f_{p^2}(pt)=0\).
+Take the forward difference and pair it with \(r_{p^2}\).
+The baseline gives \(V(p^2)/p\), and the rest is
+\[
+ \frac1{p^2}\sum_{t=0}^{p-1}
+   \Delta(t)\bigl(r_{p^2}(pt-1)-r_{p^2}(pt)\bigr).
+\]
+The difference in parentheses is \(f_{p^2}(pt-1)+f_{p^2}(pt+1)\).
+For \(t=0\) its value is \(2/p^2\). If \(t\ne0\), put
+\(v=2t\bmod p\), with \(1\leq v<p\). Then the two square residues
+are \(1+p(p-v)\) and \(1+pv\), both below \(p^2\).
+The difference of discrepancies is therefore \((p^2+2)/p^2\) for
+every \(t\ne0\). Finally
+\[
+ \Delta(0)=c,\qquad
+ \sum_{t=1}^{p-1}\Delta(t)=(p-1)c-pM_1=-c+W_p .
+\]
+Insert the two constant values into the average.
+\end{proof}
+
+\begin{intuitionbox}[The two correction mechanisms]
+The prime-to-power law corrects one base residue. Its contribution to
+covariance involves two adjacent discrepancy values. For the square-to-cube
+law every base multiple of \(p\) has a correction. The two adjacent
+square residues have the same sum for all nonzero multiples of \(p\),
+so one Jacobi moment still evaluates the full correction.
+\end{intuitionbox}
+
+\begin{center}
+\begin{tabular}{rccc}
+\toprule
+\(p\) & \(\Cov_0(p,p^2)\)& \(\Cov_0(p,p^3)\)& \(\Cov_0(p^2,p^3)\)\\
+\midrule
+\(3\) & \(8/81\) & \(14/243\) & \(56/729\)\\
+\(5\) & \(8/125\) & \(8/625\) & \(52/3125\)\\
+\(7\) & \(10/343\) & \(24/2401\) & \(604/16807\)\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\clearpage
+\section{Spectral diagonalization}
+\label{sec:spectrum}
+
+Use the transform convention
+\(\widehat f_d(j)=\sum_{n=0}^{d-1}f_d(n)\exp(-2\pi i jn/d)\).
+For real weights \(\lambda_d\), define
+\(R(n)=\sum_{1\leq d\leq D}\lambda_d r_d(n)\) and let
+\(L=\lcm(1,\ldots,D)\).
+
+\begin{theorem}[Orthogonal spectral diagonalization]\label{thm:spectrum}
+For every \(D\geq2\),
+\[
+\begin{split}
+ \mathcal V(\lambda;D)
+ &=\sum_{d,e\leq D}\lambda_d\lambda_e\Cov_0(d,e)\\
+ &=\sum_{q=2}^{D}\ \sum_{\substack{0\leq a<q\\(a,q)=1}}
+  4\sin^2(\pi a/q)
+  \left|\sum_{\substack{d\leq D\\q\mid d}}
+   \frac{\lambda_d}{d}\,\widehat f_d\bigl((d/q)a\bigr)\right|^2
+ \ \geq 0.
+\end{split}
+\]
+\end{theorem}
+\begin{proof}
+Expanding \(L^{-1}\sum_{n<L}R(n)^2\) gives the quadratic form, since
+\(L\) is a multiple of each joint period. For any signal of period \(d\)
+extended to period \(L\), split the normalized Fourier coefficient at
+frequency \(j/L\) into residues modulo \(d\). The sum over the
+\(L/d\) translates is the geometric sum with ratio
+\(\exp(-2\pi i j d/L)\). It vanishes unless \(L/d\mid j\), in
+which case the normalized coefficient is the original period-\(d\)
+coefficient at frequency \(j d/L\), divided by \(d\).
+
+Write the nonzero \(j/L\) in reduced form \(a/q\) with \(0<a<q\).
+The divisibility condition is exactly \(q\mid d\), and the local
+Fourier index is \((d/q)a\). Thus only \(q\leq D\) contribute.
+The forward difference multiplies every contributing coefficient by
+\(1-\exp(2\pi i a/q)\), whose absolute square is
+\(4\sin^2(\pi a/q)\). The zero frequency vanishes by telescoping.
+Orthogonality of the \(L\) exponentials, each with normalized square
+norm one, gives Parseval's identity and the displayed sum.
+\end{proof}
+
+\begin{center}
+\begin{tikzpicture}[node distance=7mm]
+\node[sieve node] (signals) {Periodic inputs \(\lambda_d f_d\), \(1\leq d\leq D\)};
+\node[sieve node,below=of signals] (lift) {Extend to period \(L\) and sum};
+\node[sieve mode,below left=of lift,xshift=-7mm] (m1) {\(a/q=1/2\)\\\(2\mid d\)};
+\node[sieve mode,below=of lift] (m2) {\(a/q=1/3\)\\\(3\mid d\)};
+\node[sieve mode,below right=of lift,xshift=7mm] (m3) {\(a/q=2/3\)\\\(3\mid d\)};
+\node[right=7mm of m3,text=MutedGray] {\(\cdots\)};
+\node[sieve node,below=of m2] (sum) {Weight each squared coefficient by \(4\sin^2(\pi a/q)\)};
+\draw[sieve arrow] (signals) -- (lift);
+\foreach \i in {m1,m2,m3}{
+  \draw[sieve arrow] (lift) -- (\i);
+  \draw[sieve arrow] (\i) -- (sum);
+}
+\end{tikzpicture}
+\end{center}
+
+\clearpage
+\section{The M\"obius sieve and the \texorpdfstring{\(q=2\)}{q=2} mode}
+\label{sec:mobius}
+
+For \(\lambda_d=\mu(d)\), the \(q=2\) mode only receives terms from
+\(d=2m\) with \(m\) odd and squarefree. Since
+\(r_2(n)=-(-1)^n/2\), the normalized discrepancy coefficient
+at frequency \(1/2\) from \(d=2m\) is \(-2\Cov_0(2,2m)=-B_2(m)/2\).
+The weight is \(\mu(2m)=-\mu(m)\). Hence the squared coefficient is
+\begin{equation}
+  \mathcal V_{q=2}(\mu;D)=\frac14
+     \left(\sum_{\substack{m\leq D/2\\m\ {\rm odd,\ squarefree}}}
+                   \mu(m)B_2(m)\right)^2 .
+  \label{eq:q2}
+\end{equation}
+
+Write \(B_2(m)=m^{-1}\sum_{e\mid m}b(e)\) with \(b(1)=1\) and
+\(b(e)=2\J_e(2)(2-\J_e(2))H(e)\) for \(e\equiv3\pmod4\);
+take all other \(b(e)\) to be zero. At \(X=\lfloor D/2\rfloor\),
+the sum in \eqref{eq:q2} is exactly
+\[
+ \sum_{\substack{e\leq X\\e\ {\rm odd,\ squarefree}}}
+ \frac{\mu(e)b(e)}{e}
+ \sum_{\substack{r\leq X/e\\(r,2e)=1}}\frac{\mu(r)}r .
+\]
+This follows by writing \(m=er\) and using squarefreeness.
+The corresponding inner Dirichlet series, with a factor \(r^{-s}\)
+and \(\Re s>0\), has local factor \(1-\ell^{-1-s}\) at each prime
+\(\ell\nmid2e\). The factors at \(2\) and at primes dividing \(e\)
+are removed by the coprimality restriction. This concerns the
+Euler product of the inner series. The displayed finite convolution
+holds at \(s=0\) directly, by rearrangement.
+
+\begin{center}
+\begin{tabular}{rrr}
+\toprule
+\(D\) & Direct M\"obius variance & Spectral variance\\
+\midrule
+5  & \(0.4840740741\) & \(0.4840740741\)\\
+15 & \(0.7060170066\) & \(0.7060170066\)\\
+25 & \(1.5524593302\) & \(1.5524593302\)\\
+35 & \(2.0771227936\) & \(2.0771227936\)\\
+45 & \(2.7629804795\) & \(2.7629804795\)\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The script evaluates the direct pairings as rational numbers. The
+Fourier side uses double precision and checks absolute agreement within
+\(2\cdot10^{-12}\). The theorem supplies the exact equality.
+
+\clearpage
+\section{Formal verification ledger}
+
+The companion module \code{LegendreConjecture.BilinearSieveCovariance}
+uses natural lags. The paper extends them periodically to integer lags.
+The prime-to-power covariance in Lean uses exponent \(m+2\), with \(m\geq0\).
+The replay command is
+\code{python3 scripts/verify\_15\_bilinear\_covariance.py}.
+
+\begin{leanbox}[Public declarations in Lean 4.36]
+\small
+\begin{tabularx}{\linewidth}{@{}lX@{}}
+\toprule
+Declaration & Statement \\
+\midrule
+\multicolumn{2}{@{}l}{\textbf{CRT and finite rank}} \\
+\code{crossCov} & Least common period covariance. \\
+\code{condExpDisc} & Projected discrepancy. \\
+\code{condExpFracSq} & Projected fractional square. \\
+\code{crossCov\_crt\_factorization} & Conditional factorization at any lag. \\
+\code{condExpDisc\_reflect} & Antisymmetry on a base period. \\
+\code{crossCov\_self} & Autocovariance on equal moduli. \\
+\code{projectedCovarianceMatrix} & Finite matrix of projected pairings. \\
+\code{projectedCovarianceMatrix\_rank\_le} & Rank at most \(\lfloor g/2\rfloor\). \\
+\code{projectedCovarianceMatrix\_rank\_one} & Rank one at bases two and three when cofactor one is present. \\
+\code{crossCov\_dyadic\_tower} & Dyadic lift for arbitrary odd moduli. \\
+\code{crossCov\_dyadic\_self} & Equal-base dyadic specialization. \\
+\addlinespace[2pt]
+\multicolumn{2}{@{}l}{\textbf{Character sums}} \\
+\code{condExpFracSq\_odd\_squarefree\_crt} & Subinterval projection with a divisor sum. \\
+\code{condExpFracSq\_odd\_prime\_crt} & Subinterval projection with one character. \\
+\code{crossCov\_two\_rank\_one} & Rank-one lag kernel at base two. \\
+\code{crossCov\_two\_odd\_squarefree} & Base-two Jacobi-moment divisor sum. \\
+\code{crossCov\_two\_prime} & Three prime branches at base two. \\
+\code{baseThreeMomentTerm} & Divisor coefficient at base three. \\
+\code{crossCov\_three\_odd\_squarefree} & Base-three Jacobi-moment divisor sum. \\
+\code{crossCov\_three\_prime} & Prime specialization at base three. \\
+\addlinespace[2pt]
+\multicolumn{2}{@{}l}{\textbf{Prime powers}} \\
+\code{meanFracSq} & Mean fractional square over one period. \\
+\code{primeMoment} & Prime Jacobi moment in the odd branch. \\
+\code{sum\_sq\_mod\_prime\_pow} & First moment at every odd prime power. \\
+\code{variance\_odd\_prime\_pow} & Variance at each positive exponent. \\
+\code{primePowerDelta} & Zero-residue correction. \\
+\code{primePowerDelta\_closed} & Closed formula for that correction. \\
+\code{crossCov\_prime\_prime\_pow} & Prime-to-power covariance at any lag. \\
+\code{crossCov\_prime\_prime\_pow\_zero} & Closed zero-lag formula. \\
+\code{crossCov\_prime\_square\_zero} & Prime-to-square specialization. \\
+\code{crossCov\_prime\_cube\_zero} & Prime-to-cube specialization. \\
+\code{crossCov\_prime\_sq\_cube} & Square-to-cube covariance. \\
+\addlinespace[2pt]
+\multicolumn{2}{@{}l}{\textbf{Fourier decomposition}} \\
+\code{sieve\_gram\_spectral\_diagonalization} & Reduced-frequency diagonalization. \\
+\code{sieve\_gram\_posSemidef} & Positivity for arbitrary real weights. \\
+
+\bottomrule
+\end{tabularx}
+\end{leanbox}
+The axiom audit reports only \code{propext}, \code{Classical.choice},
+and \code{Quot.sound}.
+
+\end{document}

@@ -27,6 +27,9 @@ public import LegendreConjecture.MirrorLorentzianLayers
 public import LegendreConjecture.QuadraticJacobsthalTheory
 public import LegendreConjecture.PrimeLockClassification
 public import LegendreConjecture.FermatSliceDependence
+public import LegendreConjecture.SelfDualOrderIdealSpectrum
+public import LegendreConjecture.HurwitzLagReciprocity
+public import LegendreConjecture.BilinearSieveCovariance
 public import LegendreConjecture.ZetaPrimeTrap
 public import LegendreConjecture.ExponentPairs
 public import LegendreConjecture.Fourier.PolyCert

@@ -1,0 +1,702 @@
+\documentclass[11pt]{article}
+\usepackage{legendre-paper}
+
+\papernumber{14}
+\runningtitle{Hurwitz Lag Reciprocity \& Bernoulli--Dedekind Moments}
+\leanmodule{LegendreConjecture.HurwitzLagReciprocity}
+\reproscript{scripts/verify\_14\_hurwitz\_reciprocity.py}
+\hypersetup{
+  pdftitle={Hurwitz Class-Number Reciprocity and Quadratic Bernoulli-Dedekind Moments of the Legendre Sieve},
+  pdfsubject={Prime Structure in Legendre Intervals, Breakthrough 14}
+}
+
+\newcommand{\Hsum}{H_{\mathrm{sum}}}
+\newcommand{\Hhurw}{H_{\mathrm{Hurw}}}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\A}{\mathcal{A}}
+\newcommand{\e}{\operatorname{e}}
+\newcommand{\Dtwo}{D_{2,1}^{(2)}}
+\newcommand{\Dfour}{D_{4,1}^{(2)}}
+\newcommand{\leanname}[1]{\texttt{\footnotesize\color{NavyBlue!85!black}#1}}
+
+\begin{document}
+
+\makebreakthroughtitle
+{Hurwitz Class-Number Reciprocity, Universal All-Lag Invariance, and the Even-Moment Quadratic Bernoulli--Dedekind Hierarchy of the Legendre Sieve}
+{Lag-vs-modulus class-number duality, complementary wraparound duality, and higher discrepancy moments}
+{We resolve the complete all-lag covariance and higher-moment theory of the Legendre sieve discrepancy $r_d(n)=\{n^2/d\}-\{(n+1)^2/d\}$. First, a universal identity for the lag-$k$ window variance $W_k(d)$ and its complementary dual $u_k\leftrightarrow d-u_k$ eliminate the naive $O(H(p)/p)$ class-number term right at the wraparound boundary $2k^2=p\pm 1$, giving exact closed forms for the parametric prime families $p=2k^2+1$ ($k$ odd) and $p=2k^2-1$ ($k$ even) with $p\equiv 3\pmod 4$ (while adjacent-lag jumps across $2k^2\approx p$ also include the short boundary sum). Second, for odd $d\ge 3$ with $d>(k^2-1)^2$ and $\gcd(k,d)=1$ the boundary sum is linear in $d$ with slope governed by \emph{Hurwitz class-number reciprocity}: Hurwitz class numbers $\Hhurw(4k^2/s)$ of the lag enter with prefactor $1/d$, whereas Dirichlet class numbers $H(e)$ of the modulus enter with prefactor $1/d^2$. Discrete second differences yield universal all-lag class-number invariance of $C_{k_1}(d)-C_{k_2}(d)$ on odd squarefree $d$ throughout $2(k_i+1)^2<d$ under neighboring-lag coprimality, explicit formulas for $C_2(d)$ (odd squarefree $d>64$, $\gcd(d,6)=1$) and $C_3(d)$ (odd squarefree $d>225$, $\gcd(d,6)=1$), and a double cancellation $2C_2(d)+C_3(d)=41/d^2+(12/d^2)\Hsum(d)$ (odd squarefree $d>225$, $\gcd(d,6)=1$) with zero $1/d$ term. Third, all odd moments $M_{2m+1}(d)$ vanish, direct prime Bernoulli moments equal $(B_m+B_{m,\chi_p})/p^m$, and $M_4(d),M_6(d)$ admit exact closed forms in $\Hsum(d)$ and the quadratic Bernoulli--Dedekind sums $\Dtwo(d),\Dfour(d)$, paired with a spectral Sali\'e-sum dual for $\Dtwo(p)$. All main algebraic theorems are formalized in Lean~4 with zero \texttt{sorry}.}
+
+\section{Overview: two reciprocities and a moment hierarchy}\label{sec:intro}
+
+For each modulus $d\ge 1$ and integer $n\ge 0$, set
+\[
+ f_d(n)=\frac{n^2\bmod d}{d}\in[0,1),\qquad
+ r_d(n)=f_d(n)-f_d(n+1)\in(-1,1).
+\]
+In Breakthrough~01~\cite{paper01} we proved that the count of multiples of $d$ in $(n^2,(n+1)^2]$ equals $(2n+1)/d+r_d(n)$, that $r_d$ exhibits Class-I hyperuniformity ($\sum_{k=0}^{d-1}C_k(d)=0$), and that on odd squarefree $d$ both the variance $V(d)=C_0(d)$ ($d\ge 3$) and lag-$1$ autocovariance $C_1(d)$ ($d\ge 5$) carry the exact same class-number term $(4/d^2)\Hsum(d)$, where
+\[
+ H(e)=-\frac{1}{e}\sum_{x=1}^{e-1}x\leg{x}{e},\qquad
+ \Hsum(d)=\sum_{\substack{e\mid d\\ e\equiv 3\pmod 4}}H(e).
+\]
+For squarefree $e>3$ with $e\equiv 3\pmod 4$, $H(e)=h(-e)$ is Dirichlet's imaginary quadratic class number (and $H(3)=1/3$). Here we extend Breakthrough~01 in three directions: arbitrary lags $k$, the wraparound transition across $2k^2=mp$, and higher moments $M_m(d)=\frac{1}{d}\sum_{n<d}r_d(n)^m$.
+
+\begin{keyresult}[Three Structural Breakthroughs]
+\begin{enumerate}
+ \item \textbf{Universal All-Lag Identity \& Complementary Wraparound Duality:} For every $d\ge 1$ and $k\ge 0$, $6d^3W_k(d)$ satisfies an exact universal identity (Theorem~\ref{thm:universal-Sk}). Passing to $v_k=d-u_k$ (Corollary~\ref{cor:dual}) replaces the naive $O(H(p)/p)$ boundary term by $\pm 2H(p)/p^2$ at $2k^2=p\pm 1$ ($p\equiv 3\pmod 4$) and yields exact formulas on $p=2k^2+1$ ($k$ odd) and $p=2k^2-1$ ($k$ even) (Theorem~\ref{thm:dual-primes}).
+ \item \textbf{Hurwitz Lag-vs-Modulus Reciprocity \& All-Lag Invariance:} For odd squarefree $d\ge 3$ with $d>(k^2-1)^2$ and $\gcd(k,d)=1$, $W_k(d)$ places lag Hurwitz class numbers $\Hhurw(4k^2/s)$ with prefactor $1/d$ and modulus Dirichlet class numbers $H(e)$ with prefactor $1/d^2$ (Corollary~\ref{cor:Wk-gen} and Theorem~\ref{thm:hurwitz-reciprocity}). Taking second differences makes the $(4/d^2)\Hsum(d)$ term lag-invariant across all $2(k+1)^2<d$ satisfying the neighboring-lag coprimality condition ($\gcd(k(k^2-1),d)=1$ for $k\ge 2$; Theorem~\ref{thm:invariance}) and, for $d>225$ with $\gcd(d,6)=1$, produces the double cancellation $2C_2(d)+C_3(d)=41/d^2+(12/d^2)\Hsum(d)$ (Theorem~\ref{thm:lag23}).
+ \item \textbf{Even-Moment Quadratic Bernoulli--Dedekind Hierarchy:} Every odd moment vanishes (Proposition~\ref{prop:odd-vanish}); direct Bernoulli moments of $f_p$ isolate $(B_m+B_{m,\chi_p})/p^m$ (Theorem~\ref{thm:direct-bernoulli}); and $M_4(d),M_6(d)$ admit exact closed forms in $\Hsum(d)$, $\Dtwo(d)$, and $\Dfour(d)$ (Theorem~\ref{thm:M4-M6}), matching for $2m\in\{4,6\}$ the even-moment leading profile $M_{2m}(d)\approx\frac{1}{(m+1)(2m+1)}-\frac{c_d}{2d}+\frac{7}{3d^2}+\frac{4}{d^2}\Hsum(d)$ up to the higher Bernoulli--Dedekind corrections.
+\end{enumerate}
+\end{keyresult}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Latex,font=\small]
+  % Top box: W_k(d)
+  \node[draw=NavyBlue,fill=SoftBg,rounded corners=4pt,thick,align=center,
+        inner sep=6pt,minimum width=13.4cm] (top) at (0,0) {%
+    \textbf{\color{NavyBlue}General-Lag Window Variance} {\scriptsize(odd sqf.\ $d\ge 3$, $d>(k^2-1)^2$, $\gcd(k,d)=1$)}\\[2pt]
+    $\displaystyle W_k(d) = \frac{1}{6} + \frac{c_1(d,k)}{d}
+      + \frac{k^4+6k^2}{3d^2} + \frac{4k^2}{d^2}\Hsum(d)$
+  };
+
+  % Left box: Order 1/d (Lag arithmetic)
+  \node[draw=TealAccent,fill=IntuitionBg,rounded corners=4pt,thick,
+        inner sep=6pt,text width=5.65cm,anchor=north west] (left) at ([yshift=-0.85cm]top.south west) {%
+    \raggedright
+    \textbf{\color{TealAccent}Prefactor $1/d$: Lag Class Numbers}\\[4pt]
+    $\displaystyle c_1(d,k) = -k + \sum_{\substack{s\mid 2k\text{ sqf.}\\ 4k^2/s\equiv 0,3\,(4)}}\!\leg{-s}{d}\Hhurw\!\left(\frac{4k^2}{s}\right)$\\[5pt]
+    {\footnotesize\color{MutedGray}%
+      $\bullet$ Arithmetic of the \textbf{lag} $k$ (Hurwitz $\Hhurw$)\\
+      $\bullet$ Twisted by Kronecker characters in $d$\\
+      $\bullet$ Period dividing $4k$; cancels in $2C_2+C_3$%
+    }
+  };
+
+  % Right box: Order 1/d^2 (Modulus arithmetic)
+  \node[draw=WarmGold,fill=LeanBg,rounded corners=4pt,thick,
+        inner sep=6pt,text width=5.65cm,anchor=north east] (right) at ([yshift=-0.85cm]top.south east) {%
+    \raggedright
+    \textbf{\color{WarmGold!85!black}Prefactor $1/d^2$: Modulus Class Numbers}\\[4pt]
+    $\displaystyle \frac{4k^2}{d^2}\Hsum(d) = \frac{4k^2}{d^2}\sum_{\substack{e\mid d\\ e\equiv 3\,(4)}} H(e)$\\[5pt]
+    {\footnotesize\color{MutedGray}%
+      $\bullet$ Arithmetic of the \textbf{modulus} $d$ (Dirichlet $H$)\\
+      $\bullet$ Pure quadratic scaling $4k^2$ in the lag $k$\\
+      $\bullet$ $\Delta_k^2(4k^2)/2 \equiv 4\;\Rightarrow\;$ lag-invariant in $C_k(d)$%
+    }
+  };
+
+  % Bottom box: Second difference -> C_k(d)
+  \node[draw=NavyBlue!75,fill=SoftBg,rounded corners=4pt,thick,align=center,
+        inner sep=6pt,minimum width=13.4cm,anchor=north] (bot) at ([yshift=-0.85cm]$(left.south)!0.5!(right.south)$) {%
+    \textbf{\color{NavyBlue}Discrete Second Difference} {\scriptsize($k\ge 2$, odd sqf.\ $d>((k+1)^2-1)^2$, $\gcd(k(k^2-1),d)=1$)}\\[2pt]
+    $\displaystyle C_k(d)=\tfrac{1}{2}\Delta_k^2 W_k(d)
+      = \frac{\tfrac{1}{2}\Delta_k^2 c_1(d,k)}{d}
+      + \frac{6k^2+7}{3d^2}
+      + \frac{\mathbf{4}}{d^2}\Hsum(d)$
+  };
+
+  \draw[->,thick,TealAccent] (left.north |- top.south) -- (left.north);
+  \draw[->,thick,WarmGold] (right.north |- top.south) -- (right.north);
+  \draw[<->,thick,NavyBlue,dashed] (left.east) -- node[above,font=\scriptsize\bfseries,NavyBlue]
+    {reciprocity} node[below,font=\scriptsize,MutedGray] {$k \leftrightarrow d$} (right.west);
+  \draw[->,thick,TealAccent] (left.south) -- (left.south |- bot.north);
+  \draw[->,thick,WarmGold] (right.south) -- (right.south |- bot.north);
+\end{tikzpicture}
+\caption{Lag-versus-modulus class-number reciprocity in $W_k(d)$ and $C_k(d)$. At order $1/d$, the lag $k$ supplies Hurwitz class numbers $\Hhurw(4k^2/s)$ twisted by Kronecker characters in $d$. At order $1/d^2$, the modulus $d$ supplies Dirichlet class numbers $H(e)$ scaled by $4k^2$, whose discrete second difference collapses to the lag-independent constant $4$.}\label{fig:reciprocity}
+\end{figure}
+
+Figure~\ref{fig:reciprocity} summarizes this dual architecture. All finite algebraic identities in Sections~\ref{sec:universal}--\ref{sec:moments} are machine-checked in \lean{LegendreConjecture.HurwitzLagReciprocity} (zero \texttt{sorry}, standard axioms only); the two analytic bridges (\Cref{thm:hurwitz-reciprocity,thm:salie-dual}) are proved in full in this manuscript and checked numerically by the Python replay script listed in \Cref{sec:ledger}.
+
+%======================================================================
+\section{Universal all-lag identity and complementary duality}\label{sec:universal}
+
+Define the periodic lag-$k$ window variance and its integer rescaling by
+\[
+ W_k(d)=\frac{1}{d}\sum_{n=0}^{d-1}\bigl(f_d(n)-f_d(n+k)\bigr)^2,
+ \qquad
+ S_k(d)=\sum_{n=0}^{d-1}(a_n-a_{n+k})^2=d^3 W_k(d),
+\]
+where $a_n=n^2\bmod d$. Clearly $W_0(d)=0$ and $W_1(d)=V(d)$. The autocovariance $C_k(d)=\frac{1}{d}\sum_{n<d}r_d(n)r_d(n+k)$ is the discrete second difference of $W_k(d)$.
+
+\begin{proposition}[Discrete second-difference link]\label{prop:second-diff}
+For every $d\ge 1$ and $k\ge 1$,
+\[
+ 2C_k(d)=W_{k+1}(d)-2W_k(d)+W_{k-1}(d).
+\]
+\end{proposition}
+\begin{proof}
+Set $B=\sum_{n<d}f_d(n)^2$ and $A_j=\sum_{n<d}f_d(n)f_d(n+j)$. By periodicity modulo $d$, we have $\sum_{n<d}(f_d(n)-f_d(n+j))^2=2B-2A_j$ and $\sum_{n<d}r_d(n)r_d(n+k)=2A_k-A_{k+1}-A_{k-1}$, whence
+\[
+ (2B-2A_{k+1})-2(2B-2A_k)+(2B-2A_{k-1})=2(2A_k-A_{k+1}-A_{k-1}).
+\]
+Dividing by $d$ yields the identity.
+\end{proof}
+
+Unlike the lag-$1$ and lag-$2$ proofs in Breakthrough~01, our all-lag evaluation of $S_k(d)$ needs no parity case split and no reflection folding—only the single-step quadratic carry identity paired with a periodic shift by $k$.
+
+\begin{theorem}[Universal all-lag window variance identity]\label{thm:universal-Sk}
+For every $d\ge 1$ and every $k\ge 0$, let $g=\gcd(2k,d)$, $c=k^2\bmod g$, $u_k=(2k^2)\bmod d$, and $\A(d)=\sum_{n=0}^{d-1}(n^2\bmod d)$. Then
+\begin{equation}\label{eq:universal-Sk}
+ 6S_k(d)
+ = d(d^2-g^2)+6dc(g-c)-12u_k\A(d)
+   +12d\sum_{\substack{0\le n<d\\(2kn+k^2)\bmod d<u_k}}(n^2\bmod d).
+\end{equation}
+\end{theorem}
+\begin{proof}
+Let $r_n=(2kn+k^2)\bmod d\in\{0,\dots,d-1\}$. Since $(n+k)^2=n^2+2kn+k^2$, we have $a_{n+k}=(a_n+r_n)\bmod d$. Checking $a_n+r_n<d$ and $a_n+r_n\ge d$ gives
+\[
+ (a_{n+k}-a_n)^2=r_n(d-r_n)+(a_n-a_{n+k})(d-2r_n).
+\]
+Summing over $0\le n<d$ separates $S_k(d)$ into two pieces.
+
+\emph{First sum:} Write $d=gm$, $2k=gb$ with $\gcd(b,m)=1$, and $k^2=gq_0+c$ ($0\le c<g$). Then $r_n=g((bn+q_0)\bmod m)+c$. Writing $n=tm+s$ ($0\le t<g$, $0\le s<m$), the map $s\mapsto(bs+q_0)\bmod m$ permutes $\{0,\dots,m-1\}$ for each $t$, so each residue $gj+c$ ($0\le j<m$) occurs exactly $g$ times. Summing the quadratic polynomial over $j$ gives
+\[
+ 6\sum_{n=0}^{d-1}r_n(d-r_n)
+ = 6g\sum_{j=0}^{m-1}(gj+c)(gm-gj-c)
+ = d(d^2-g^2)+6dc(g-c).
+\]
+
+\emph{Second sum:} By periodicity, $\sum_{n<d}a_n d=\sum_{n<d}a_{n+k}d$ and $\sum_{n<d}a_n r_n=\sum_{n<d}a_{n+k}r_{n+k}$, so
+\[
+ \sum_{n=0}^{d-1}(a_n-a_{n+k})(d-2r_n)
+ = 2\sum_{n=0}^{d-1}a_{n+k}(r_n-r_{n+k}).
+\]
+Since $2k(n+k)+k^2=(2kn+k^2)+2k^2$, we have $r_{n+k}=(r_n+u_k)\bmod d$. Comparing $r_n+u_k<d$ (where $r_{n+k}=r_n+u_k\ge u_k$) with $r_n+u_k\ge d$ (where $r_{n+k}=r_n+u_k-d<u_k$) gives the exact identity
+\[
+ r_n-r_{n+k}=-u_k+d\cdot\one[r_{n+k}<u_k].
+\]
+Multiplying by $2a_{n+k}$, summing over $n<d$, and shifting $n+k\mapsto n$ modulo $d$ gives $-2u_k\A(d)+2d\sum_{n<d,\,r_n<u_k}a_n$. Multiplying by $6$ and adding the first sum yields~\eqref{eq:universal-Sk}.
+\end{proof}
+
+When $d$ is odd and $\gcd(k,d)=1$, we have $g=1$, $c=0$, and $n\mapsto r=(2kn+k^2)\bmod d$ is a bijection on $\Z/d\Z$ with inverse $n(r)\equiv(r-k^2)(2k)^{-1}\pmod d$. Setting $v_k=d-u_k$ and writing $\sum_{r<u_k}=\A(d)-\sum_{d-v_k\le r<d}$ produces the complementary dual identity.
+
+\begin{corollary}[Coprime form and complementary duality]\label{cor:dual}
+Let $d\ge 1$ be odd, $\gcd(k,d)=1$, $u_k=(2k^2)\bmod d$, and $v_k=d-u_k$. Put $q_k(r)=\bigl(((r-k^2)(2k)^{-1})^2\bmod d\bigr)$. Then
+\begin{align}
+ 6S_k(d) &= d(d^2-1)-12u_k\A(d)+12d\sum_{r=0}^{u_k-1}q_k(r),\label{eq:cop-uk}\\
+ 6S_k(d) &= d(d^2-1)+12v_k\A(d)-12d\sum_{r=d-v_k}^{d-1}q_k(r).\label{eq:cop-vk}
+\end{align}
+\end{corollary}
+
+\begin{intuitionbox}[Why complementary duality suppresses the class-number term at $2k^2=p\pm 1$]
+Inserting $\A(p)=p(p-1)/2-p H(p)$ (for prime $p\equiv 3\pmod 4$) into~\eqref{eq:cop-uk} exposes a term $+2u_k H(p)/p^2$. When $u_k=(2k^2)\bmod p$ approaches $p$ (so $v_k=p-u_k$ is small), this single term appears to reach $+2H(p)/p$. Equation~\eqref{eq:cop-vk} shows that the boundary sum $\sum_{r<u_k}q_k(r)$ cancels almost all of $\A(p)$, reducing the explicit class-number term to $-2v_k H(p)/p^2$ (smaller by $v_k/p$) plus a short $v_k$-term sum! Thus right at the wraparound boundary $2k^2=p\pm 1$ ($u_k=1$ or $v_k=1$), $W_k(p)$ stays $O(1/p)$ from $1/6$ with class-number coefficient $\pm 2H(p)/p^2$ ($+2H(p)/p^2$ at $2k^2=p+1$, $-2H(p)/p^2$ at $2k^2=p-1$), whereas an adjacent-lag difference $W_{k+1}(p)-W_k(p)$ across $2k^2\approx p$ also receives a contribution from the short boundary sum $q_k(r)$ and is not controlled by the class-number term alone.
+\end{intuitionbox}
+
+Two parametric one-term prime families with $p\equiv 3\pmod 4$ straddling $2k^2=p$ exhibit this sign reversal in closed form ($p=2k^2+1$ with $k$ odd, and $p=2k^2-1$ with $k$ even).
+
+\begin{theorem}[Dual prime families $p=2k^2\pm 1$]\label{thm:dual-primes}
+\leavevmode
+\begin{enumerate}
+ \item If $k\ge 1$ is odd and $p=2k^2+1$ is prime ($p\equiv 3\pmod 8$, $v_k=1$), then
+ \[
+  W_k(p)=\frac{1}{6}+\frac{1}{4p}-\frac{11}{12p^2}-\frac{2H(p)}{p^2}.
+ \]
+ \item If $k\ge 2$ is even and $p=2k^2-1$ is prime ($p\equiv 7\pmod 8$, $u_k=1$), then
+ \[
+  W_k(p)=\frac{1}{6}-\frac{3}{4p}+\frac{13}{12p^2}+\frac{2H(p)}{p^2}.
+ \]
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+In~(1), $2k^2=p-1\equiv -1\pmod p$, so $v_k=1$ and~\eqref{eq:cop-vk} has the single term $r=p-1\equiv -1$. Since $-1-k^2\equiv k^2\pmod p$, we get $((r-k^2)(2k)^{-1})^2\equiv (k/2)^2\equiv -8^{-1}\pmod p$. Writing $p=8s+3$ gives $8(3s+1)=3p-1\equiv -1\pmod p$ with $3s+1<p$, so $q_k(p-1)=(3p-1)/8$. Inserting $\A(p)=p(p-1)/2-pH(p)$ into~\eqref{eq:cop-vk} and dividing by $6p^3$ proves~(1).
+
+In~(2), $2k^2=p+1\equiv 1\pmod p$, so $u_k=1$ and~\eqref{eq:cop-uk} has the single term $r=0$, where $((0-k^2)(2k)^{-1})^2\equiv (k/2)^2\equiv 8^{-1}\pmod p$. Writing $k=2t$ gives $p=8t^2-1$ and $8t^2=p+1\equiv 1\pmod p$ with $t^2<p$, so $q_k(0)=(p+1)/8$. Inserting $\A(p)=p(p-1)/2-pH(p)$ into~\eqref{eq:cop-uk} proves~(2).
+\end{proof}
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}rrrrrr@{\hspace{1.4em}}rrrrrr@{}}
+\toprule
+\multicolumn{6}{c}{$p=2k^2+1$ ($k$ odd, $v_k=1$, sign $-2H/p^2$)} &
+\multicolumn{6}{c}{$p=2k^2-1$ ($k$ even, $u_k=1$, sign $+2H/p^2$)} \\
+\cmidrule(r{1.0em}){1-6}\cmidrule{7-12}
+$k$ & $p$ & $H(p)$ & $W_k(p)$ & $W_k-\frac{1}{6}$ & $\frac{2H}{p}$ &
+$k$ & $p$ & $H(p)$ & $W_k(p)$ & $W_k-\frac{1}{6}$ & $\frac{2H}{p}$ \\
+\midrule
+$1$  & $3$    & $1/3$ & $0.074074$ & $-0.09259$ & $0.2222$ & $2$  & $7$    & $1$  & $0.122449$ & $-0.04422$ & $0.2857$ \\
+$3$  & $19$   & $1$   & $0.171745$ & $+0.00508$ & $0.1053$ & $4$  & $31$   & $3$  & $0.149844$ & $-0.01682$ & $0.1935$ \\
+$9$  & $163$  & $1$   & $0.168091$ & $+0.00142$ & $0.0123$ & $6$  & $71$   & $7$  & $0.159095$ & $-0.00757$ & $0.1972$ \\
+$21$ & $883$  & $3$   & $0.166941$ & $+0.00027$ & $0.0068$ & $18$ & $647$  & $23$ & $0.165620$ & $-0.00105$ & $0.0711$ \\
+$27$ & $1459$ & $11$  & $0.166827$ & $+0.00016$ & $0.0151$ & $24$ & $1151$ & $41$ & $0.166078$ & $-0.00059$ & $0.0712$ \\
+\bottomrule
+\end{tabular}
+\caption{Exact values on the dual prime families $p=2k^2\pm 1$. At $p=1151$ ($h(-1151)=41$), the actual deviation $|W_{24}(1151)-1/6|=0.00059$ is $120\times$ smaller than the naive shockwave amplitude $2H/p=0.0712$.}\label{tab:dual-primes}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Latex,font=\small]
+  % Axes: x maps k in [14, 21] to [0, 10.5] via (k - 14)*1.5
+  % y maps W_k - 1/6 in [-0.020, +0.075] to [-1.1, 4.125] via val * 55
+  \draw[->,MutedGray] (-0.25,0) -- (11.0,0);
+  \draw[->,MutedGray] (0,-1.25) -- (0,4.35) node[above] {$W_k(647)-\tfrac{1}{6}$};
+  \draw[MutedGray] (0,-1.25) -- (10.75,-1.25) node[right] {$k$};
+
+  \foreach \val/\lbl in {-0.015/-0.015, 0.000/0.000, 0.020/+0.020, 0.040/+0.040, 0.060/+0.060} {
+    \draw[MutedGray!22,thin] (0,{\val*55}) -- (10.7,{\val*55});
+    \node[left,font=\scriptsize,MutedGray] at (-0.08,{\val*55}) {$\lbl$};
+  }
+
+  % Vertical threshold at 2k^2 = 647 => k = 17.986 => x = 5.98
+  \draw[WarmGold,thick,densely dashed] (5.98,-1.25) -- (5.98,4.15);
+  \node[above,font=\scriptsize\bfseries,WarmGold!85!black] at (5.98,4.15)
+    {wraparound $2k^2=647$ ($k\approx 17.99$)};
+
+  % Clean bottom x-axis ticks below the plotted curves
+  \foreach \k in {14,15,16,17,18,19,20,21} {
+    \draw[MutedGray] ({(\k-14)*1.5},-1.18) -- ({(\k-14)*1.5},-1.32)
+      node[below,font=\scriptsize,MutedGray] {$\k$};
+  }
+
+  % Naive shockwave curve: +2 * u_k * h / p^2
+  \draw[MutedGray!85,thick,dotted]
+    (0.0,{0.04308*55}) -- (1.5,{0.04945*55}) -- (3.0,{0.05626*55}) -- (4.5,{0.06351*55})
+    -- (6.0,{0.00011*55}) -- (7.5,{0.00824*55}) -- (9.0,{0.01681*55}) -- (10.5,{0.02582*55});
+  \foreach \x/\y in {0.0/0.04308, 1.5/0.04945, 3.0/0.05626, 4.5/0.06351, 6.0/0.00011, 7.5/0.00824, 9.0/0.01681, 10.5/0.02582} {
+    \fill[MutedGray!85] (\x,{\y*55}) circle (2pt);
+  }
+  \node[font=\scriptsize,MutedGray,align=left,fill=white,inner sep=1.5pt] at (1.95,3.88)
+    {Naive term $+2u_k H(p)/p^2$\\(predicts cliff $\approx 0.0634$)};
+  \draw[->,MutedGray,thin] (3.42,3.72) -- (4.35,3.53);
+
+  % Actual W_k(647) - 1/6 curve
+  \draw[NavyBlue,very thick]
+    (0.0,{-0.00654*55}) -- (1.5,{-0.00010*55}) -- (3.0,{0.00071*55}) -- (4.5,{0.00544*55})
+    -- (6.0,{-0.00105*55}) -- (7.5,{-0.00295*55}) -- (9.0,{-0.01539*55}) -- (10.5,{0.00222*55});
+  \foreach \x/\y in {0.0/-0.00654, 1.5/-0.00010, 3.0/0.00071, 4.5/0.00544, 6.0/-0.00105, 7.5/-0.00295, 9.0/-0.01539, 10.5/0.00222} {
+    \fill[NavyBlue] (\x,{\y*55}) circle (2.3pt);
+  }
+
+  % Highlight exact dual prime point k=18
+  \draw[TealAccent,thick] (6.0,{-0.00105*55}) circle (4.8pt);
+  \node[font=\scriptsize,TealAccent!90!black,align=left,fill=white,inner sep=1.5pt] at (8.75,2.45)
+    {Actual $W_k(647)-\tfrac{1}{6}$\\at $k=18$: $-0.00105$\\(exact by Thm.~\ref{thm:dual-primes})};
+  \draw[->,TealAccent,thin] (7.30,2.08) -- (6.12,0.06);
+\end{tikzpicture}
+\caption{Refutation of naive wraparound shockwaves at $p=647=2\cdot 18^2-1$ ($h(-647)=23$). The naive term $+2u_k H(p)/p^2$ (dotted gray) predicts a cliff of $0.0634$ between $k=17$ ($u_{17}=578$) and $k=18$ ($u_{18}=1$). By complementary duality, the actual curve $W_k(647)-1/6$ (solid navy) changes by only $-0.0065$ and lands at the exact closed-form value $-0.00105$ at $k=18$.}\label{fig:wraparound}
+\end{figure}
+
+Figure~\ref{fig:wraparound} and \Cref{tab:dual-primes} demonstrate this smooth transition across $2k^2=p$.
+
+%======================================================================
+\section{Third-term linearity and Hurwitz class-number reciprocity}\label{sec:hurwitz}
+
+In the pre-wraparound regime $2k^2<d$ (so $u_k=2k^2$) for odd $d$ coprime to $k$, write
+\[
+ T_k(d)=\sum_{\substack{0\le n<d\\(2kn+k^2)\bmod d<u_k}}(n^2\bmod d)
+       =\sum_{r=0}^{2k^2-1}\Bigl(\bigl((r-k^2)(2k)^{-1}\bigr)^2\bmod d\Bigr),
+\]
+and define the periodic slope (\lean{lagAlpha})
+\begin{equation}\label{eq:alpha-def}
+ \alpha(d,k)=\frac{1}{8k^2}\sum_{j=0}^{4k^2-1}\bigl((-j^2 d^{-1})\bmod 4k^2\bigr).
+\end{equation}
+
+\begin{theorem}[Exact third-term linear expansion]\label{thm:third-term}
+Let $d\ge 3$ be odd and $k\ge 1$ with $\gcd(k,d)=1$ and $(k^2-1)^2<d$. Then
+\[
+ T_k(d)=\alpha(d,k)\,d+\frac{2k^4+1}{12}.
+\]
+\end{theorem}
+\begin{proof}
+Note that $(k^2-1)^2<d$ and $d\ge 3$ imply $2k^2<d$ for every $k\ge 1$. Put $N=4k^2$; then $\gcd(N,d)=1$. For each $r\in\{0,\dots,2k^2-1\}$, let $j=r-k^2\in[-k^2,k^2-1]$ and let $R_j\in\{0,\dots,N-1\}$ satisfy $R_j\equiv -j^2 d^{-1}\pmod N$. Then $N\mid(R_j d+j^2)$, so the nonnegative integer $x_j=(R_j d+j^2)/N$ satisfies $x_j\equiv j^2(4k^2)^{-1}=((r-k^2)(2k)^{-1})^2\pmod d$.
+
+We claim that $x_j<d$, i.e.\ $j^2<(N-R_j)d$, for all $0\le r<2k^2$:
+\begin{itemize}
+ \item For $r\ge 1$, $|j|\le k^2-1$, so $j^2\le(k^2-1)^2<d\le(N-R_j)d$ because $R_j\le N-1$.
+ \item For $r=0$, $j^2=k^4$. If $k$ is even, then $4k^2\mid k^4$, so $R_{-k^2}=0$ and $k^4<4k^2 d$. If $k$ is odd, then $k^4\equiv k^2\pmod{4k^2}$, so $R_{-k^2}\in\{k^2,3k^2\}$, giving $N-R_{-k^2}\ge k^2$ and hence $k^4<2k^4<k^2 d\le(N-R_{-k^2})d$.
+\end{itemize}
+Therefore $x_j$ is the exact reduced residue modulo $d$, and summing over $r$ yields
+\[
+ T_k(d)=\left(\frac{1}{4k^2}\sum_{j=-k^2}^{k^2-1}R_j\right)d
+       +\frac{1}{4k^2}\sum_{j=-k^2}^{k^2-1}j^2.
+\]
+Since $(j+2k^2)^2\equiv j^2\pmod{4k^2}$, $R_j$ has period $2k^2$, so $\sum_{j=-k^2}^{k^2-1}R_j=\frac{1}{2}\sum_{j=0}^{4k^2-1}R_j=4k^2\alpha(d,k)$. Meanwhile $\sum_{j=-k^2}^{k^2-1}j^2=k^4+2\sum_{j=1}^{k^2-1}j^2=k^2(2k^4+1)/3$, and dividing by $4k^2$ gives $(2k^4+1)/12$.
+\end{proof}
+
+\begin{corollary}[General-lag window variance law]\label{cor:Wk-gen}
+For every odd squarefree $d\ge 3$ and $k\ge 1$ with $\gcd(k,d)=1$ and $(k^2-1)^2<d$,
+\[
+ W_k(d)=\frac{1}{6}+\frac{2\alpha(d,k)-2k^2}{d}+\frac{k^4+6k^2}{3d^2}+\frac{4k^2}{d^2}\Hsum(d).
+\]
+\end{corollary}
+\begin{proof}
+Substitute $\A(d)=d(d-1)/2-d\Hsum(d)$ (Breakthrough~01) and \Cref{thm:third-term} into \eqref{eq:cop-uk} and divide by $6d^3$.
+\end{proof}
+
+To identify $c_1(d,k):=2\alpha(d,k)-2k^2$ for every $k\ge 1$, recall that for $N>0$ with $N\equiv 0,3\pmod 4$, the \emph{Hurwitz class number} is $\Hhurw(N)=\sum_{f^2\mid N,\,-N/f^2\equiv 0,1(4)}h^*(-N/f^2)$, where $h^*(-q)=2h(-q)/w(-q)$ is the weighted class number of the imaginary quadratic order $\mathcal{O}_{-q}$ ($h^*(-3)=1/3$, $h^*(-4)=1/2$, and $h^*(-q)=h(-q)$ for $q>4$).
+
+\begin{theorem}[Hurwitz class-number reciprocity; manuscript proof]\label{thm:hurwitz-reciprocity}
+For every $k\ge 1$ and every odd $d$ with $\gcd(d,k)=1$,
+\begin{equation}\label{eq:hurwitz-recip}
+ c_1(d,k)
+ = 2\alpha(d,k)-2k^2
+ = -k+\sum_{\substack{s\mid 2k,\ s\text{ squarefree}\\ (4k^2/s)\equiv 0,3\pmod 4}}
+     \leg{-s}{d}\,\Hhurw\!\left(\frac{4k^2}{s}\right).
+\end{equation}
+\end{theorem}
+\begin{proof}
+Put $N=4k^2$ and $\bar d\equiv d^{-1}\pmod N$, and let $B_1^*(t)=\{t\}-1/2$ for $t\notin\Z$ and $B_1^*(t)=0$ for $t\in\Z$. In $\{0,\dots,N-1\}$, $N\mid j^2\iff 2k\mid j$, which occurs for exactly $2k$ values of $j$. For the remaining $N-2k$ values, $((-j^2\bar d)\bmod N)/N=\tfrac{1}{2}-B_1^*(j^2\bar d/N)$. Since $2\alpha(d,k)=\sum_{j<N}((-j^2\bar d)\bmod N)/N$,
+\[
+ c_1(d,k)=\frac{N-2k}{2}-2k^2-\sum_{j=0}^{N-1}B_1^*\!\left(\frac{j^2\bar d}{N}\right)
+         =-k-\sum_{j=0}^{N-1}B_1^*\!\left(\frac{j^2\bar d}{N}\right).
+\]
+Inserting the finite Fourier identity $B_1^*(x/N)=\frac{i}{2N}\sum_{h=1}^{N-1}\cot(\pi h/N)\e(hx/N)$ ($\e(t)=e^{2\pi it}$) and grouping $h\in\{1,\dots,N-1\}$ by reduced denominator $q=N/\gcd(h,N)\mid N$ with $h/N=a/q$, $\gcd(a,q)=1$, the quadratic Gauss sum $G(u,q)=\sum_{j\bmod q}\e(uj^2/q)$ satisfies $G(a\bar d\cdot N/q,N)=(N/q)G(a\bar d,q)$, giving
+\[
+ -\sum_{j=0}^{N-1}B_1^*\!\left(\frac{j^2\bar d}{N}\right)
+ =\sum_{\substack{q\mid 4k^2\\ q>1}}C(q,d),\qquad
+ C(q,d):=-\frac{i}{2q}\sum_{\substack{a=1\\\gcd(a,q)=1}}^{q-1}\cot\!\left(\frac{\pi a}{q}\right)G(a\bar d,q).
+\]
+Pairing $a\leftrightarrow q-a$ negates $\cot(\pi a/q)$ and conjugates $G(a\bar d,q)$, leaving
+\[
+ C(q,d)=\frac{1}{2q}\sum_{\substack{a=1\\\gcd(a,q)=1}}^{q-1}\cot\!\left(\frac{\pi a}{q}\right)\operatorname{Im}G(a\bar d,q).
+\]
+By Gauss's classical evaluation of quadratic Gauss sums~\cite{davenport,iwaniec}, for $\gcd(u,q)=1$ one has $\operatorname{Im}G(u,q)=0$ if $q\equiv 1,2\pmod 4$, and $\operatorname{Im}G(u,q)=\sqrt{q}\leg{-q}{u}$ if $q\equiv 0,3\pmod 4$. Writing $-q=Df^2$ with $D<0$ fundamental and expanding $\frac{\pi}{q}\cot(\frac{\pi a}{q})=\lim_{M\to\infty}\sum_{|m|\le M}(a+mq)^{-1}$ evaluates the cotangent sum via Dirichlet's and Dedekind's class-number formulas~\cite{cohen}:
+\begin{align*}
+ \frac{1}{2\sqrt{q}}\sum_{\substack{a=1\\\gcd(a,q)=1}}^{q-1}\leg{-q}{a}\cot\!\left(\frac{\pi a}{q}\right)
+ &=\frac{\sqrt{q}}{\pi}\sum_{n=1}^{\infty}\frac{\leg{-q}{n}}{n}
+  =\frac{\sqrt{|D|}}{\pi}L(1,\chi_D)\cdot f\prod_{p\mid f}\left(1-\frac{\chi_D(p)}{p}\right)\\
+ &=h^*(D)\cdot f\prod_{p\mid f}\left(1-\frac{\chi_D(p)}{p}\right)=h^*(-q).
+\end{align*}
+Hence $C(q,d)=\leg{-q}{d}h^*(-q)$ whenever $q\equiv 0,3\pmod 4$ and $0$ otherwise. Grouping the divisors $q\mid 4k^2$ ($q\equiv 0,3\pmod 4$) by their squarefree part $s\mid 2k$ gives $\leg{-q}{d}=\leg{-s}{d}$ (since $\gcd(d,2k)=1$), and summing $h^*(-q)$ over each fiber yields $\Hhurw(4k^2/s)$ by definition.
+\end{proof}
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\renewcommand{\arraystretch}{1.22}
+\begin{tabular}{@{}ccll@{}}
+\toprule
+$k$ & Per. & Explicit $c_1(d,k)=2\alpha(d,k)-2k^2$ & Contributing Hurwitz numbers $H(N)=\Hhurw(N)$ \\
+\midrule
+$1$ & $4$  & $-1+\tfrac{1}{2}\chi_{-4}$ & $H(4)=\tfrac{1}{2}$ \\
+$2$ & $8$  & $-2+\tfrac{3}{2}\chi_{-4}+\chi_{-8}$ & $H(16)=\tfrac{3}{2},\ H(8)=1$ \\
+$3$ & $12$ & $-3+\tfrac{5}{2}\chi_{-4}+\tfrac{4}{3}\chi_{-3}$ & $H(36)=\tfrac{5}{2},\ H(12)=\tfrac{4}{3}$ \\
+$4$ & $8$  & $-4+\tfrac{7}{2}\chi_{-4}+3\chi_{-8}$ & $H(64)=\tfrac{7}{2},\ H(32)=3$ \\
+$5$ & $20$ & $-5+\tfrac{5}{2}\chi_{-4}+2\chi_{-20}$ & $H(100)=\tfrac{5}{2},\ H(20)=2$ \\
+$6$ & $24$ & $-6+\tfrac{15}{2}\chi_{-4}+\tfrac{10}{3}\chi_{-3}+3\chi_{-8}+2\chi_{-24}$ & $H(144)=\tfrac{15}{2},\ H(48)=\tfrac{10}{3},\ H(72)=3,\ H(24)=2$ \\
+$7$ & $28$ & $-7+\tfrac{9}{2}\chi_{-4}+2\chi_{-7}$ & $H(196)=\tfrac{9}{2},\ H(28)=2$ \\
+$8$ & $8$  & $-8+\tfrac{15}{2}\chi_{-4}+7\chi_{-8}$ & $H(256)=\tfrac{15}{2},\ H(128)=7$ \\
+\bottomrule
+\end{tabular}
+\caption{Exact Hurwitz reciprocity table for $k=1,\dots,8$ ($\chi_D(d)=\leg{D}{d}$). For $k=1,2,3,4$ the $\chi_{-4}$ coefficients $\tfrac{1}{2},\tfrac{3}{2},\tfrac{5}{2},\tfrac{7}{2}$ form an exact arithmetic progression whose second difference vanishes.}\label{tab:hurwitz}
+\end{table}
+
+%======================================================================
+\section{Universal all-lag class-number invariance, lags 2 and 3, and the global prime average}\label{sec:lags}
+
+The class-number cancellation discovered for $V(p)-C_1(p)$ in Breakthrough~01 extends to \emph{all} lags in the pre-wraparound range $2(k+1)^2<d$, even before the linear cutoff $d>((k+1)^2-1)^2$.
+
+\begin{theorem}[Universal all-lag class-number invariance]\label{thm:invariance}
+Let $d\ge 3$ be odd and squarefree. For every lag $k\ge 0$ with $2(k+1)^2<d$ and either $k\le 1$ or $\gcd(k(k^2-1),d)=1$,
+\[
+ C_k(d)-\frac{4}{d^2}\Hsum(d)=\mathcal{R}_k(d),
+\]
+where $\mathcal{R}_k(d)$ (\lean{covClassNumberFree}) is the explicit class-number-free rational quantity
+\[
+ \mathcal{R}_k(d)=\begin{cases}
+  \dfrac{d^2-1}{6d^2}-\dfrac{2(d-1)}{d^2}+\dfrac{2T_1(d)}{d^2}, & k=0,\\[8pt]
+  -\dfrac{d^2-1}{12d^2}-\dfrac{2(d-1)}{d^2}+\dfrac{T_2(d)-2T_1(d)}{d^2}, & k=1,\\[8pt]
+  -\dfrac{2(d-1)}{d^2}+\dfrac{T_{k+1}(d)-2T_k(d)+T_{k-1}(d)}{d^2}, & k\ge 2.
+ \end{cases}
+\]
+In particular, for any two admissible lags $k_1,k_2$, $C_{k_1}(d)-C_{k_2}(d)=\mathcal{R}_{k_1}(d)-\mathcal{R}_{k_2}(d)$ is completely independent of $\Hsum(d)$.
+\end{theorem}
+\begin{proof}
+For every $j\ge 1$ with $\gcd(j,d)=1$ and $2j^2<d$, we have $u_j=2j^2$, so substituting $\A(d)=d(d-1)/2-d\Hsum(d)$ into~\eqref{eq:universal-Sk} yields
+\[
+ W_j(d)=\frac{d^2-1}{6d^2}-\frac{2j^2(d-1)}{d^2}+\frac{2T_j(d)}{d^2}+\frac{4j^2}{d^2}\Hsum(d),
+\]
+while $W_0(d)=0$ has coefficient $4\cdot 0^2=0$ on $\Hsum(d)$. For $k=0$, $C_0(d)=W_1(d)$. For $k\ge 1$, Proposition~\ref{prop:second-diff} takes the second difference of the class-number coefficient:
+\[
+ \frac{4(k+1)^2-2\cdot 4k^2+4(k-1)^2}{2d^2}=\frac{4}{d^2}.
+\]
+At $k=1$ the missing $(d^2-1)/(6d^2)$ in $W_0(d)=0$ leaves $-(d^2-1)/(12d^2)$; for $k\ge 2$ it cancels ($1-2+1=0$).
+\end{proof}
+
+Combining Proposition~\ref{prop:second-diff} with Corollary~\ref{cor:Wk-gen} gives the general-lag covariance law: for $k\ge 2$, odd squarefree $d>((k+1)^2-1)^2$, and $\gcd(k(k^2-1),d)=1$,
+\begin{equation}\label{eq:Ck-gen}
+ C_k(d)=\frac{\alpha(d,k+1)-2\alpha(d,k)+\alpha(d,k-1)-2}{d}
+       +\frac{6k^2+7}{3d^2}+\frac{4}{d^2}\Hsum(d).
+\end{equation}
+Evaluating $\alpha(d,k)$ for $k=1,2,3,4$ yields explicit laws for $C_2(d)$ and $C_3(d)$—and an unexpected double cancellation of both characters at order $1/d$.
+
+\begin{theorem}[Explicit lag-2, lag-3, and double-cancellation laws]\label{thm:lag23}
+Let $d$ be odd and squarefree with $\gcd(d,6)=1$.
+\begin{enumerate}
+ \item For all $d>64$,
+ \[
+  C_2(d)=\frac{\frac{2}{3}\leg{-3}{d}-\leg{-2}{d}}{d}
+        +\frac{31}{3d^2}+\frac{4}{d^2}\Hsum(d).
+ \]
+ \item For all $d>225$,
+ \[
+  C_3(d)=\frac{2\leg{-2}{d}-\frac{4}{3}\leg{-3}{d}}{d}
+        +\frac{61}{3d^2}+\frac{4}{d^2}\Hsum(d).
+ \]
+ \item For all $d>225$, both characters $\leg{-3}{d}$ and $\leg{-2}{d}$ cancel simultaneously, leaving zero $1/d$ term:
+ \[
+  2C_2(d)+C_3(d)=\frac{41}{d^2}+\frac{12}{d^2}\Hsum(d).
+ \]
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+Direct congruence reduction of~\eqref{eq:alpha-def} modulo $4,16,36,64$ (matching \Cref{tab:hurwitz}) yields
+\begin{align*}
+ \alpha(d,1)&=\frac{2+\chi_{-4}}{4}, &
+ \alpha(d,2)&=\frac{12+3\chi_{-4}+2\chi_{-8}}{4},\\
+ \alpha(d,3)&=\frac{90+15\chi_{-4}+8\chi_{-3}}{12}, &
+ \alpha(d,4)&=\frac{56+7\chi_{-4}+6\chi_{-8}}{4},
+\end{align*}
+where $\chi_{-4}(d)=(-1)^{(d-1)/2}$, $\chi_{-3}(d)=\leg{-3}{d}$, and $\chi_{-8}(d)=\leg{-2}{d}$. Because the $\chi_{-4}$ coefficients in $c_1(d,k)$ ($k=1,2,3,4$) lie in arithmetic progression, $\chi_{-4}$ vanishes from both $C_2(d)$ and $C_3(d)$. Substituting into~\eqref{eq:Ck-gen} at $k=2$ ($8^2=64$) and $k=3$ ($15^2=225$) proves~(1) and~(2). Finally, $2(\tfrac{2}{3}\chi_{-3}-\chi_{-8})+(2\chi_{-8}-\tfrac{4}{3}\chi_{-3})=0$ and $2\cdot\tfrac{31}{3}+\tfrac{61}{3}=41$, proving~(3).
+\end{proof}
+
+\begin{remark}
+While $64$ and $225$ are the universal thresholds for general odd squarefree $d$, direct computation shows that on primes $p$, the formula for $C_2(p)$ holds for every prime $p\ge 19$, and $C_3(p)$ holds for every prime $p\ge 101$ (with only $p=41,97$ failing above $32$).
+\end{remark}
+
+Averaging $W_k(p)$ over all lags $0\le k<p$ reveals a sharp dichotomy between $p\equiv 1\pmod 4$ (governed by the generalized Bernoulli number $B_{2,\chi_p}=p\sum_{x<p}\leg{x}{p}B_2(x/p)$) and $p\equiv 3\pmod 4$ (governed by $H(p)+H(p)^2$).
+
+\begin{theorem}[Global all-lag average for odd primes]\label{thm:avg-W}
+For every odd prime $p$,
+\[
+ \frac{1}{p}\sum_{k=0}^{p-1}W_k(p)
+ =\frac{p^2-1}{6p^2}+\begin{cases}
+   \dfrac{2B_{2,\chi_p}}{p^2}, & p\equiv 1\pmod 4,\\[10pt]
+   -\dfrac{2\bigl(H(p)+H(p)^2\bigr)}{p^2}, & p\equiv 3\pmod 4.
+  \end{cases}
+\]
+\end{theorem}
+\begin{proof}
+Expanding $(f_p(n)-f_p(n+k))^2$ and summing over $k,n<p$ gives $\frac{1}{p}\sum_k W_k(p)=\frac{2}{p^4}(p\sum a_n^2-(\sum a_n)^2)$. Since $\#\{n\in\Z/p\Z:n^2\equiv x\pmod p\}=1+\leg{x}{p}$,
+\[
+ \sum_{n=0}^{p-1}a_n^2=\frac{p(p-1)(2p-1)}{6}+\sum_{x=0}^{p-1}x^2\leg{x}{p}.
+\]
+For $p\equiv 1\pmod 4$, $\sum_{x<p}\leg{x}{p}=\sum_{x<p}x\leg{x}{p}=0$, so $\sum a_n=p(p-1)/2$ and $\sum x^2\leg{x}{p}=pB_{2,\chi_p}$. For $p\equiv 3\pmod 4$, reflecting $x\mapsto p-x$ negates $\leg{x}{p}$ and forces $2\sum_{x=1}^{p-1}x^2\leg{x}{p}=2p\sum_{x=1}^{p-1}x\leg{x}{p}=-2p^2 H(p)$, so $\sum a_n^2=p(p-1)(2p-1)/6-p^2 H(p)$ and $\sum a_n=p(p-1)/2-pH(p)$. Substituting into $p\sum a_n^2-(\sum a_n)^2$ completes the proof.
+\end{proof}
+
+%======================================================================
+\section{Odd-moment vanishing, direct Bernoulli moments, and the even-moment Bernoulli--Dedekind hierarchy}\label{sec:moments}
+
+Set $M_m(d)=\frac{1}{d}\sum_{n=0}^{d-1}r_d(n)^m$. Reflection symmetry kills all odd moments, while a binary-carry identity unlocks all even moments.
+
+\begin{proposition}[Reflection antisymmetry and odd-moment vanishing]\label{prop:odd-vanish}
+For every $d\ge 1$ and $0\le n<d$, $r_d(d-1-n)=-r_d(n)$. Consequently, $M_{2m+1}(d)=0$ for all $d\ge 1$ and $m\ge 0$.
+\end{proposition}
+\begin{proof}
+Since $(d-k)^2\equiv k^2\pmod d$, $f_d(d-1-n)=f_d(n+1)$ and $f_d(d-n)=f_d(n)$, so $r_d(d-1-n)=-r_d(n)$. Pairing $n\leftrightarrow d-1-n$ negates $\sum_{n<d}r_d(n)^{2m+1}$, forcing it to be $0$.
+\end{proof}
+
+\begin{lemma}[Universal binary-carry power identity]\label{lem:carry}
+For every $d\ge 1$, $0\le a<d$, $0\le r<d$, and $m\ge 0$,
+\[
+ \bigl((a+r)\bmod d-a\bigr)^m
+ =r^m+\frac{(r-d)^m-r^m}{d}\,\bigl(r+a-(a+r)\bmod d\bigr).
+\]
+\end{lemma}
+\begin{proof}
+The carry $r+a-(a+r)\bmod d$ equals $0$ when $a+r<d$ (where $(a+r)\bmod d-a=r$) and equals $d$ when $a+r\ge d$ (where $(a+r)\bmod d-a=r-d$).
+\end{proof}
+
+Direct Bernoulli moments of $f_p(n)=\{n^2/p\}$ isolate the classical generalized Bernoulli numbers $B_{m,\chi_p}=p^{m-1}\sum_{x<p}\leg{x}{p}B_m(x/p)$ (with $B_0=1$, $B_1=-1/2$, $B_2=1/6$, $B_4=-1/30$).
+
+\begin{theorem}[Raabe multiplication and direct prime Bernoulli moments]\label{thm:direct-bernoulli}
+For every $d\ge 1$ and $m\ge 0$, $\frac{1}{d}\sum_{x=0}^{d-1}B_m(x/d)=B_m/d^m$. Consequently, for every odd prime $p$ and $m\ge 1$,
+\[
+ \frac{1}{p}\sum_{n=0}^{p-1}B_m\!\left(\frac{n^2\bmod p}{p}\right)=\frac{B_m+B_{m,\chi_p}}{p^m}.
+\]
+\end{theorem}
+\begin{proof}
+Set $P_m(X)=d^{m-1}\sum_{x=0}^{d-1}B_m((X+x)/d)\in\Q[X]$. For $m\ge 1$, telescoping gives $P_m(1+X)-P_m(X)=d^{m-1}(B_m(X/d+1)-B_m(X/d))=m X^{m-1}=B_m(1+X)-B_m(X)$, so $P_m-B_m$ is constant. Since $P_{m+1}'=(m+1)P_m$, the formal integral $\int_0^1(P_m-B_m)\,dt=\frac{1}{m+1}((P_{m+1}-B_{m+1})(1)-(P_{m+1}-B_{m+1})(0))=0$, forcing $P_m=B_m$ identically; setting $X=0$ gives Raabe's identity. Grouping $n\mapsto n^2\bmod p$ with multiplicities $1+\leg{x}{p}$ then gives $\frac{1}{p}\sum_{x<p}(1+\leg{x}{p})B_m(x/p)=(B_m+B_{m,\chi_p})/p^m$.
+\end{proof}
+
+In contrast, even \emph{discrepancy} moments $M_{2k}(d)$ do not produce $B_{2k,\chi_d}$. Applying Lemma~\ref{lem:carry} and summing by parts generates weights $P_{2k}(2n+1)-P_{2k}(2n-1)$ that are symmetric about $n=d/4$ (since $P_{2k}(d-r)=-P_{2k}(r)$) and therefore expand purely in the even Bernoulli polynomials $B_{2j}(2n/d)$. This gives rise to the \emph{quadratic Bernoulli--Dedekind sums}
+\[
+ \Dtwo(d)=\sum_{n=0}^{d-1}B_2\!\left(\frac{2n\bmod d}{d}\right)\!\left(f_d(n)-\frac{1}{2}\right),\qquad
+ \Dfour(d)=\sum_{n=0}^{d-1}B_4\!\left(\frac{2n\bmod d}{d}\right)\!\left(f_d(n)-\frac{1}{2}\right),
+\]
+where $B_2(t)=t^2-t+\frac{1}{6}$ and $B_4(t)=t^4-2t^3+t^2-\frac{1}{30}$.
+
+\begin{theorem}[Exact fourth and sixth moments on odd squarefree moduli]\label{thm:M4-M6}
+Let $d\ge 3$ be odd and squarefree, and put $c_d=1$ if $d\equiv 1\pmod 4$ and $c_d=3$ if $d\equiv 3\pmod 4$. Then:
+\begin{align}
+ M_4(d) &= \frac{1}{15}-\frac{c_d}{2d}+\frac{7}{3d^2}-\frac{6}{d^3}+\frac{41}{10d^4}
+           +\frac{4d^2+8}{d^4}\Hsum(d)-\frac{24}{d^2}\Dtwo(d),\label{eq:M4}\\
+ M_6(d) &= \frac{1}{28}-\frac{c_d}{2d}+\frac{7}{3d^2}-\frac{15}{d^3}+\frac{41}{4d^4}-\frac{15}{d^5}+\frac{247}{42d^6}\nonumber\\
+        &\quad +\frac{4d^4+20d^2+12}{d^6}\Hsum(d)
+           -\frac{60d^2+120}{d^4}\Dtwo(d)-\frac{60}{d^2}\Dfour(d).\label{eq:M6}
+\end{align}
+\end{theorem}
+\begin{proof}
+Write $d=2m+1$ ($m\ge 1$). Reflection symmetry (Proposition~\ref{prop:odd-vanish}) and $a_{m+1}=a_m$ give $d^{2k+1}M_{2k}(d)=2\sum_{n=0}^{m-1}(a_{n+1}-a_n)^{2k}$ for $k\in\{2,3\}$. For $0\le n<m$, the step $r_n=2n+1<d$ obeys Lemma~\ref{lem:carry}:
+\[
+ (a_{n+1}-a_n)^{2k}=r_n^{2k}+r_n P_{2k}(r_n)+(a_n-a_{n+1})P_{2k}(r_n),
+ \qquad P_{2k}(r)=\frac{(r-d)^{2k}-r^{2k}}{d}.
+\]
+Summing the polynomial part over $0\le n<m$ yields the exact odd polynomials
+\[
+ 2\sum_{n=0}^{m-1}\bigl(r_n^4+r_n P_4(r_n)\bigr)=\frac{2d^5-5d^3+3d}{30},\qquad
+ 2\sum_{n=0}^{m-1}\bigl(r_n^6+r_n P_6(r_n)\bigr)=\frac{3d^7-14d^5+21d^3-10d}{84}.
+\]
+Summing the second part by parts (with $a_0=0$) gives $-P_{2k}(d-2)a_m+\sum_{n=1}^{m-1}a_n(P_{2k}(2n+1)-P_{2k}(2n-1))$. Direct polynomial algebra expands the weight in the Bernoulli basis ($t=2n/d$):
+\begin{align*}
+ P_4(2n+1)-P_4(2n-1) &= -24d^2 B_2(t)-(4d^2+8),\\
+ P_6(2n+1)-P_6(2n-1) &= -60d^4 B_4(t)-(60d^4+120d^2)B_2(t)-(4d^4+20d^2+12).
+\end{align*}
+Using $B_{2j}(1-t)=B_{2j}(t)$, $a_{d-n}=a_n$, $a_0=0$, and Raabe's identity (\Cref{thm:direct-bernoulli}) for the bijection $n\mapsto 2n\bmod d$ on $\Z/d\Z$, we obtain
+\[
+ 2\sum_{n=1}^{m-1}B_{2j}\!\left(\frac{2n}{d}\right)a_n
+ = d\,D_{2j,1}^{(2)}(d)+\frac{B_{2j}}{2d^{2j-2}}-2B_{2j}\!\left(\frac{1}{d}\right)a_m,
+\]
+together with $2\sum_{n=1}^{m-1}a_n=\A(d)-2a_m$. Substituting $\A(d)=d(d-1)/2-d\Hsum(d)$ and the midpoint residue $4a_m=3d+1$ ($d\equiv 1\pmod 4$) or $d+1$ ($d\equiv 3\pmod 4$) collapses all remaining terms to~\eqref{eq:M4} and~\eqref{eq:M6}.
+\end{proof}
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}cllll@{}}
+\toprule
+Moment & Lead & Universal $O(d^{-1},d^{-2})$ & Weight on $\Hsum(d)$ & Bernoulli--Dedekind terms \\
+\midrule
+$M_2=V$ & $\tfrac{1}{6}$  & $-\tfrac{c_d}{2d}+\tfrac{7}{3d^2}$ & $\tfrac{4}{d^2}$ & (none) \\[4pt]
+$M_4$   & $\tfrac{1}{15}$ & $-\tfrac{c_d}{2d}+\tfrac{7}{3d^2}$ & $\tfrac{4d^2+8}{d^4}$ & $-\tfrac{24}{d^2}\Dtwo(d)$ \\[5pt]
+$M_6$   & $\tfrac{1}{28}$ & $-\tfrac{c_d}{2d}+\tfrac{7}{3d^2}$ & $\tfrac{4d^4+20d^2+12}{d^6}$ & $-\tfrac{60d^2+120}{d^4}\Dtwo(d)-\tfrac{60}{d^2}\Dfour(d)$ \\
+\bottomrule
+\end{tabular}
+\caption{The even-moment hierarchy on odd squarefree $d\ge 3$ ($c_d=1$ for $d\equiv 1\pmod 4$, $3$ for $d\equiv 3\pmod 4$). Across $M_2,M_4,M_6$ (and numerically $M_8$), the $1/d$ term, the $7/(3d^2)$ rational term, and the leading $4/d^2$ class-number coefficient are completely invariant.}\label{tab:moments}
+\end{table}
+
+\begin{intuitionbox}[Universal leading profile across all even moments]
+Why are $-\frac{c_d}{2d}$, $+\frac{7}{3d^2}$, and $+\frac{4}{d^2}\Hsum(d)$ identical in $M_2,M_4,M_6$? Because after extending the symmetric weighted sum to the full period and dividing by $d^{2k+1}$, the midpoint residue $a_m$ enters with the universal correction $+2a_m/d^2$ for every $k$, while the constant term of $P_{2k}(dt+1)-P_{2k}(dt-1)$ in the Bernoulli basis equals $\int_0^1(P_{2k}(dt+1)-P_{2k}(dt-1))\,dt=-\frac{2}{2k+1}\frac{(d+1)^{2k+1}-(d-1)^{2k+1}-2}{d^2}=-4d^{2k-2}+O(d^{2k-4})$, whose leading coefficient is always $-4$.
+\end{intuitionbox}
+
+Finally, finite Fourier analysis on $\Z/p\Z$ converts $\Dtwo(p)$ into a spectral Sali\'e-sum dual.
+
+\begin{theorem}[Spectral Sali\'e-sum dual for $\Dtwo(p)$; manuscript proof]\label{thm:salie-dual}
+For every odd prime $p$, let $\varepsilon_p=1$ if $p\equiv 1\pmod 4$ and $\varepsilon_p=i$ if $p\equiv 3\pmod 4$. Then
+\begin{equation}\label{eq:salie-dual}
+ \Dtwo(p)
+ =-\frac{1+2\one_{p\equiv 3\,(4)}H(p)}{12p^2}-\frac{p^2-1}{12p^2}
+  +\frac{\varepsilon_p}{2p^{5/2}}\sum_{k=1}^{p-1}\frac{1}{\sin^2(\pi k/p)}
+   \sum_{h=1}^{p-1}\leg{h}{p}\frac{i}{2}\cot\!\left(\frac{\pi h}{p}\right)\e\!\left(-\frac{k^2\bar h}{p}\right).
+\end{equation}
+\end{theorem}
+\begin{proof}
+Set $m=2n\bmod p$ and $F(m)=B_1((\overline{4}m^2\bmod p)/p)$. By finite Parseval on $\Z/p\Z$,
+\[
+ \Dtwo(p)=\frac{1}{p}\widehat{B_2}(0)\sum_{m=0}^{p-1}F(m)
+         +\frac{1}{p}\sum_{k=1}^{p-1}\widehat{B_2}(k)\,\overline{\widehat{F}(k)},
+\]
+where $\widehat{g}(k)=\sum_{m<p}g(m)\e(-km/p)$. Here $\widehat{B_2}(0)=\frac{1}{6p}$ and $\sum_{m<p}F(m)=-\frac{1}{2}-\one_{p\equiv 3(4)}H(p)$, giving the first term of~\eqref{eq:salie-dual}. For $1\le k<p$, summing $m^r w^m$ ($r=0,1,2$, $w=\e(-k/p)$) gives $\widehat{B_2}(k)=(2p\sin^2(\pi k/p))^{-1}$, while $\widehat{B_1}(h)=-\frac{1}{2}+\frac{i}{2}\cot(\pi h/p)$ for $1\le h<p$. Expanding $F(m)=\frac{1}{p}\sum_{h<p}\widehat{B_1}(h)\e(h\overline{4}m^2/p)$ and completing the square in $m$ evaluates the inner Gauss sum:
+\[
+ \overline{\widehat{F}(k)}
+ =\frac{\varepsilon_p}{\sqrt{p}}\sum_{h=1}^{p-1}\leg{h}{p}
+  \left(-\frac{1}{2}+\frac{i}{2}\cot\!\left(\frac{\pi h}{p}\right)\right)\e\!\left(-\frac{k^2\bar h}{p}\right).
+\]
+In the $-\frac{1}{2}$ part, setting $u=\bar h$ gives $\sum_{h=1}^{p-1}\leg{h}{p}\e(-k^2\bar h/p)=\leg{-k^2}{p}\varepsilon_p\sqrt{p}$, and since $\varepsilon_p^2\leg{-1}{p}=1$, this piece equals $-\frac{1}{2}$ independently of $k$. Summing $-\frac{1}{2p}\widehat{B_2}(k)$ over $1\le k<p$ yields $-\frac{1}{2}(B_2(0)-\widehat{B_2}(0)/p)=-\frac{p^2-1}{12p^2}$, leaving the cotangent double sum in~\eqref{eq:salie-dual}.
+\end{proof}
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+$p$ & $p\bmod 4$ & $H(p)$ & $\Dtwo(p)$ (direct) & $\Dtwo(p)$ (spectral \eqref{eq:salie-dual}) & $|\text{diff}|$ \\
+\midrule
+$5$  & $1$ & $0$ & $-0.0353333333$ & $-0.0353333333$ & $2.78\times 10^{-17}$ \\
+$7$  & $3$ & $1$ & $-0.0867346939$ & $-0.0867346939$ & $1.39\times 10^{-17}$ \\
+$11$ & $3$ & $1$ & $-0.1673553719$ & $-0.1673553719$ & $5.55\times 10^{-17}$ \\
+$13$ & $1$ & $0$ & $-0.0478303748$ & $-0.0478303748$ & $4.86\times 10^{-17}$ \\
+$19$ & $3$ & $1$ & $-0.2887811634$ & $-0.2887811634$ & $2.22\times 10^{-16}$ \\
+$23$ & $3$ & $3$ & $-0.1901386263$ & $-0.1901386263$ & $6.66\times 10^{-16}$ \\
+$37$ & $1$ & $0$ & $-0.1695276357$ & $-0.1695276357$ & $2.78\times 10^{-16}$ \\
+$47$ & $3$ & $5$ & $-0.3010034707$ & $-0.3010034707$ & $7.77\times 10^{-16}$ \\
+\bottomrule
+\end{tabular}
+\caption{Agreement to machine precision between the direct sum $\Dtwo(p)$ and the spectral Sali\'e-sum dual~\eqref{eq:salie-dual}. Across primes $p<4000$, $\Dtwo(p)\asymp -\sqrt{p}$, so $-24\Dtwo(p)/p^2$ has scale $p^{-3/2}$; on the $p\equiv 3\pmod 4$ branch, the class-number term $4H(p)/p^2 = \frac{4}{\pi} L(1,\chi_{-p})\,p^{-3/2}$ competes at the same $p^{-3/2}$ scale (up to the slow $L(1,\chi_{-p})$ oscillation of $H(p)/\sqrt{p}$), while on $p\equiv 1\pmod 4$ the class-number term vanishes and $-24\Dtwo(p)/p^2$ is the sole $p^{-3/2}$ arithmetic correction in $M_4(p)$.}\label{tab:salie}
+\end{table}
+
+%======================================================================
+\section{Computational replay and Lean 4 formal verification ledger}\label{sec:ledger}
+
+All exact formulas and tables are independently verified by the pure-stdlib Python~3.9+ script \texttt{scripts/verify\_14\_hurwitz\_reciprocity.py} (run without \texttt{-O}):
+\begin{itemize}
+ \item Universal $S_k(d)$, coprime/dual forms, and $2C_k=\Delta_k^2 W_k$ for all $1\le d\le 60$, $0\le k<d$ ($1{,}830$ pairs).
+ \item Hurwitz reciprocity~\eqref{eq:hurwitz-recip} for all $1\le k\le 12$ across all $1{,}034$ coprime residue classes modulo $4k^2$.
+ \item Universal all-lag class-number invariance $C_k(d)-(4/d^2)\Hsum(d)=\mathcal{R}_k(d)$ (Theorem~\ref{thm:invariance}) across all $255$ admissible $(d,k)$ pairs for odd squarefree $3\le d\le 150$.
+ \item Third-term linearity ($447$ cases), $C_2(d)$ ($57$ odd squarefree moduli $64<d\le 250$), $C_3(d)$ and $2C_2(d)+C_3(d)$ ($40$ odd squarefree moduli $225<d\le 360$).
+ \item Dual prime families $p=2k^2\pm 1$ ($13$ primes through $1459$), global average $\frac{1}{p}\sum_k W_k(p)$ ($25$ primes $p\le 101$), and wraparound boundary deviation at $2k^2=p\pm 1$ ($p=647,1151,1459$).
+ \item Odd-moment vanishing, exact $M_4(d)$ and $M_6(d)$ on all $43$ odd squarefree $3\le d\le 105$, direct prime Bernoulli moments ($m=1,\dots,6$, $p\le 47$, $84$ checks), and the spectral Sali\'e-sum dual~\eqref{eq:salie-dual} ($13$ primes $5\le p\le 47$, max error $1.17\times 10^{-15}$).
+\end{itemize}
+
+\begin{leanbox}[Lean 4 Formal Verification Ledger (\texttt{LegendreConjecture.HurwitzLagReciprocity})]
+Compiled with Lean~4.36.0 and Mathlib~v4.36.0 under \texttt{-DrelaxedAutoImplicit=false} and \texttt{-Dweak.linter.mathlibStandardSet=true}: \textbf{zero errors, zero warnings, zero \texttt{sorry}, zero \texttt{native\_decide}, zero custom axioms}. Every theorem depends solely on \texttt{[propext, Classical.choice, Quot.sound]}.
+
+\smallskip\noindent\textbf{Core definitions (10)}
+
+\noindent\begin{tabular}{@{}l@{\hspace{1.15em}}l@{\hspace{1.15em}}l@{}}
+\leanname{windowVar} & \leanname{windowSqSum} & \leanname{thirdTermSum}\\
+\leanname{lagAlpha} & \leanname{covClassNumberFree} & \leanname{bernoulliEval}\\
+\leanname{genBernoulliQuad} & \leanname{sieveMoment} & \leanname{quadBernoulliDedekind2}\\
+\leanname{quadBernoulliDedekind4} & &
+\end{tabular}
+
+\smallskip\noindent\begin{minipage}{\linewidth}
+\textbf{Section 1: Universal all-lag identity, complementary duality, and dual prime families (7)}\\[2pt]
+\begin{tabular}{@{}l@{\hspace{1.2em}}l@{}}
+\leanname{windowSqSum\_eq\_cube\_mul\_windowVar} & \leanname{windowSqSum\_universal}\\
+\leanname{windowSqSum\_coprime\_odd} & \leanname{windowSqSum\_dual\_complement}\\
+\leanname{windowVar\_two\_sq\_add\_one} & \leanname{windowVar\_two\_sq\_sub\_one}\\
+\leanname{cov\_eq\_second\_diff\_windowVar} &
+\end{tabular}
+\end{minipage}
+
+\smallskip\noindent\textbf{Section 2: Third-term linearity, class-number invariance, lags 2/3, and global average (9)}
+
+\noindent\begin{tabular}{@{}l@{\hspace{1.2em}}l@{}}
+\leanname{third\_term\_linear\_expansion} & \leanname{windowVar\_odd\_squarefree\_general\_lag}\\
+\leanname{sieveCov\_sub\_classNumber\_eq} & \leanname{universal\_class\_number\_invariance}\\
+\leanname{covariance\_odd\_squarefree\_general\_lag} & \leanname{covariance\_lag\_two\_odd\_squarefree}\\
+\leanname{covariance\_lag\_three\_odd\_squarefree} & \leanname{double\_cancellation\_lag\_two\_three}\\
+\leanname{avg\_windowVar\_prime} &
+\end{tabular}
+
+\smallskip\noindent\textbf{Section 3: Odd-moment vanishing, Raabe/direct Bernoulli moments, and $M_4$/$M_6$ hierarchy (7)}
+
+\noindent\begin{tabular}{@{}l@{\hspace{1.2em}}l@{}}
+\leanname{disc\_reflect} & \leanname{sieveMoment\_odd\_eq\_zero}\\
+\leanname{carry\_pow\_identity} & \leanname{sum\_bernoulliEval\_div}\\
+\leanname{direct\_bernoulli\_moment\_prime} & \leanname{moment\_four\_odd\_squarefree}\\
+\leanname{moment\_six\_odd\_squarefree} &
+\end{tabular}
+
+\smallskip\noindent
+\emph{Manuscript-only analytic theorems:} \Cref{thm:hurwitz-reciprocity} (general-$k$ Hurwitz class-number identification of $c_1(d,k)$; Lean verifies the explicit residue-class formulas for $\alpha(d,k)$ at $k\le 4$, while the identification of those coefficients with weighted Hurwitz class numbers is proved in the manuscript and checked in Python across all $1{,}034$ coprime classes mod $4k^2$ for $k\le 12$) and \Cref{thm:salie-dual} (spectral Sali\'e-sum dual for $\Dtwo(p)$, verified in Python to $1.17\times 10^{-15}$).
+\end{leanbox}
+
+\begin{thebibliography}{9}
+\bibitem{paper01}
+Legendre Conjecture Research Series,
+\emph{Exact Class-Number Variance, Lag-1 Covariance, and Class-I Hyperuniformity of the Legendre Sieve},
+Breakthrough~01.
+
+\bibitem{davenport}
+H. Davenport,
+\emph{Multiplicative Number Theory}, 3rd ed., revised by H. L. Montgomery,
+Graduate Texts in Mathematics, vol.~74, Springer-Verlag, New York, 2000.
+
+\bibitem{cohen}
+H. Cohen,
+\emph{A Course in Computational Algebraic Number Theory},
+Graduate Texts in Mathematics, vol.~138, Springer-Verlag, Berlin, 1993.
+
+\bibitem{iwaniec}
+H. Iwaniec and E. Kowalski,
+\emph{Analytic Number Theory},
+AMS Colloquium Publications, vol.~53, American Mathematical Society, Providence, RI, 2004.
+\end{thebibliography}
+
+\end{document}

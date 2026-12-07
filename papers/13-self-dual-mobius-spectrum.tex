@@ -1,0 +1,653 @@
+\documentclass[11pt]{article}
+\usepackage{legendre-paper}
+\papernumber{13}
+\runningtitle{All-Dimension Möbius Spectrum \& Folded Moments}
+\leanmodule{LegendreConjecture.SelfDualOrderIdealSpectrum}
+\reproscript{scripts/verify\_13\_self\_dual\_spectrum.py}
+\hypersetup{pdftitle={All-Dimension Spectrum of Truncated Mobius Sums and Higher-Order Folded-Moment Parity Duality},
+  pdfsubject={Prime Structure in Legendre Intervals, Breakthrough 13}}
+
+\newcommand{\Alt}{\operatorname{Alt}}
+\newcommand{\FF}{\mathcal F}
+\newcommand{\bal}{\mathcal B}
+\newcommand{\starfam}{\mathcal S}
+\newcommand{\T}{T_n(m)}
+\newcommand{\Hj}{H_n^{(j)}(m)}
+\newcommand{\primeset}{\mathcal P}
+\newcommand{\dn}[1]{\texttt{\footnotesize #1}}
+\newcommand{\rprod}{\prod_{p\mid m}\log p}
+\newcommand{\partend}{\par\clearpage}
+
+\begin{document}
+\makebreakthroughtitle{Universal All-Dimension Spectrum of Truncated Möbius Sums via Katona--Erdős--Ko--Rado and Unified Higher-Order Folded-Moment Parity Duality on $I_n$}
+{Complementary subsets control the spectrum and the moments}
+{For squarefree $m$ in a Legendre interval with $2k+1$ prime factors, we determine the complete spectrum of the truncated Möbius sum. The balanced Boolean ideal is the unique ideal of maximum absolute alternating sum. A cyclic count bounds the spectrum, and Bertrand's postulate realizes every value by distinct primes. For logarithmic divisor moments, a formal generating series gives the first nonzero full moment and a parity rule for the truncated half. This yields pointwise prime and squarefree semiprime projections, a rough-factor formula, and an exact negative second moment at $420$.}
+
+\section{The square-root cut}
+
+For $n\ge1$ put
+\[
+ I_n=\{n^2+1,\ldots,n^2+2n\},\qquad
+ \T=\sum_{\substack{d\mid m\\d\le n}}\mu(d),\qquad r=\omega(m)=|\primeset(m)|,
+\]
+where $\primeset(m)$ is the set of distinct prime factors of $m$ and
+$\mu$ is the Möbius function. The inequalities $n^2<m<(n+1)^2$ imply that
+each divisor pair $d,m/d$ has exactly one member at most $n$. If both were at
+most $n$, their product would be at most $n^2$. If both were at least $n+1$,
+their product would be at least $(n+1)^2$.
+
+For squarefree $m$, each subset $A\subseteq\primeset(m)$ gives the divisor
+$d_A=\prod_{p\in A}p$. The divisor pair becomes the pair $A,A^c$.
+The family
+\[
+ \FF_n(m)=\{A\subseteq\primeset(m):d_A\le n\}
+\]
+is closed under taking subsets and contains exactly one set from every
+complementary pair. The summand on $A$ is $(-1)^{|A|}$. These two
+facts reduce the spectrum problem to a question about a Boolean lattice.
+
+\begin{keyresult}[Exact spectrum for odd prime-factor count]
+Let $k\ge1$. As $n$ and squarefree $m\in I_n$ with $\omega(m)=2k+1$
+vary, the set of values of $\T$ is
+\[
+ \left\{(-1)^k\left(\binom{2k}{k}-2t\right):
+    t=0,1,\ldots,\binom{2k}{k-1}\right\}.
+\]
+The same spectrum holds for self-dual order ideals on any ground set
+of size $2k+1$. The absolute extremum occurs exactly at the balanced
+ideal of all subsets of size at most $k$.
+\end{keyresult}
+
+\partend
+\section{The alternating sum and the missing ranks}
+
+Let $V$ be a set of size $w=2k+1$. A \emph{self-dual order ideal}
+$\FF\subseteq 2^V$ is a downset for inclusion with
+$A\in\FF$ if and only if $A^c\notin\FF$. Define
+\[
+ \Alt(\FF)=\sum_{A\in\FF}(-1)^{|A|},\qquad
+ \bal=\{A:|A|\le k\},\qquad
+ t_j=|\{A:|A|=j,\ A\notin\FF\}|.
+\]
+
+\begin{proposition}[Rank formula]\label{prop:rank}
+Every such ideal satisfies
+\[
+ \Alt(\FF)=(-1)^k\binom{2k}{k}-2\sum_{j=0}^k(-1)^j t_j.
+\]
+\end{proposition}
+\begin{proof}
+Every complementary pair has one member $A$ of rank $j\le k$.
+The balanced ideal contributes $(-1)^j$ for this pair. If $A$ is
+missing, $A^c$ takes its place and has sign $-(-1)^j$. The change
+therefore equals $-2(-1)^j$ for each missing $j$-set.
+The balanced sum is $\sum_{j=0}^k(-1)^j\binom{2k+1}j$.
+Expanding each binomial coefficient by Pascal's rule cancels consecutive
+terms and leaves $(-1)^k\binom{2k}k$.
+\end{proof}
+
+\begin{lemma}[Rank growth]\label{lem:rank}
+For $0\le j<k$, the missing ranks satisfy
+\[
+   (w-j)t_j\le (j+1)t_{j+1}.
+\]
+In particular $t_{j+1}\ge t_j$, with strict inequality if $t_j>0$.
+\end{lemma}
+\begin{proof}
+Count incidences $(A,B)$ where $A$ is a missing $j$-set, $B$ has size
+$j+1$, and $A\subset B$. Each such $A$ has $w-j$ extensions. Every
+extension is missing because the family is a downset. Each missing
+$B$ has at most $j+1$ missing predecessors. This proves the incidence
+bound. Since $w-j>j+1>0$, any positive $t_j$ forces strict growth.
+\end{proof}
+
+Put $u_0=t_0$ and $u_{j+1}=t_{j+1}-u_j$. Then
+$u_j=(-1)^j\sum_{i=0}^j(-1)^i t_i$. By induction, $0\le u_j\le t_j$.
+For the step, $u_j\le t_j\le t_{j+1}$ gives the lower bound and
+$u_j\ge0$ gives the upper bound. The same induction gives
+$u_j=0$ if and only if $t_j=0$. If $t_j=0$ then $u_j=0$ and
+$u_{j+1}=t_{j+1}$. If $t_j>0$ then strict growth gives
+$u_{j+1}>0$. Thus the parameter of the spectrum is $t=u_k$.
+
+\begin{intuitionbox}[Only the middle rank needs an extremal bound]
+Missing smaller sets force missing larger sets. The incidence argument
+ensures that alternating losses can reduce the contribution of the
+middle rank by at most its size. An upper bound for missing $k$-sets
+therefore controls every rank at once.
+\end{intuitionbox}
+
+\partend
+\section{Katona's cyclic count}
+
+\begin{lemma}[Missing sets intersect]\label{lem:intersect}
+Any two missing $k$-sets of a self-dual order ideal intersect.
+\end{lemma}
+\begin{proof}
+If missing sets $A,B$ were disjoint, $A$ would lie in $B^c$. Since
+$B^c$ belongs to the ideal, down-closure would put $A$ in the ideal.
+\end{proof}
+
+\begin{theorem}[Cyclic bound on $2k+1$ points]\label{thm:circle}
+If $\mathcal A$ is a pairwise intersecting family of $k$-sets on $V$,
+then $|\mathcal A|\le\binom{2k}{k-1}$.
+\end{theorem}
+\begin{proof}
+Use a bijection from $V$ to $\Z/w\Z$ to number the points around
+a circle. Each start $s$ specifies the $k$ consecutive positions
+$s,s+1,\ldots,s+k-1$. The arcs starting at $s$ and $s+k$ are disjoint.
+If $J$ is the set of starts whose arcs lie in $\mathcal A$, then
+$J$ and $J+k$ are disjoint and have equal size. Thus $2|J|\le w$
+and $|J|\le k$.
+
+Count triples consisting of a numbering, a start, and a member
+$A\in\mathcal A$ occupying the positions of that arc. Each numbering
+contributes at most $k$ triples. For fixed $A$ and start, the
+$k$ points of $A$ can be assigned to the arc in $k!$ ways and
+the complement in $(w-k)!$ ways. Hence
+\[
+ w\,|\mathcal A|\,k!(w-k)!\le k\,w!,
+ \qquad
+ |\mathcal A|\le\frac{k}{w}\binom wk=\binom{w-1}{k-1}.
+\]
+This is the cyclic permutation method of Katona \cite{katona}
+in the case $w=2k+1$.
+\end{proof}
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[font=\small]
+  \draw[MutedGray!30,line width=0.8pt] (0,0) circle (1.50);
+  \draw[NavyBlue,line width=2.3pt,-{Stealth[length=2.6mm]}]
+    (94:1.75) arc[start angle=94,end angle=-32,radius=1.75];
+  \draw[TealAccent,line width=2.3pt,-{Stealth[length=2.6mm]}]
+    (-59:1.75) arc[start angle=-59,end angle=-185,radius=1.75];
+  \foreach \i in {0,...,6}{
+    \pgfmathsetmacro\ang{90-360*\i/7}
+    \ifnum\i<3
+      \node[circle,fill=NavyBlue,text=white,inner sep=2.8pt] at (\ang:1.50) {\i};
+    \else
+      \ifnum\i<6
+        \node[circle,fill=TealAccent,text=white,inner sep=2.8pt] at (\ang:1.50) {\i};
+      \else
+        \node[circle,draw=MutedGray!45,fill=white,inner sep=2.6pt] at (\ang:1.50) {\i};
+      \fi
+    \fi
+  }
+  \node[align=left,anchor=west,text=NavyBlue] at (2.15,0.65)
+    {Start $s=0$\\$\{0,1,2\}$};
+  \node[align=left,anchor=west,text=TealAccent] at (2.15,-0.65)
+    {Start $s+k=3$\\$\{3,4,5\}$};
+\end{tikzpicture}
+\caption{The translation by $k$ pairs each selected start with a distinct forbidden
+start. The example uses $k=3$ and seven positions.}
+\label{fig:wheel}
+\end{figure}
+
+\partend
+\section{Equality and construction of every ideal value}
+
+By \cref{lem:intersect,thm:circle}, $0\le t=u_k\le t_k\le D$,
+where $D=\binom{2k}{k-1}$. Write $C_0=\binom{2k}k$.
+The ratio $D/C_0=k/(k+1)$ gives $D<C_0$. Consequently
+$-C_0<C_0-2t\le C_0$, and $|\Alt(\FF)|=C_0$ is equivalent to $t=0$.
+By the recurrence, $t=0$ if and only if no $k$-set is missing.
+Every smaller set extends to a $k$-set, so down-closure puts all
+smaller sets in the ideal. Complementary membership then excludes
+all sets of size at least $k+1$. This gives exactly $\bal$, which
+attains the bound by \cref{prop:rank}.
+
+\begin{proposition}[A star realizes every step]\label{prop:star}
+Fix $v\in V$ and let $\starfam=\{A:|A|=k,\ v\in A\}$.
+Given $0\le t\le D$, choose any $X\subseteq\starfam$ of size $t$.
+Then
+\[
+ \FF_X=(\bal\setminus X)\cup\{A^c:A\in X\}
+\]
+is a self-dual order ideal and
+$\Alt(\FF_X)=(-1)^k(C_0-2t)$.
+\end{proposition}
+\begin{proof}
+There are $D$ members of the star because removing $v$ gives all
+$(k-1)$-sets of the other $2k$ vertices. The construction exchanges
+membership in exactly the pairs indexed by $X$, preserving self-duality.
+For down-closure, sets of rank below $k$ all remain in the ideal.
+A proper subset of a retained rank-$k$ set therefore remains in
+the ideal. Each new rank-$(k+1)$ set avoids $v$, so every rank-$k$
+subset of it avoids $v$ and was retained. This accounts for all
+included sets. Each exchange changes the sum by $-2(-1)^k$.
+\end{proof}
+
+\subsection{The arithmetic upper bound}
+
+For squarefree $m\in I_n$ with $\omega(m)=w$, choose a numbering of
+its primes by $V$ and apply the ideal bound to $\FF_n(m)$. The
+factorization bijection preserves rank and turns $\T$ into
+$\Alt(\FF_n(m))$. The absolute extremum is equivalent to the
+concrete criterion that every product of $k$ of the primes is at most $n$.
+
+\begin{center}
+\begin{tabular}{rrrrl}
+\toprule
+$\omega(m)$ & $k$ & $C_0$ & $D$ & Values of $\T$ \\
+\midrule
+3 & 1 & 2 & 1 & $-2,0$ \\
+5 & 2 & 6 & 4 & $-2,0,2,4,6$ \\
+7 & 3 & 20 & 15 & $-20,-18,\ldots,10$ \\
+9 & 4 & 70 & 56 & $-42,-40,\ldots,70$ \\
+11 & 5 & 252 & 210 & $-252,-250,\ldots,168$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\partend
+\section{From prescribed weights to distinct primes}
+
+The star in \cref{prop:star} allows arbitrary choices. For prime
+realization it suffices to find one suitable star slice of each size.
+The next construction gives such a slice using positive integer weights.
+
+Number the light vertices $1,\ldots,2k$, with distinguished vertex $0$.
+Let $g_i=2^i$, $U=\sum_{i=1}^{2k}g_i$, and $C=10(U+1)$. For
+$A$ containing $0$, let $s(A)=\sum_{i\in A\setminus\{0\}}g_i$.
+Distinct subsets of light vertices have distinct binary scores.
+As the integer $a$ increases from $0$ to $U+1$, the number of star
+members with $s(A)\ge a$ starts at $D$, ends at zero, and changes by
+at most one per step. Select $a$ for which this number is $t$. Use
+\[
+ c_i=C+2g_i\quad(i\ne0),\qquad c_0=2C+2U+1-4a.
+\]
+All weights are positive. After reversing the light-vertex order and
+dividing by $C$, the light weights have the form $1+\epsilon 2^{-i}$.
+Let $W(A)=\sum_{i\in A}c_i$ and $W=W(V)=c_0+2kC+2U$.
+The total $W$ is odd, so $2W(A)=W$ is impossible.
+
+For a star member $A$, $2W(A)-W=1+4s(A)-4a$,
+which is positive exactly when $s(A)\ge a$.
+For a set of size at most $k$ avoiding $0$, $2W(A)-W\le2U-c_0<0$.
+For a set of size below $k$ containing $0$, there are at most $k-2$
+light vertices, so $2W(A)-W\le c_0-4C+2U<0$. These strict
+inequalities follow from $0\le a\le U+1$ and the definition of $C$.
+The larger sets follow by taking complements. Thus
+$\FF_X=\{A:2W(A)<W\}$ for this choice of $X$.
+
+\begin{theorem}[Bertrand realization]\label{thm:bertrand}
+Every spectrum value from \cref{prop:star} is attained by a squarefree
+product of $2k+1$ primes in some $I_n$.
+\end{theorem}
+\begin{proof}
+Set $L=w^2+1$ and $B=2^L$. By Bertrand's postulate, take a prime
+$p_i\in(2^i B^{c_i},2^{i+1}B^{c_i}]$ for each $0\le i<w$.
+The exponents $i+Lc_i$ differ because their residues modulo $L$ differ.
+Each interval lies between consecutive powers of two, so the primes
+are distinct. Write $D(A)=\prod_{i\in A}p_i$. Then
+\[
+ B^{W(A)}\le D(A)\le 2^{\sum_{i\in A}(i+1)} B^{W(A)}
+ \le 2^{w^2}B^{W(A)}<B^{W(A)+1}.
+\]
+An integer weight gap $W(A)<W(A^c)$ gives $D(A)<D(A^c)$.
+The reverse gap gives the reverse inequality. For $m=D(V)$
+and $n=\lfloor\sqrt m\rfloor$, squarefreeness and $m>1$ give
+$m\in I_n$. Since $D(A)D(A^c)=m$, membership at the square-root
+cut is exactly membership in $\FF_X$. Its alternating sum has the
+desired value.
+\end{proof}
+
+\partend
+\section{Finite verification of the spectrum}
+
+The verifier uses exact integer arithmetic for all the subset-product
+cutoffs. For nine prime factors, both endpoints can be checked with
+small factors. The rank profiles count the number of divisors $d_A\le n$
+at each size $|A|$.
+
+\begin{center}
+\small
+\begin{tabular}{rrrl}
+\toprule
+$\T$ & $n$ & $m$ & Nonzero rank counts \\
+\midrule
+$-42$ & $259162446$ & $67165173897093973$ & $1,9,36,84,70,56$ \\
+$70$ & $6564546$ & $43093272101305$ & $1,9,36,84,126$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Both products contain $29,31,37,41,43,47,53,59$. The ninth factor is
+$7793$ for $-42$ and $5$ for $70$. For an entire spectrum, fix $2k$
+light primes with product $P$, and vary a further prime $q$.
+For a light subproduct $d$, the divisor $qd$ belongs to the ideal
+exactly when $q d^2<P$. Between consecutive breakpoints $P/d^2$
+the family stays fixed by complementarity. The replay picks a prime
+where available and recomputes the alternating sum from the resulting
+product. It recovers all $16$ values at $\omega=7$ and all $57$ at
+$\omega=9$.
+
+\subsection{Seven-vertex census}
+
+With seven vertices, a missing singleton forces every containing set
+to be missing and every avoiding set to be present. That gives seven
+ideals. If all singletons are present, the missing edges form a
+pairwise intersecting graph, so they are empty, lie in a star, or
+form a triangle. To see the classification, start from edges $ab,ac$.
+Any edge avoiding $a$ must be $bc$, and those three edges exclude all
+other edges. The replay counts $1{,}044$ graph classes by Burnside's
+lemma, using the induced permutation on unordered pairs, and confirms
+eight feasible classes for missing edges.
+
+For each missing-edge family, all triples containing a missing edge
+are forced to be missing. Every triple disjoint from a forced triple
+is excluded from the missing family. On the remaining triples take any
+independent set in the graph whose edges join disjoint triples.
+These choices suffice. The missing lower-half sets are upward closed
+within ranks at most three and intersect pairwise. Choosing the
+opposite membership on the upper half gives a downset, since
+a forbidden lower set contained in an included upper set would be
+disjoint from the missing complement of that upper set. The
+independence polynomial counts these choices by size, using deletion
+of a vertex and deletion of its closed neighbourhood.
+
+The script reproduces $1{,}422{,}564$ labelled ideals. It also
+enumerates the ideals monotone under replacement of a vertex by a
+heavier one in fixed weight order. It finds $135$ such ideals and
+checks a strict positive integer weight certificate for each.
+Permuting the certificates gives $122{,}921$ labelled threshold ideals,
+with the same spectrum as all self-dual ideals.
+
+\partend
+\section{A generating series for all moments}
+
+For $j\ge0$ define the folded and full moments by
+\begin{align*}
+ \Hj&=\sum_{\substack{d\mid m\\ d\le n}}\mu(d)
+       \left(\tfrac12\log m-\log d\right)^j,\\
+ M_j(m)&=\sum_{d\mid m}\mu(d)
+       \left(\tfrac12\log m-\log d\right)^j.
+\end{align*}
+In particular $H_n^{(0)}(m)=\T$. The full moments use every divisor
+and center the logarithm at $\tfrac12\log m$.
+
+\begin{theorem}[Full exponential generating series]\label{thm:egf}
+For every $m\ge1$, with $R=\rad(m)$ and
+$\lambda_p=\log p$, we have
+\[
+ \sum_{j\ge0}\frac{M_j(m)}{j!}z^j
+ =
+ e^{(z/2)\log(m/R)}
+ \prod_{p\mid m}\left(e^{z\lambda_p/2}-e^{-z\lambda_p/2}\right).
+\]
+In particular, $M_j(m)=0$ for $j<r$, and
+$M_r(m)=r!\rprod$ for $r=\omega(m)$.
+\end{theorem}
+\begin{proof}
+Work in the ring $\R[[z]]$. A divisor with nonzero Möbius value is a
+product of a subset of $\primeset(m)$. The empty product is included.
+The exponential of the sum of its log weights is a product of the
+corresponding exponentials, so expansion over all subsets gives
+\[
+ \sum_{d\mid m}\mu(d)e^{z(\frac12\log m-\log d)}
+   = e^{(z/2)\log m}\prod_{p\mid m}(1-e^{-z\lambda_p}).
+\]
+Use $\log R=\sum_{p\mid m}\lambda_p$ and move
+$e^{z\lambda_p/2}$ inside each respective factor. Extraction of
+the coefficient of $z^j$ gives the identity.
+
+Each prime factor of the series has zero constant coefficient and
+linear coefficient $\lambda_p$. After taking out one $z$ from
+each factor, the remaining product has constant coefficient
+$\prod_{p\mid m}\lambda_p$. The factor $e^{(z/2)\log(m/R)}$ has
+constant coefficient one. This proves the first nonzero coefficient
+formula, including $m=1$ by the empty product convention.
+\end{proof}
+
+\begin{intuitionbox}[A shift of center preserves the leading term]
+The same argument works for any real center $c$. The generating
+series for $\sum_{d\mid m}\mu(d)(c-\log d)^j$ has the form
+$e^{cz}\prod_{p\mid m}(1-e^{-\lambda_p z})$. Changing $c$ multiplies
+this series by a factor with constant coefficient one, and therefore
+preserves the first nonzero order and its coefficient. This is the
+mechanism behind the rough-factor formula.
+\end{intuitionbox}
+
+\partend
+\section{Squarefree pairing and parity}
+
+\begin{theorem}[Folded parity identity]\label{thm:parity}
+For every squarefree $m\in I_n$ and every $j\ge0$,
+\[
+  \bigl(1+(-1)^{r+j}\bigr)\Hj=M_j(m).
+\]
+If $j<r$ and $j\equiv r\pmod2$, the folded moment vanishes. At
+$j=r$ it is $\frac{r!}{2}\rprod$. On matching parity above the
+diagonal, it is strictly positive.
+\end{theorem}
+\begin{proof}
+The complementary divisor to $d$ is $d'=m/d$. Squarefreeness gives
+$\mu(d')=\mu(m)\mu(d)=(-1)^r\mu(d)$, since $d,d'$ are coprime
+and $\mu(d)^2=1$. The centered log changes sign,
+\[
+ \tfrac12\log m-\log d'=-(\tfrac12\log m-\log d).
+\]
+The two contributions therefore differ by the multiplier $(-1)^{r+j}$.
+Each pair contributes one term to the folded sum, giving the identity.
+Use \cref{thm:egf} for the first two consequences. For matched parity
+above the diagonal, $m$ squarefree gives $m/R=1$. Every factor in the
+series has positive coefficients in the positive odd degrees and zero
+coefficients in even degrees. At degree $j=r+2a$ with $a\ge0$, one
+can select degree $2a+1$ from one factor and degree one from each
+other factor. The coefficient is strictly positive. Here $r\ge1$
+since $m\in I_n$.
+\end{proof}
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[x=0.82cm,y=0.60cm,font=\small]
+  \node[text=NavyBlue] at (-0.85,0.75) {$r\backslash j$};
+  \foreach \j in {0,...,8}{
+    \node[text=NavyBlue] at (\j,0.75) {$\j$};
+  }
+  \foreach \r in {1,...,7}{
+    \node[text=NavyBlue] at (-0.85,-\r+1) {$\r$};
+    \foreach \j in {0,...,8}{
+      \pgfmathtruncatemacro\match{mod(\r+\j,2)}
+      \ifnum\match=1
+        \node[minimum width=0.77cm,minimum height=0.53cm,
+          fill=MutedGray!9,text=MutedGray] at (\j,-\r+1) {$\cdot$};
+      \else
+        \ifnum\j<\r
+          \node[minimum width=0.77cm,minimum height=0.53cm,
+            fill=NavyBlue!11,text=NavyBlue] at (\j,-\r+1) {$0$};
+        \else
+          \ifnum\j=\r
+            \ifnum\r<3
+              \node[minimum width=0.77cm,minimum height=0.53cm,
+                fill=WarmGold!22,text=NavyBlue] at (\j,-\r+1) {$\star$};
+            \else
+              \node[minimum width=0.77cm,minimum height=0.53cm,
+                fill=TealAccent,text=white] at (\j,-\r+1) {$L$};
+            \fi
+          \else
+            \node[minimum width=0.77cm,minimum height=0.53cm,
+              fill=TealAccent!12,text=TealAccent] at (\j,-\r+1) {$+$};
+          \fi
+        \fi
+      \fi
+    }
+  }
+\end{tikzpicture}
+\caption{Squarefree folded moments. $L$ marks the leading value and $\star$
+marks its prime and semiprime cases. A dot marks the opposite parity,
+where the pairing identity gives no value for the folded half.}
+\label{fig:parity}
+\end{figure}
+
+\partend
+\section{Pointwise projections and rough factors}
+
+For a prime $p\in I_n$, the only divisor at most $n$ is $1$.
+Thus $H_n^{(j)}(p)=(\tfrac12\log p)^j$. For a squarefree
+semiprime $m=pq\in I_n$, \cref{thm:parity} gives
+$H_n^{(2)}(m)=\log p\log q$.
+
+\begin{proposition}[Prime and semiprime projections]\label{prop:projection}
+For every $m\in I_n$,
+\begin{align*}
+ (\mu(m)^2-\mu(m))H_n^{(1)}(m)
+   &= \mathbf 1_{m\ \mathrm{prime}}\log m,\\
+ \frac{\mu(m)^2+\mu(m)}2 H_n^{(2)}(m)
+   &= \mathbf 1_{m\ \mathrm{squarefree},\ \omega(m)=2}\rprod.
+\end{align*}
+\end{proposition}
+\begin{proof}
+Both prefactors vanish when $m$ has a repeated prime factor.
+For squarefree $m$, the first prefactor is two at odd $r$ and zero
+at even $r$. At odd $r>1$ the first folded moment vanishes
+by \cref{thm:parity}. At $r=1$ the prime evaluation applies.
+The second prefactor is one at even $r$ and zero at odd $r$.
+At even $r>2$ the second folded moment vanishes. At $r=2$
+the semiprime evaluation applies.
+\end{proof}
+
+\begin{proposition}[Rough-factor annihilation]\label{prop:rough}
+Let $m\in I_n$ and suppose a prime $q>n$ divides $m$. Put
+$b=m/q$ and $r=\omega(m)$. Then
+\[
+ H_n^{(j)}(m)=0\quad(j<r-1),\qquad
+ H_n^{(r-1)}(m)=(r-1)!\prod_{\substack{p\mid m\\p\ne q}}\log p.
+\]
+\end{proposition}
+\begin{proof}
+We have $b\le n$, since $q\ge n+1$ and $b\ge n+1$ would give
+$m\ge(n+1)^2$. In particular $q\nmid b$. A divisor at most $n$
+cannot contain $q$, so the divisors of $m$ at most $n$ are exactly
+the divisors of $b$. Since $\omega(b)=r-1$, the folded sum is a
+full divisor moment of $b$ with center $\frac12\log m$.
+Apply the arbitrary-center form of \cref{thm:egf}.
+\end{proof}
+
+The proof of \cref{prop:rough} covers repeated factors in $b$.
+A rough prime can occur only to the first power in $m$ and is unique,
+since the product of two primes greater than $n$ exceeds the interval.
+
+\partend
+\section{A negative overlap and the limits of isolation}\label{sec:obstruction}
+
+On repeated factors, a divisor with nonzero weight can have a
+complementary divisor with zero weight. For $420=2^2\cdot3\cdot5\cdot7$
+in $I_{20}$, the squarefree divisors at most $20$ are
+\[
+  1,\ 2,\ 3,\ 5,\ 6,\ 7,\ 10,\ 14,\ 15.
+\]
+With $x=\log 2$ and $a=\log(15/7)$, expanding the signed squares
+of the nine centered logs gives
+\[
+ H_{20}^{(2)}(420)=\frac{a^2}{4}-xa-x^2.
+\]
+For the expansion, write $y=\log3$, $z=\log5$, $u=\log7$.
+The center is $x+(y+z+u)/2$. The four pairs contribute
+with their log sums $x+y,x+z,x+u,y+z$ and the four singles with
+$x,y,z,u$. Collecting terms leaves the expression above with
+$a=y+z-u$. Since $1<15/7<4$, monotonicity of the logarithm
+gives $0<a<2x$. Hence $a^2/4<xa/2$, and the second moment is
+strictly negative.
+
+For the opposite parity in the squarefree case, signs can vary at
+fixed rank. For $j=1$ the exact sign can be read from a rational
+product,
+\[
+    \exp(2H_n^{(1)}(m))=\prod_{d\mid m,\ d\le n}(m/d^2)^{\mu(d)}.
+\]
+The sign of $H_n^{(1)}$ is the sign of this ratio minus one.
+All three rows below have six distinct prime factors.
+
+\begin{center}
+\small
+\begin{tabular}{rrrl}
+\toprule
+$n$ & $m$ & $\exp(2H_n^{(1)}(m))$ & Sign \\
+\midrule
+$326699$ & $106732777142$ & $4096$ & positive \\
+$2321$ & $5389230$ & $1$ & zero \\
+$2309$ & $5333790$ & $5331481/5336100$ & negative \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{proposition}[No constant-coefficient higher projection]\label{prop:noiso}
+For $j\ge3$, no real constants $c_0,\ldots,c_j$ give
+$\sum_{i=0}^j c_iH_n^{(i)}(m)=\mathbf 1_{m\ \mathrm{squarefree},\,
+\omega(m)=j}$ for all $m\in I_n$.
+\end{proposition}
+\begin{proof}
+Every prime $p$ lies in $I_{\lfloor\sqrt p\rfloor}$. At a prime
+the asserted combination is $P(\tfrac12\log p)$ with
+$P(X)=\sum_{i=0}^j c_iX^i$, and it must vanish. Distinct primes
+give distinct roots. A polynomial over $\R$ with infinitely many
+roots is zero, so all coefficients vanish. The product of any
+$j$ distinct primes is squarefree, exceeds one, and belongs to
+its square-root interval. The asserted indicator equals one there,
+which is impossible.
+\end{proof}
+
+\partend
+\section{Declaration ledger and replay}
+
+\begin{leanbox}[Spectrum and arithmetic transfer]
+\small
+\begin{tabularx}{\linewidth}{@{}lX@{}}
+\dn{IsSelfDualOrderIdeal}, \dn{idealAltSum} & Boolean ideal and signed sum. \\
+\dn{balancedIdeal}, \dn{missingRank} & Balanced family and a missing rank. \\
+\dn{missing\_rank\_double\_count} & Local incidence inequality. \\
+\dn{missing\_k\_sets\_intersecting} & Intersecting middle-rank family. \\
+\dn{katona\_cyclic\_ekr\_bound} & Cyclic numbering count. \\
+\dn{self\_dual\_ideal\_spectrum\_bounds} & Spectrum bound and equality criterion. \\
+\dn{self\_dual\_ideal\_spectrum\_realizable} & Realization by star flips. \\
+\dn{truncMobius\_all\_odd\_omega\_spectrum} & Transfer to squarefree divisors. \\
+\dn{truncMobius\_all\_odd\_omega\_prime\_realizable} & Bertrand realization. \\
+\dn{truncMobius\_omega7\_mem\_spectrum} & Seven-prime range and parity. \\
+\dn{truncMobius\_omega9\_mem\_spectrum} & Nine-prime range and parity. \\
+\dn{witness\_omega9\_lower}, \dn{witness\_omega9\_upper} & Nine-prime endpoint products. \\
+\end{tabularx}
+\end{leanbox}
+
+\begin{leanbox}[Full and folded moments]
+\small
+\begin{tabularx}{\linewidth}{@{}lX@{}}
+\dn{E}, \dn{cubeExp}, \dn{cubeMoment} & Series and Boolean-cube sums. \\
+\dn{cubeExp\_factor}, \dn{cubeExp\_leading} & Factorization and leading coefficient. \\
+\dn{coeff\_cubeExp}, \dn{cubeMoment\_leading} & Coefficients and cube moments. \\
+\dn{foldedMoment}, \dn{fullMoment} & The two divisor moments. \\
+\dn{fullMoment\_egf\_factorization} & Symmetric series with radical shift. \\
+\dn{fullMoment\_leading} & Full vanishing and leading order. \\
+\dn{fullMoment\_eq\_zero\_of\_lt\_omega} & Full vanishing below $\omega(m)$. \\
+\dn{fullMoment\_eq\_factorial\_prod} & Leading full moment. \\
+\dn{foldedMoment\_pair}, \dn{foldedMoment\_squarefree\_pairing} & Complement pairing. \\
+\dn{foldedMoment\_matching\_parity\_vanishing} & Folded vanishing below $\omega(m)$. \\
+\dn{foldedMoment\_matching\_parity\_leading} & Leading folded moment. \\
+\dn{foldedMoment\_one\_prime}, \dn{foldedMoment\_two\_semiprime} & Prime and semiprime evaluations. \\
+\dn{foldedMoment\_one\_prime\_projection} & Pointwise prime projection. \\
+\dn{foldedMoment\_two\_semiprime\_projection} & Pointwise semiprime projection. \\
+\dn{foldedMoment\_rough\_annihilation} & Cutoff removal for a rough factor. \\
+\dn{foldedMoment\_nonsquarefree\_overlap\_neg} & Strict sign at $420$. \\
+\dn{foldedMoment\_higher\_no\_constant\_isolation} & Polynomial obstruction. \\
+\end{tabularx}
+\end{leanbox}
+
+The Python~3.9+ replay uses the standard library. It checks moment
+orders $0$ through $12$ for all nonsquares up to $20{,}000$ and four
+larger endpoint products, for $19{,}863$ inputs in total. Two positive
+integer substitutions for the log weights check the coefficient
+identities with exact arithmetic. The sign certificates in \cref{sec:obstruction}
+use rational comparisons or exact expansions. The general identities
+are proved in Lean. Run the finite replay with
+\begin{quote}
+\small\verb|python3 scripts/verify_13_self_dual_spectrum.py|
+\end{quote}
+
+\begin{thebibliography}{1}
+\bibitem{katona}
+G.~O.~H. Katona.
+A simple proof of the Erdős--Chao Ko--Rado theorem.
+\emph{Journal of Combinatorial Theory, Series B}, 13(2), 183--184, 1972.
+\href{https://doi.org/10.1016/0095-8956(72)90054-8}{DOI}.
+\end{thebibliography}
+\end{document}

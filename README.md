@@ -66,6 +66,9 @@ Each breakthrough below pairs a standalone, zero-warning, axiom-clean Lean 4 for
 | **10** | **Quadratic Jacobsthal Boundedness, Rootless-Tail Ceilings & Superlinear Growth:** Exact iff boundedness classification of $M(S) = \sup_{\operatorname{supp}(P)\subseteq S} J_\square(P) < \infty$ for arbitrary prime sets $S$, sharp rootless-tail ceiling $d B_d(F,A)^2 - 1$ with Mathlib Dirichlet attainment, exact inert-tail suprema $3, 24, 168$ ($1680$ in replay) for $P_+ = 2, 10, 130, 2210$, six-prime cover of all $4^m$ using Fermat-number factors, exact primorial sequence through $P_{12}$, and unconditional proof on paper that $J_\square(P(x)) \gg x\frac{\log\log x}{\log\log\log x}$ ($J_\square(P_k)/p_k \to \infty$). | [10-quadratic-jacobsthal-ceilings.pdf](papers/10-quadratic-jacobsthal-ceilings.pdf) | [QuadraticJacobsthalTheory.lean](LegendreConjecture/QuadraticJacobsthalTheory.lean) | [verify_10_quadratic_jacobsthal.py](scripts/verify_10_quadratic_jacobsthal.py) |
 | **11** | **Complete Small-Support Prime-Lock Classification & $\ell^1$ Word Complexity:** Universal dyadic multiple theorem ($n$-smooth for $n \ge 2$), pigeonhole covering-number localization, degree-1 isolation of the $k=2$ product graph, complete classification of all $\mathbb{Q}$-locks with $\lvert S\rvert\le 4$ and all $\mathbb{F}_2$-locks with $\lvert S\rvert\le 3$ for all $n \ge 1$ (zero 2/3-prime $\mathbb{Q}$-locks and 3-prime $\mathbb{F}_2$-locks; every 2-prime $\mathbb{F}_2$-lock is Type-I; every 4-prime $\mathbb{Q}$-lock is sign-synchronized Type-II), defect-2 ($n=27{,}060$) and mixed free+$2$-torsion ($n=40{,}204$) witnesses, and exact $\ell^1$ word-length lower bound $\lVert e \rVert_1 > (n+\frac{1}{2})\log q$ ($q > 1$, $q^4 \le (n^2+1)(n^2+2n)$) with sharp attainment $L_1(10, 2) = 10$. | [11-prime-locks-word-complexity.pdf](papers/11-prime-locks-word-complexity.pdf) | [PrimeLockClassification.lean](LegendreConjecture/PrimeLockClassification.lean) | [verify_11_prime_locks_words.py](scripts/verify_11_prime_locks_words.py) |
 | **12** | **Unconditional Disproof of $\mathbb{Z}$-Independence on the Fermat Slice $\mathcal{F}_n$ & 3-Term Rigidity:** Finite Gaussian conjugate-difference pigeonhole engine and quantitative rank bound proving (via Paper 08's elementary split-prime supply) that $\mathcal{F}_n$ fails $\mathbb{Z}$-independence infinitely often with giant relation rank $\Omega(\sqrt{n}/(\log n)^6)$ despite zero dependencies through $n=500{,}000$; complementary universal 3-term impossibility $a^{e_1} b^{e_2} \ne c^{e_3}$ ($a<c<b \in I_n$), odd-prime support lower bound $r \ge 4$, and four-GCD complexity of 3-fold collisions on $\mathcal{F}_n$. | [12-fermat-slice-dependence-rigidity.pdf](papers/12-fermat-slice-dependence-rigidity.pdf) | [FermatSliceDependence.lean](LegendreConjecture/FermatSliceDependence.lean) | [verify_12_fermat_slice_dependence.py](scripts/verify_12_fermat_slice_dependence.py) |
+| **13** | **All-Dimension Truncated-Möbius Spectrum & Higher Folded-Moment Duality:** Complete exact spectrum $\{(-1)^k(\binom{2k}{k} - 2t) : 0 \le t \le \binom{2k}{k-1}\}$ of $\mu_{\le n}(m)$ on squarefree $m \in I_n$ for every odd $\omega = 2k+1$ via Katona–EKR and Bertrand prime realization (with nine-prime endpoints $-42, 70$ certified in Lean), unified exponential-generating-series folded-moment identity $M_j(m) = (1+(-1)^{r+j})H_n^{(j)}(m)$ on squarefree $m \in I_n$, exact pointwise prime/semiprime isolation, rough annihilation for $j < r - 1$, and impossibility of constant-coefficient isolation for $j \ge 3$. | [13-self-dual-mobius-spectrum.pdf](papers/13-self-dual-mobius-spectrum.pdf) | [SelfDualOrderIdealSpectrum.lean](LegendreConjecture/SelfDualOrderIdealSpectrum.lean) | [verify_13_self_dual_spectrum.py](scripts/verify_13_self_dual_spectrum.py) |
+| **14** | **Hurwitz Lag Reciprocity, All-Lag Invariance & Bernoulli–Dedekind Moments:** Universal all-lag window variance identity $S_k(d)$ and complementary duality at $p = 2k^2 \pm 1 \equiv 3 \pmod 4$, third-term linear expansion for odd $d \ge 3$ with $d > (k^2-1)^2$ and $\gcd(k,d)=1$ with Hurwitz class-number reciprocity on paper, universal pre-wraparound class-number invariance of $C_{k_1}(d) - C_{k_2}(d)$ (with neighboring-lag coprimality), closed forms for $C_2(d)$, $C_3(d)$, and double cancellation $2C_2(d)+C_3(d)$, exact vanishing of all odd moments, direct prime Bernoulli moments $B_{m,\chi_p}$, and exact $M_4(d), M_6(d)$ Quadratic Bernoulli–Dedekind decompositions. | [14-hurwitz-lag-reciprocity-moments.pdf](papers/14-hurwitz-lag-reciprocity-moments.pdf) | [HurwitzLagReciprocity.lean](LegendreConjecture/HurwitzLagReciprocity.lean) | [verify_14_hurwitz_reciprocity.py](scripts/verify_14_hurwitz_reciprocity.py) |
+| **15** | **Bilinear Composite-Modulus Covariance & Farey Spectral Decomposition:** Exact CRT projection factorization and rank-$\lfloor g/2\rfloor$ bound, universal dyadic tower law $\operatorname{Cov}_k(r_{d_1}, r_{2d_2}) = \frac{1}{2}\operatorname{Cov}_k(r_{d_1}, r_{d_2})$ for odd $d_1, d_2 \ge 1$, exact $g=2, 3$ odd-squarefree class-number covariance laws for cofactors coprime to $g$ (with base-$2$ prime values $1/(4q)$ for $q \equiv 1 \pmod 4$ and class-number-driven decay on $q \equiv 3 \pmod 4$ with 2-Euler-factor cancellation), complete odd prime-power tower $\mu_1(p^m), V(p^m), \operatorname{Cov}_k(r_p, r_{p^b}), \operatorname{Cov}(r_{p^2}, r_{p^3})$, and Fourier sum-of-squares decomposition of the composite sieve covariance quadratic form $\mathcal{V}(\lambda; D)$ over reduced Farey frequencies. | [15-bilinear-sieve-covariance-spectrum.pdf](papers/15-bilinear-sieve-covariance-spectrum.pdf) | [BilinearSieveCovariance.lean](LegendreConjecture/BilinearSieveCovariance.lean) | [verify_15_bilinear_covariance.py](scripts/verify_15_bilinear_covariance.py) |
 
 ---
 
@@ -98,6 +101,9 @@ Each breakthrough below pairs a standalone, zero-warning, axiom-clean Lean 4 for
 │   ├── QuadraticJacobsthalTheory.lean          # Exact J_sq(P) boundedness iff, rootless-tail ceilings & P_8..P_10
 │   ├── PrimeLockClassification.lean            # Complete |S|<=4 prime-lock classification & l^1 word-length bounds
 │   ├── FermatSliceDependence.lean              # Gaussian pigeonhole disproof of F_n independence & 3-term rigidity
+│   ├── SelfDualOrderIdealSpectrum.lean         # All-dimension Katona-EKR Möbius spectrum & folded-moment duality
+│   ├── HurwitzLagReciprocity.lean              # All-lag window variance, invariance & Bernoulli-Dedekind moments
+│   ├── BilinearSieveCovariance.lean            # CRT composite covariance, prime-power tower & Farey spectrum
 │   ├── ZetaPrimeTrap.lean                      # Uniform two-pole Poisson kernel trap & BGMM / DPC cutoffs
 │   ├── ExponentPairs.lean                      # Exact Q margin proofs for B_q <= 336/109, LW (3.1) & (3.2)
 │   ├── WorldRecordFourier.lean                 # Certified C^+(336/109), C^+(3), C^+(593/200) world records
@@ -111,9 +117,9 @@ Each breakthrough below pairs a standalone, zero-warning, axiom-clean Lean 4 for
 │       └── CertVerifier.lean                   # Piecewise integral verifier & master theorem world_record_of_cert
 ├── papers/
 │   ├── legendre-paper.sty                      # Shared LaTeX publication style for the breakthrough series
-│   └── 01..12-*.{tex,pdf}                      # 12 self-contained, human-readable PDF research papers
+│   └── 01..15-*.{tex,pdf}                      # 15 self-contained, human-readable PDF research papers
 ├── scripts/
-│   ├── verify_01..12_*.py                      # Reproducible Python verification scripts for Breakthroughs 01–12
+│   ├── verify_01..15_*.py                      # Reproducible Python verification scripts for Breakthroughs 01–15
 │   ├── verify_il_proof.py                      # Symbolic Q check of B_q <= 336/109 + AP Poisson reciprocity
 │   ├── certify_rigorous_iv.py                  # Sturm + 120-dps mpmath.iv certifier (A = 3, 336/109, 96/31, 36/11, 4)
 │   ├── verify_goal2_symbolic_audit.py          # Symbolic audit of LW eq. (3.2) (m=1..7), R_6 splitting, Type-II wall
@@ -141,12 +147,12 @@ lake env lean scripts/CheckAxioms.lean
 ```
 The build checks the library's axiom guards. The second command audits every project declaration imported by the library and reports any dependency beyond `propext`, `Classical.choice`, and `Quot.sound`.
 
-### Run Reproducible Checks for Breakthroughs 01–12 (Python 3.9+ stdlib only)
-These twelve verification scripts are read-only and require only the Python standard library (no third-party packages):
+### Run Reproducible Checks for Breakthroughs 01–15 (Python 3.9+ stdlib only)
+These fifteen verification scripts are read-only and require only the Python standard library (no third-party packages):
 
 ```bash
-# Reproducible checks for Breakthroughs 01–12:
-for s in scripts/verify_0[1-9]_*.py scripts/verify_1[0-2]_*.py; do python3 "$s" || exit 1; done
+# Reproducible checks for Breakthroughs 01–15:
+for s in scripts/verify_0[1-9]_*.py scripts/verify_1[0-5]_*.py; do python3 "$s" || exit 1; done
 ```
 
 ### Run Python Symbolic & Pure `mpmath.iv` Certification Scripts
