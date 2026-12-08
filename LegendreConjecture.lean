@@ -34,6 +34,7 @@ public import LegendreConjecture.PositiveDampedPrimeCertificates
 public import LegendreConjecture.SquareAnchoredSemiprimeReduction
 public import LegendreConjecture.BiquadraticRapidityTowers
 public import LegendreConjecture.FareyKernelInversionSieve
+public import LegendreConjecture.SubSelbergShortIntervalConcentration
 public import LegendreConjecture.ZetaPrimeTrap
 public import LegendreConjecture.ExponentPairs
 public import LegendreConjecture.Fourier.PolyCert

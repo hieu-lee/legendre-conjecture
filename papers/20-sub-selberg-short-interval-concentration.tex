@@ -1,0 +1,1168 @@
+\documentclass[11pt]{article}
+\usepackage{legendre-paper}
+\papernumber{20}
+\runningtitle{Short-interval concentration}
+\hypersetup{pdftitle={Sub-Selberg short-interval concentration}}
+\newtheorem{result}{Theorem}
+\newcommand{\dd}{\,\mathrm{d}}
+\newcommand{\Var}{\mathcal V}
+\newcommand{\main}{\mathcal M}
+\newcommand{\e}{\mathrm e}
+\DeclareMathOperator{\supp}{supp}
+\begin{document}
+
+\begin{center}
+  {\small\bfseries\color{TealAccent} PRIME STRUCTURE IN LEGENDRE INTERVALS \enspace\textbullet\enspace PAPER 20\par}
+  \vspace{0.65em}
+  {\LARGE\bfseries\color{NavyBlue} Sub-Selberg Short-Interval Concentration\par}
+  \vspace{0.5em}
+  {\large Shifted zeta moments, positive weights, and lower-tail exceptions\par}
+\end{center}
+
+\begin{abstract}
+We localize Mellin inversion to bound the variance of fractional divisor sums and
+of the weights \(s^{\Omega(n)}\). On the Riemann hypothesis, the resulting
+exceptional-set exponent at \(h=2\sqrt X\) is below \(1\) on
+\(2-\sqrt2<s<2\) for the divisor family. The exponent is
+\(3-2\sqrt2\) at the freezing transition, with a \(\log\log X\) factor.
+A first-moment argument gives a pointwise threshold for \(0<s<1\).
+We also prove fixed-parameter persistence and moment reductions, an unconditional
+estimate for a smooth-factor model, an unconditional lower-tail estimate by a
+three-factor minorant, and an extension to subpower roughness.
+\end{abstract}
+
+\section{Weights, centering, and statements}
+
+Let \(d_s\) have generating series \(\zeta(w)^s\), and write
+\(D_s(w)=\sum_{n\ge1}s^{\Omega(n)}n^{-w}\). Here \(\Omega\) counts prime factors
+with multiplicity, and \(\omega\) counts distinct primes. For a generating
+series \(F(w)=\sum a_F(n)n^{-w}\), put
+\[
+ V_F(x;h)=\sum_{x<n\le x+h}a_F(n),\qquad
+ E_F(X;h,\varepsilon)=
+ \{x\in[X,2X]: |V_F(x;h)-\main_F(x;h)|>\varepsilon\main_F(x;h)\}.
+\]
+Set \(Q=X/h\) and \(\sigma=\tfrac12+1/\log X\), with \(X\) large enough that
+\(\sigma\le3/4\). Near \(w=1\) write \(F(w)=(w-1)^{-s}J_F(w)\), using
+the logarithm from \(\Re w>1\), where \(J_F(1)>0\).
+On RH, for \(D_s\) in the range \(0<s<\sqrt2\), the continuation to
+\(\Re w>\tfrac12\) follows from
+\begin{equation}
+ D_s(w)=\zeta(w)^s\,\zeta(2w)^{-\kappa}H_s(w),
+ \qquad \kappa=\frac{s(1-s)}{2}.
+ \label{eq:ds}
+\end{equation}
+The Euler factors of \(H_s\) are \(1+O_s(p^{-3\Re w})\) and are nonzero on
+\(\Re w\ge\tfrac12\). In particular \(H_s\) and its inverse are uniformly
+bounded there. For \(\zeta^s\), RH supplies the same slit domain for each \(s>0\).
+
+For \(y\asymp X\), define
+\[
+ A_\sigma(y)=\frac{1}{2\pi i}\int_{\mathcal H_\sigma}
+                      F(w)\frac{y^w}{w}\dd w,
+ \qquad \main_F(x;h)=A_\sigma(x+h)-A_\sigma(x).
+\]
+The contour goes inward along the lower edge of \([\sigma,1]\), around
+\(1\) counterclockwise on a circle of radius \(r<1-\sigma\), and back
+along the upper edge. Its value is invariant under changes of \(r\).
+For \(0<s<1\) the arc can shrink to zero. Then the derivative is the
+absolutely convergent integral
+\begin{equation}
+ A_\sigma'(y)=\frac{\sin(\pi s)}{\pi}
+  \int_\sigma^1 |\zeta(u)|^s G_F(u)y^{u-1}\dd u,
+ \qquad G_F(w)=F(w)/\zeta(w)^s .
+ \label{eq:slit}
+\end{equation}
+For \(s\ge1\) keep the arc and the two edges together. At \(s=2\) for
+\(\zeta^2\) their sum is the residue
+\(A_\sigma(y)=y(\log y+2\gamma-1)\). For fixed \(s>0\), rescaling the
+Hankel contour by \(\log y\) with \(r=1/\log y\) and expanding \(J_F\)
+gives
+\begin{equation}
+ A_\sigma'(y)=\frac{J_F(1)}{\Gamma(s)}(\log y)^{s-1}
+            +O_s((\log y)^{s-2}).
+ \label{eq:main}
+\end{equation}
+Indeed, the scaled kernel is \(\e^v v^{-s}\) on a radius-one Hankel contour.
+Its negative rays have exponential decay and integrating the Taylor error
+\(O_s(|v|/\log y)\) costs \(O_s(1/\log y)\). The part of the rays outside a
+fixed neighborhood of \(1\) is exponentially small. Inserting \(w-1\) in
+the derivative integral gives \(A_\sigma''(y)\ll_s y^{-1}(\log y)^{s-2}\).
+These estimates are uniform for \(y\) in fixed positive multiples of \(X\).
+Thus the center is positive and of order \(h(\log X)^{s-1}\).
+We retain the full contour center in the variance.
+
+\begin{result}\label{thm:variance}
+Assume RH. For \(F=\zeta^s\) with fixed \(s>0\), or \(F=D_s\) with fixed
+\(0<s<\sqrt2\), and \(1\le h\le X/2\),
+\[
+ \Var_F(X,h):=\frac1X\int_X^{2X}|V_F(x;h)-\main_F(x;h)|^2\dd x
+ \ll_s h
+ \begin{cases}
+  (\log(2Q))^{s^2/2},&s<\sqrt2,\\
+  \log(2Q)\log\log(Q+\e^\e),&s=\sqrt2,\\
+  (\log(2Q))^{s^2-1},&s>\sqrt2.
+ \end{cases}
+\]
+The \(d_2\) estimate holds unconditionally. At \(h=2\sqrt X\) the measure
+of \(E_F(X;h,\varepsilon)\) is at most \(O_{s,\varepsilon}(\sqrt X)\) times
+\[
+ \begin{cases}
+  (\log X)^{2(1-s/2)^2}, &s<\sqrt2,\\
+  (\log X)^{3-2\sqrt2}\log\log X, &s=\sqrt2,\\
+  (\log X)^{(s-1)^2}, &s>\sqrt2.
+ \end{cases}
+\]
+\end{result}
+
+\begin{keyresult}[Fixed positive weights at the square-root scale]
+For \(\zeta^s\), the bound in Theorem~\ref{thm:variance} is
+\(o(\sqrt X\log X)\) throughout \(2-\sqrt2<s<2\).
+For \(D_s\), it has the same exponent throughout \(2-\sqrt2<s<\sqrt2\).
+The pointwise result below needs \(0<s<1\) and a longer window.
+\end{keyresult}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=3.45cm,y=1.72cm,>=Latex]
+  \fill[TealAccent!10] (.585786,0) rectangle (2,1);
+  \draw[->,MutedGray] (0,0) -- (2.18,0) node[right] {\(s\)};
+  \draw[->,MutedGray] (0,0) -- (0,2.25) node[above] {\(\log X\) exponent};
+  \draw[densely dashed,MutedGray] (0,1) node[left] {\(1\)} -- (2.04,1);
+  \draw[densely dotted,WarmGold] (1.414214,0) -- (1.414214,1.43);
+  \draw[thick,NavyBlue,domain=0:1.414214,samples=60]
+    plot (\x,{2*(1-\x/2)^2});
+  \draw[thick,TealAccent,domain=1.414214:2.06,samples=38] plot (\x,{(\x-1)^2});
+  \fill[WarmGold] (1.414214,.171573) circle[radius=2.1pt];
+  \node[anchor=west,text=NavyBlue] at (.09,2.03) {\small \(2(1-s/2)^2\)};
+  \node[anchor=west,text=TealAccent] at (1.61,.39) {\small \((s-1)^2\)};
+  \node[anchor=south,align=center,text=WarmGold] at (1.414214,1.44)
+    {\small Freezing transition\\[-1pt]\small \(3-2\sqrt2\simeq0.1716\), plus \(\log\log X\)};
+  \foreach \x/\lab in {.585786/{2-\sqrt2},1.414214/{\sqrt2},2/{2}}
+    \draw[MutedGray] (\x,.025) -- (\x,-.025) node[below] {\(\lab\)};
+\end{tikzpicture}
+\caption{Upper-bound exponent for \(\zeta^s\) at \(h=2\sqrt X\).
+The change of slope is the integrated shifted-moment freezing transition.}
+\label{fig:freezing}
+\end{figure}
+
+\section{Shifted moments without a log-log loss}
+
+\begin{lemma}[Prime squares on RH]\label{lem:squares}
+For \(1/2\le u\le3/4,\ T\ge10,\ T/2\le |t|\le5T/2\),
+\[
+ -\log|\zeta(2u+2it)|=-\Re\sum_{p\le\log T}p^{-2u-2it}+O(1).
+\]
+\end{lemma}
+\begin{proof}
+Write \(z=2u+2it\), \(Z=(\log T)^4\). Integrate
+\(\log\zeta(z+w)Z^w/[w(w+1)]\) from \(\Re w=2\) and shift to
+\(\Re(z+w)=3/4\). The new \(\Re w\) lies in \([-3/4,-1/4]\);
+only the kernel pole at \(0\) is crossed. The logarithm has a horizontal slit
+at \(\Im w=-2t\) from the pole of zeta to the new line. The jump of size
+\(2\pi\) there contributes \(O(T^{-2})\). The branch chosen by continuation
+from the right satisfies \(|\log\zeta(3/4+iv)|\ll\log(2+|v|)\) on either
+side of the real slit on RH, by Borel--Carath\'eodory in a zero-free disk
+and bounded-height compactness. The new vertical integral is
+\(O(Z^{-1/4}\log T)=O(1)\). The original integral is the Riesz-weighted sum
+of \(\Lambda(n)n^{-z}/\log n\) for \(2\le n\le Z\), with weight \(1-n/Z\).
+Prime powers beyond the primes contribute \(O(1)\). Mertens' estimate for
+\(\log T<p\le Z\) and the weight error for \(p\le\log T\) each cost \(O(1)\).
+Taking real parts proves the claim.
+\end{proof}
+
+Define \(Z_T(\alpha)=|\zeta(1+1/\log T+i\alpha)|\).
+\begin{lemma}[Shifted and one-point bounds]\label{lem:moments}
+Under RH, for the two families of Theorem~\ref{thm:variance},
+\(1/2<u\le3/4,\ |\alpha|\le T/2\), and \(a=s^2/2\),
+\begin{equation}
+ \int_T^{2T}|F(u+it)F(u+i(t+\alpha))|\dd t
+       \ll_s T(\log T)^a Z_T(\alpha)^a .
+ \label{eq:shifted}
+\end{equation}
+For \(\zeta^2\), the estimate holds without RH for
+\(|\alpha|\ll(\log T)^\vartheta\) with any fixed \(\vartheta>0\).
+For both families on RH and \(q=1,2\),
+\begin{equation}
+ \int_{-Y}^Y |F(u+it)|^q\dd t\ll_s Y(\log(2Y))^{q^2s^2/4},\qquad Y\ge2.
+ \label{eq:onepoint}
+\end{equation}
+For \(d_2\) without RH we use \eqref{eq:onepoint} at \(q=2\).
+\end{lemma}
+\begin{proof}
+Curran's Theorem~1.1 \cite{curranRH} on the critical line gives
+\eqref{eq:shifted} for \(\zeta^s\) with two exponents \(s/2\).
+His unconditional Theorem~1.3 \cite{curranUn} allows a common exponent
+up to \(1\) and shifts in a fixed power of \(\log T\).
+A constant factor in the shift window is absorbed by increasing that power.
+
+For strip transfer set \(m(w)=(w-1)/(w+1)\); use \((m(w)\zeta(w))^s\)
+with the branch continued from the right on RH. For \(\zeta^2\) use the
+ordinary square. For \(D_s\), the regularized function is
+\((m(w)\zeta(w))^s\,\zeta(2w)^{-\kappa}H_s(w)\).
+When \(s>1\) also multiply by \(((2w-1)/(2w+1))^{-\kappa}\), combining
+this factor with the zeta power to remove the boundary pole. These
+multipliers have bounded moduli on the strip \(1/2\le\Re w\le2\) and
+have moduli bounded below at large heights. Apply the Poisson inequality
+for the strip to the modulus of the product at the two translates, or
+to its positive power in the one-point case. Polynomial growth justifies
+the inequality by exhaustion of the strip. The right edge is bounded for
+these products. The left kernel has mass at most \(1\) and uniform
+exponential decay away from the origin. For \(|v|\le T/4\), center the
+pair at \(\tau=t+v+\alpha/2\), so the heights are \(\tau\pm\alpha/2\).
+The range \([T/2,5T/2]\) for \(\tau\) is covered by dyads starting at
+\(T/2,T,2T\), with both shifts in the permitted range. Curran's
+Lemma~2.6 gives \(Z_U(\alpha)\asymp Z_T(\alpha)\) for \(U\asymp T\);
+the two smoothed prime sums differ by \(O(1)\) by Mertens' estimate.
+For \(|v|>T/4\) use polynomial growth and exponential decay. Finally
+\(Z_T(\alpha)\gg1/\log T\) by the absolutely convergent Euler product,
+which absorbs the right-edge \(O(T)\).
+
+For the \(D_s\) critical-line input we give the modifications to the
+argument in \cite[\S\S2--4]{curranRH}. For \(Y\) among Curran's block
+cutoffs, \(Y\ge T_1=T^{\e/(\log\log T)^2}\), so
+\(\sqrt Y>\log T\) for large \(T\). The prime-square term in the upper
+bound for \(\log|D_s|\) is the sum of the contribution \(s/2\) from
+\(s\log|\zeta|\) and \(-\kappa\) from \(-\kappa\log|\zeta(2w)|\), by
+Lemma~\ref{lem:squares}. Its coefficient is \(s^2/2\).
+Thus in the first block use
+\[
+ \widetilde{\mathcal P}_{1,Y}(w)=\sum_{p\le T_1} a_Y(p)p^{-w}
+         +\frac{s}{2}\sum_{p\le\log T}p^{-2w},
+ \qquad
+ a_Y(p)=p^{-1/\log Y}\frac{\log(Y/p)}{\log Y}.
+\]
+The bound for \(\log|D_s|\) has the multiplier \(s\) outside these
+polynomials, the same subsequent prime blocks, and error
+\(O_s(1+\log T/\log Y)\). Define the good and bad shifts with this first
+block, testing all relevant \(Y\) as in Curran.
+
+For the good-set Taylor majorants and the majorants on later bad blocks,
+the first-block exponential has local generating series
+\(\exp(A_p z+B_p z^2)\), with \(A_p,B_p=O_s(1)\).
+The coefficient of \(z\) is unchanged. For the squared coefficient norm
+with weights \(p^{-r}\), all degrees \(r\ge2\) contribute \(O_s(p^{-2})\):
+Cauchy's estimate on a circle of fixed radius larger than \(1\) bounds
+the coefficients geometrically. The same argument applies after
+multiplying the degree weights by any fixed exponential factor used in
+the truncation, by enlarging the circle. Therefore the diagonal factor
+has the same degree-one term and a bounded product of errors.
+For the moment of the first bad block, the square polynomial to its
+\(r\)-th power has length \((\log T)^{2r}\le T_1^r\). Its diagonal is at
+most \(r!\bigl((s/2)^2\sum_pp^{-2}\bigr)^r\).
+Combining this with the prime-block moment by
+\(|u+v|^{2r}\le2^{2r-1}(|u|^{2r}+|v|^{2r})\) changes fixed constants only.
+With the moment order in Curran's Lemma~2.7 the first bad-set measure is
+\(O_{s,B}(T(\log T)^{-B})\) for any fixed \(B\).
+Use Harper's higher moment \cite{harper} and
+\(|\zeta(2w)^{-\kappa}|\ll_s(\log T)^{O_s(1)}\) there, the latter by
+Lemma~\ref{lem:squares} and Mertens. H\"older absorbs this polylogarithmic
+factor in the first bad-set decay. For later blocks the marking
+polynomial and its length, the splitting of the disjoint prime blocks,
+and the exponential saving for the first failed later block are as in
+Curran's Propositions~4.2--4.3. The first-block coefficient calculation
+above applies also with \(Y=T_{j-1}\). The surviving degree-one
+contribution for two shifts is
+\[
+ \exp\left(\frac{s^2}{2}\sum_{p\le T_L}
+                    \frac{1+\cos(\alpha\log p)}p+O_s(1)\right).
+\]
+Mertens and Curran's Lemma~2.6 identify this as
+\(O_s((\log T)^a Z_T(\alpha)^a)\). In the one-point argument with
+\(|D_s|^q\), use exponent \(qs/2\) in the Taylor polynomials. The same
+diagonal now has degree-one coefficient square \(q^2s^2/4\), so the
+bound is \(T(\log T)^{q^2s^2/4}\). In particular this gives the first
+moment independently of the two-point second moment.
+
+After transfer, sum the one-point bounds over dyads. At bounded heights
+the only potential uniform growth for \(D_s\) on the interior line is
+\(O_s(|2w-1|^{-\max(0,-\kappa)})\) near \(w=1/2\). Its square is locally
+integrable uniformly in \(u\) since \(2\max(0,-\kappa)<1\).
+For \(\zeta^s\) on RH use Harper's moments of orders \(qs\) and the
+one-point strip transfer. For \(\zeta^2\) the classical fourth moment
+transfers in the same way.
+\end{proof}
+
+\section{Localized variance and the freezing integral}
+
+\begin{intuitionbox}[Why localize in the original variable?]
+For a multiplicative window of relative width \(\delta=h/X\), global
+Mellin Plancherel includes \(1\le x\le1/\delta\), where the window has
+length at most \(1\). Already for \(d_1(n)=1\), the squared discrepancy
+near an integer is of order \(1\) on a strip of length \(\asymp\delta x\).
+The Mellin weight \(x^{-2\sigma-1}\) gives order \(\delta\) per dyad up
+to \(x\asymp1/\delta\), hence \(\delta\log(1/\delta)\). On the target
+dyad the discrepancy for \(d_1\) is bounded pointwise by \(1\).
+Localization replaces the global diagonal moment by a weighted
+average over shifts.
+\end{intuitionbox}
+
+\begin{proof}[Proof of Theorem~\ref{thm:variance}]
+Perron inversion and the finite-radius contour shift give, for almost every
+\(y\), \(R(y)=\sum_{n\le y}a_F(n)-A_\sigma(y)\) as the inverse Mellin
+transform of \(F(w)/w\) on \(\sigma\). To justify the shift, first pair
+in \(\log y\) against a smooth compactly supported test function.
+Its transform decays faster than any power, so the horizontal edges
+vanish. By \eqref{eq:onepoint}, \(F(\sigma+it)/(\sigma+it)\in L^2(\R)\).
+Fourier Plancherel identifies the distributional equality locally almost
+everywhere. For \(d_2\) the same shift crosses the double pole and
+subtracts the residue above.
+
+Split \(R=R_<+R_>\) at \(|t|=Q\). Let \(W\ge0\) be smooth with support
+in \((1/2,4)\) and equal to one on \([1,2]\). For \(R_<\),
+Cauchy--Schwarz in the interval \([x,x+h]\) bounds the squared increment
+integral by \(h^2\int |R_<'(y)|^2 W_1(y/X)\dd y\), with
+\(W_1(v)=\frac Xh\int_{v-h/X}^v W(u)\dd u\).
+The derivative cancels the factor \(w^{-1}\).
+On dividing by \(X\), expanding the square gives an upper bound
+\begin{equation}
+ \frac{h^2}{X}\iint_{|t|,|u|\le Q}
+       |F(\sigma+it)F(\sigma+iu)| K_A(t-u)\dd t\dd u ,
+ \qquad K_A(v)\ll_A(1+|v|)^{-A}.
+ \label{eq:local-low}
+\end{equation}
+The constants are uniform since the support and all derivative bounds of
+\(W_1\) are uniform and \(X^{2\sigma-1}=\e^2\).
+For the high part use the squares of \(R_>(x)\) and \(R_>(x+h)\)
+separately. The translated weight is \(W(v-h/X)\). The upper bound
+for their normalized integral is
+\begin{equation}
+ X\iint_{|t|,|u|>Q}
+  \frac{|F(\sigma+it)F(\sigma+iu)|}{|tu|}K_A(t-u)\dd t\dd u.
+ \label{eq:local-high}
+\end{equation}
+Truncation and passage in \(L^2(\dd\log y)\) justify the expansion.
+Young's inequality gives absolute convergence for \eqref{eq:local-high}
+since the kernel is integrable and the divided series is in \(L^2\).
+
+In \eqref{eq:local-low} put \(\alpha=u-t\). For
+\(|\alpha|>(\log(2Q))^2\) the second moment and Cauchy--Schwarz give a
+total \(O_s(Q)\) in the double integral when \(A>s^2+4\).
+For the core, use the same second moment on \(|t|\le\sqrt Q\)
+and its translates, at cost \(O_s(\sqrt Q(\log(2Q))^{s^2})\).
+On the other dyads use \eqref{eq:shifted}. For the unconditional
+\(d_2\) estimate, \((\log(2Q))^2\le(\log T)^\vartheta\) on these
+dyads for any fixed \(\vartheta>2\) and sufficiently large \(Q\).
+In \eqref{eq:local-high}, \(|\alpha|>Q/2\) contributes at most
+\(O_s(Q^{-A/2-1}(\log(2Q))^{s^2})\) before the factor \(X\), using
+Young and retaining a summable kernel. For \(|\alpha|\le Q/2\) the
+heights are comparable on each dyad \(T\ge Q/2\). Split again at
+\(|\alpha|=(\log(2T))^2\), use the second moment on the outer part and
+\eqref{eq:shifted} on the inner part. Thus each high dyad contributes
+\(O_s(T^{-1})\) times the integrated logarithmic factor described below.
+The geometric summation converges at infinity. For bounded \(Q\) use
+\eqref{eq:onepoint} directly in both integrals.
+
+For \(|\alpha|\le1\) the simple pole gives the upper bound
+\(Z_T(\alpha)\ll \min(\log(2T),|\alpha|^{-1})\). For \(|\alpha|>1\),
+\(Z_T(\alpha)\ll\log(2+|\alpha|)\) by the elementary estimate on
+\(\Re w\ge1\), and its power integrates against \(K_A\).
+For \(a=s^2/2\), the relevant integral at \(L=\log(2T)\) is exactly
+\[
+ I_a(L)=2\left(L^{a-1}+\int_{1/L}^1 u^{-a}\dd u\right).
+\]
+Splitting at \(1/L\) gives \(I_a(L)\le 2/(1-a)\) for \(0<a<1\),
+\(I_1(L)=2+2\log L\), and \(I_a(L)\le2aL^{a-1}/(a-1)\) for \(a>1\).
+For the low dyads one may bound \(I_a(\log(2T))\) by
+\(I_a(\log(2Q))\), since the defining integrand is increasing in \(L\).
+The low and high prefactors are \(h^2Q/X=h\) and \(X/Q=h\)
+after summation. Equations \eqref{eq:local-low} and \eqref{eq:local-high}
+now give the three variance bounds. Chebyshev and \eqref{eq:main} give
+the stated measures, including the critical factor.
+\end{proof}
+
+\begin{proposition}[Sharpness of the integrated modulus estimate]\label{prop:sharp}
+Under RH, for \(0<s<1\) and any fixed smooth compactly supported averaging kernel whose
+Fourier transform is nonzero at \(0\), the weighted integral in
+\(\alpha\) of the critical-line two-shift modulus moment on \([T,2T]\)
+has order \(T(\log T)^{s^2/2}\).
+\end{proposition}
+\begin{proof}
+Use the absolute value of the Fourier transform as the weight.
+The upper bound follows from Curran's upper estimate and \(I_{s^2/2}\)
+for \(|\alpha|\le T/2\). Cauchy--Schwarz, the one-point moment, and rapid
+Fourier decay handle larger shifts.
+On a fixed positive interval \([b,c]\subset(0,1)\) where the weight
+is bounded below, Curran's matching RH lower bound \cite{curranLow}
+is \(\gg_s T(\log T)^{s^2/2}\) uniformly. The interval has fixed
+positive length, which gives the lower bound. This addresses the
+specified critical-line input to the modulus argument.
+\end{proof}
+
+For integer \(k\ge2\), Theorem~\ref{thm:variance} gives the
+\(h(\log(2X/h))^{k^2-1}\) bound by one uniform shifted-moment argument.
+For \(d_2\) the classical long mean square already gives \(O(\sqrt X)\)
+at \(h=2\sqrt X\), and the work of Jutila and Ivi\'c supplies the
+short-range asymptotic in fixed power ranges
+\(X^\eta\le h\le X^{1/2-\eta}\) \cite[eqs.~(1.7), (1.14)]{ivic}.
+For higher divisor functions the localized argument replaces the exponent
+\(k^2\) from the global moment estimate by \(k^2-1\) on the full stated
+range. Lester's variance asymptotics already attain the latter exponent
+in their established ranges \cite{lester,krrr}.
+
+\section{Pointwise concentration from positive envelopes}
+
+\begin{result}\label{thm:point}
+Assume RH and fix \(0<s<1\). For \(F=\zeta^s,D_s\), all sufficiently
+large \(x\), \(1\le h\le x/2\), and \(1/x\le\delta\le1/4\),
+\begin{equation}
+ |V_F(x;h)-\main_F(x;h)|
+ \le C_s\delta\main_F(x;h)
+ +C_s\sqrt x(\log x)^{s^2/4}\log(2/\delta).
+ \label{eq:envelope}
+\end{equation}
+For each fixed \(\varepsilon>0\), there is \(C_{s,\varepsilon}>0\)
+such that the relative error is at most \(\varepsilon\) at every point
+with \(h\ge C_{s,\varepsilon}\sqrt x(\log x)^{(1-s/2)^2}\).
+Here the contour line is \(\tfrac12+1/\log x\).
+\end{result}
+\begin{proof}
+Let \(\eta_{\delta h}\) be a nonnegative smooth mollifier of mass \(1\)
+supported in \((-\delta h/2,\delta h/2)\). Convolve it with the indicator
+of \([x-\delta h/2,x+h+\delta h/2]\) for \(\phi_+\), and with the
+indicator of \([x+\delta h/2,x+h-\delta h/2]\) for \(\phi_-\).
+They sandwich the sharp indicator at every point, including endpoints.
+Their support is in \([x/2,2x]\), and
+\(\|\phi_\pm^{(j)}\|_1\ll_j(\delta h)^{1-j}\) for \(j\ge1\).
+Positivity of the coefficients sandwiches \(V_F\) between the two
+smoothed sums.
+
+Apply Mellin inversion and shift each smoothed sum to
+\(\sigma=\tfrac12+1/\log x\). The contour term is
+\(\int\phi_\pm(y)A_\sigma'(y)\dd y\). Its difference from \(\main_F\)
+is \(O_s(\delta\main_F)\) by \eqref{eq:main} and support of the
+indicator difference on the two endpoint strips. On the vertical line,
+with \(Q=x/h\), integrating by parts zero, one, or three times gives
+\[
+ |\widetilde\phi_\pm(\sigma+it)|\ll
+ \begin{cases}
+  h/\sqrt x,& |t|\le Q,\\
+  \sqrt x/|t|,&Q<|t|\le Q/\delta,\\
+  \sqrt x(Q/\delta)^2/|t|^3,&|t|>Q/\delta .
+ \end{cases}
+\]
+Three integrations give the denominator \(w(w+1)(w+2)\).
+The one-point \(q=1\) bound in \eqref{eq:onepoint} gives at
+most \(O_s(\sqrt x(\log x)^{s^2/4})\) in the first range and
+in the geometric tail of the third range. The middle range contains
+\(O(\log(2/\delta))\) dyads, each of that size, since
+\(\log(2Q/\delta)\ll\log x\). This proves \eqref{eq:envelope}.
+
+With \(\delta=\min(1/4,\varepsilon/(2C_s))\) the first term costs
+at most \(\varepsilon\main_F/2\), and \(1/x\le\delta\) holds eventually.
+Write \(\main_F\ge c_s h(\log x)^{s-1}\). The second term costs at most
+\(\varepsilon\main_F/2\) by choosing
+\(C_{s,\varepsilon}=2C_s\log(2/\delta)/(\varepsilon c_s)\).
+The exponent identity is \(1-s+s^2/4=(1-s/2)^2\in(1/4,1)\).
+\end{proof}
+
+At \(h=2\sqrt x\) and fixed \(\delta\), take any \(\eta>0\).
+The portions of the smoothed transforms on
+\[
+ |t|\le\sqrt x(\log x)^{-(1-s/2)^2-\eta}
+ \quad\text{and}\quad
+ |t|\ge C_{s,\delta}\sqrt x\log x
+\]
+contribute \(o(\main_F)\) pointwise. In the first range this follows
+from the constant envelope bound and the first moment, giving
+\(O_s(\sqrt x(\log x)^{s-1-\eta})\). In the second it follows from
+the third-derivative tail, giving
+\(O_{s,\delta}(\sqrt x(\log x)^{s^2/4-2})\).
+The remaining band pertains to \(\phi_\pm\). Passing back to the
+sharp sum carries the \(O_s(\delta\main_F)\) envelope error.
+
+\section{Persistence of exceptions and higher moments}
+
+\begin{result}\label{thm:persist}
+Fix \(s\in(0,1)\), \(F=\zeta^s,D_s\), and \(\varepsilon,\eta>0\).
+The conclusions here are unconditional, with the center defined by the
+real slit integral \eqref{eq:slit}. If \(X^\eta\le h\le X/2\), then for
+sufficiently large \(X\) a \(2\varepsilon\)-exception produces an interval
+of length \(\Delta=c_{s,\eta}\min(\varepsilon,1)h\) in the
+\(\varepsilon\)-exceptional set. One may take \(\Delta=c_{s,\eta}\varepsilon h\)
+for \(0<\varepsilon\le1\). For \(h\asymp\sqrt X\), the family of
+\(o(h)\) measure bounds over fixed \(\varepsilon>0\) is equivalent to
+eventual absence of exceptions over that family.
+
+At \(X=N^2\), distinct \(2\varepsilon\)-exceptional square anchors in
+\([X,2X]\) give pairwise disjoint half-open intervals of length
+\(\Delta\) in the \(\varepsilon\)-exceptional set when \(\Delta\le2N\)
+and \(N\ge16\). The same persistence applies to \(h(x)=2\sqrt x\).
+At that scale, on RH, among \(N\le n<2N\) at most
+\(O_{s,\varepsilon}((\log N)^{2(1-s/2)^2})\) square anchors are
+\(2\varepsilon\)-exceptional.
+
+At \(h=2\sqrt X\), either bound
+\begin{align*}
+ \int_X^{2X}|V_F(x;h)-\main_F(x;h)|^4\dd x &\ll X^{5/2-\nu}
+    &&(\nu>0),\\
+ X^{-1}\int_X^{2X}|V_F(x;h)-\main_F(x;h)|^p\dd x
+    &\ll X^{p/4}(\log X)^A &&(p>2)
+\end{align*}
+implies eventual absence of \(2\varepsilon\)-exceptions for every fixed
+\(\varepsilon>0\).
+\end{result}
+\begin{proof}
+On the real open interval \((1/2,1)\), \(\zeta\) is negative and nonzero,
+so \eqref{eq:slit} defines the center and gives \eqref{eq:main} on
+the real line without any zero hypothesis. Moving \(x\) to \(y\ge x\)
+changes the sum by the difference of the two increments of the
+cumulative sum from \(x\) to \(y\) and from \(x+h\) to \(y+h\).
+For \(y-x\le\Delta\), positivity bounds the absolute change by the
+sum of the two strips of length \(\Delta\) at \(x\) and \(x+h\).
+The same reasoning applies to \(h(x)=2\sqrt x\), since the second
+endpoint then moves by at most \(2\Delta\).
+
+Both weights are nonnegative multiplicative, with
+\(a_F(p^k)\le1\) and \(a_F(p)=s\). For fixed \(\varepsilon\),
+\(\Delta\ge X^{\eta/2}\) eventually. Enlarge the boundary strips to this
+chosen length (or \(2\Delta\) for the variable endpoint) before applying
+Shiu's theorem \cite{shiu}. Its Euler factor gives
+\(\sum_{u<n\le u+\Delta}a_F(n)\ll_{s,\eta}\Delta(\log X)^{s-1}\)
+uniformly for \(u\asymp X\). Take \(m\) to be a uniform positive lower
+bound for \(\main_F\) of order \(h(\log X)^{s-1}\). From
+\eqref{eq:main} and the derivative bound after it, the center
+has increment \(O_s(\Delta m/X)\), also for \(h(x)\), since
+\(h'(x)=O(h(x)/X)\). Choose \(c_{s,\eta}\) small enough that the
+change in \(V\) plus \(1+\varepsilon\) times the change in \(M\)
+costs at most \(\varepsilon m\) for \(0<\varepsilon\le1\).
+For larger \(\varepsilon\) the same estimate holds eventually
+since the center change divided by \(m\) tends to zero when
+\(h=o(X)\). For \(h\asymp X\), the fixed-width center derivative
+has the stronger saving \(1/\log X\), by the estimate for
+\(A_\sigma''\). Thus every point within \(\Delta\) of the
+\(2\varepsilon\)-exception, clipped to \([X,2X]\), is an
+\(\varepsilon\)-exception by the reverse triangle inequality.
+The clipped interval contains length \(\Delta\) when \(\Delta\le X\).
+This gives the two-threshold implication. The family of measure bounds
+implies eventual emptiness at every tolerance by halving the tolerance
+before applying the implication. Eventual emptiness gives the converse.
+
+For packing put \(q=\sqrt2N\), \(X=N^2\), and use the interval with left
+endpoint
+\[
+ \ell(n)=\min\{n^2,\,2X-(q-n+1)\Delta\}
+\]
+and right endpoint \(\ell(n)+\Delta\).
+For \(N\ge16\) and \(N\le n\le q\), \(q-n+1\le N/2\), so
+\(\ell(n)\ge X\). Also
+\((q-n)\Delta\le(q-n)(q+n)=2X-n^2\), so
+\(n^2-\Delta\le\ell(n)\le n^2\).
+The right endpoint is at most \(2X\). Both entries of the minimum
+increase by at least \(\Delta\) when \(n\) increases by one.
+Taking the intervals half-open makes them disjoint. The cardinal times
+\(\Delta\) is therefore at most the measure. For the RH count use two
+dyads covering \([N^2,4N^2]\). On each dyad, subdivide into a bounded
+number of pieces so \(2\sqrt x\) lies between two constant widths of
+relative difference \(O_s(\varepsilon)\).
+Positivity and \eqref{eq:main} then bracket a variable-width exception
+by a fixed-width exception at a smaller tolerance. Theorem~\ref{thm:variance}
+on the full dyad at each bracketing width and the packing estimate give
+the asserted anchor count. The endpoints satisfy
+\((n^2,n^2+2n]\cap\N=(n^2,(n+1)^2)\cap\N\).
+
+Finally Markov at the uniform threshold \(\varepsilon m\) divides
+the fourth-moment bound by \((\varepsilon m)^4\). The measure is
+\(O_{s,\varepsilon}(X^{1/2-\nu}(\log X)^{4(1-s)})=o(\sqrt X)\).
+For the second assumption the measure is
+\(O_{s,\varepsilon}(X^{1-p/4}(\log X)^{A+p(1-s)})=o(\sqrt X)\).
+Apply persistence at the two thresholds.
+\end{proof}
+
+\section{Unconditional smooth-factor truncation}
+
+Given \(y\ge2\), let \(n_{\le y}\) be the factor of \(n\) supported on
+primes at most \(y\), with full multiplicity. For the local series
+\(E_F(z)=\sum_{j\ge0}a_F(p^j)z^j\), the series with coefficients
+\(a_F(n_{\le y})\) is
+\[
+ F_{\le y}(w)=\zeta(w)\prod_{p\le y}(1-p^{-w})E_F(p^{-w}).
+\]
+For \(0<s<1\), the finite product is holomorphic on \(\Re w>0\),
+so the series continues meromorphically on that half-plane with
+just the simple pole at \(1\).
+
+\begin{result}\label{thm:smooth}
+Fix \(0<s<1\) and \(0<c<2\), \(F=\zeta^s,D_s\).
+Set \(y=(\log X)^c\), \(h=2\sqrt X\), and
+\(P_y=\prod_{p\le y}(1-1/p)E_F(1/p)\).
+Uniformly on \([X,2X]\), unconditionally,
+\[
+ |V_{F_{\le y}}(x;h)-hP_y|
+ \ll_{c,\varepsilon} X^{\max(0,1-1/c)+\varepsilon}.
+\]
+In particular the relative error tends to zero uniformly.
+\end{result}
+\begin{proof}
+The coefficients are \(1*g_y\), where \(g_y(p^j)=a_F(p^j)-a_F(p^{j-1})\)
+for \(p\le y\), \(j\ge1\), and zero at the other primes.
+For both weights \(|g_y(d)|\le1\). The floor difference at each
+\(d\le x+h\) differs from \(h/d\) by at most \(1\). Hence the total
+error is bounded by the count of \(y\)-smooth \(d\le3X\) plus
+\(h\sum_{P^+(d)\le y,\ d>X}1/d\).
+Choose \(\rho\) strictly between \(\max(0,1-1/c)\) and
+\(\min(1,\max(0,1-1/c)+\varepsilon)\). Then
+\[
+ \sum_{P^+(d)\le y}d^{-\rho}
+  =\prod_{p\le y}(1-p^{-\rho})^{-1}
+  \le \exp(O_\rho(y^{1-\rho}))=X^{o(1)},
+\]
+since \(c(1-\rho)<1\).
+Rankin's bound makes the first error \(X^{\rho+o(1)}\) and the
+second \(hX^{\rho-1+o(1)}\). Finally
+\(P_y\asymp_s(\log y)^{s-1}\) by Mertens, while
+\(\max(0,1-1/c)<1/2\).
+\end{proof}
+
+\section{An unconditional lower-tail estimate}
+
+\begin{result}\label{thm:lower}
+Fix \(4/11<\theta\le1/2\), \(\varepsilon>0\), and \(h=2X^\theta\).
+For \(a(n)=d_s(n)\) or \(s^{\omega(n)}\) with \(s>0\), or
+\(s^{\Omega(n)}\) with \(0<s<2\), there is \(c>0\) such that,
+unconditionally, the measure of
+\(\{x\in[X,2X]:\sum_{x<n\le x+h}a(n)<c h(\log X)^{s-1}\}\) is
+\[
+ O_{s,\theta,\varepsilon}\!\left(X^{\mu(\theta)+\varepsilon}\right),
+ \qquad
+ \mu(\theta)=\max\{1-\theta,\,3-6\theta\}.
+\]
+The comparison scale for the three weights can equivalently use
+\(hJ_F(1)(\log X)^{s-1}/\Gamma(s)\), where \(J_F\) is the regular factor
+of the generating series near \(1\). This factor is positive at \(1\)
+also for \(D_s\) with \(\sqrt2\le s<2\), since \(s/2<1\) in its local
+factor at \(2\). The same conclusion holds for the indicator of sums of two squares
+with the comparison scale \(Kh/\sqrt{\log X}\), \(K\) the
+Landau--Ramanujan constant. At \(h=2\sqrt X\) the exponent is
+\(1/2+\varepsilon\).
+\end{result}
+
+\begin{proof}
+\textit{Minorant.}
+Take an integer \(w\ge2\) large in terms of \(\theta,\varepsilon\)
+and use the exponents
+\[
+ \gamma_0=(1-\theta)/w,\qquad
+ \alpha_0=(1-\theta)(1-1/(2w)),\qquad
+ \beta_0=1-\alpha_0-\gamma_0>0,\qquad
+ \xi=(1-\theta)/(100w^2).
+\]
+Choose primes \(p_1\) and \(p_2\) in
+\((X^{\gamma_0-\xi},X^{\gamma_0}]\) and
+\((X^{\alpha_0-\xi},X^{\alpha_0}]\), respectively.
+For sums of two squares take each prime to be \(1\bmod4\).
+The cofactor weight \(b_0(m)\) is
+\[
+ \mu^2(m)s^{\omega(m)}
+  \mathbf 1_{\omega(m)\le10(s+1)\log\log X}
+\]
+in all three positive-weight cases, and \(b(m)\), the indicator of
+sums of two squares, in the fourth case. On squarefree \(m\) the three
+weights agree. When multiplying by each prime they decrease by at
+most a factor \(\min(1,s)\), including when the prime divides \(m\).
+For \(d_s\) this follows from
+\(d_s(p^{j+1})/d_s(p^j)=(s+j)/(j+1)\); for \(b(m)\) the allowed
+primes preserve the value. Each \(n\le4X\) has boundedly many
+representations \(p_1p_2m\), since both prime intervals start at
+fixed positive powers of \(X\). If \(f_n\) is the corresponding
+convolution, then \(a(n)\ge c_{s,w,\theta}f_n\).
+Its coefficients are \((\log X)^{O_s(1)}\).
+
+\textit{Grid and Perron reduction.}
+Put \(H=X^\theta/4,\ \delta_0=H/X\), and set
+\[
+ S=\exp((\log\log X)^{17}),\quad T=X^{1-\theta}S^2,\quad
+ T_0=\exp((\log X)^{1/4}),\quad \delta_1=T_0^{-3}.
+\]
+For \(u_j=jH\in[X,3X]\), use the intervals
+\(\mathcal A_j=(u_j,u_j(1+\delta_0)]\) and
+\(\mathcal B_j=(u_j,u_j(1+\delta_1)]\).
+Each \((x,x+h]\) on the dyad contains the whole \(\mathcal A_j\)
+at the first grid point at or after \(x\).
+Split the prime ranges into \(O((\log X)^2)\) pairs of dyadic
+subintervals with lower endpoints \(C,A\).
+Their polynomials are denoted by \(C(w'),A(w')\), with coefficients
+equal to one at those primes. Use \(B(w')\) for the cofactor polynomial
+with weight \(b_0(m)\) and support \(X/(4AC)<m\le4X/(AC)\);
+write \(B\asymp X/(AC)\) for its scale.
+Then \(\sum A(w')B(w')C(w')\) gives the coefficients \(f_n\)
+on \([X,4X]\) and is supported on \([X/4,16X]\).
+
+For an endpoint \(u\asymp X\), truncated Perron on \(\Re w'=0\)
+costs \(O((1+(X/T)\log X)(\log X)^{O_s(1)})\).
+Indeed the endpoint error per term is bounded by the coefficient
+times \(\min(1,1/(T|\log(u/n)|))\), with the nearest integers counted
+trivially. Summing the others uses the harmonic sum in \(|u-n|\).
+This bound is \(o(\delta_0 X/S^{1/2})\).
+To compare the two intervals use the kernel
+\[
+ K(t)=\frac{(1+\delta_0)^{it}-1}{it}
+      -\frac{\delta_0}{\delta_1}\frac{(1+\delta_1)^{it}-1}{it}.
+\]
+The integrals of \(v^{it-1}\) defining the two terms give
+\(|K(t)|\ll\delta_0\) and
+\(|K(t)|\ll\delta_0\delta_1(1+|t|)\).
+The low part \(|t|<T_0\) is
+\(O(\delta_0 X\delta_1 T_0^2(\log X)^{O_s(1)})\)
+per grid point, which is \(o(\delta_0 X/S^{1/2})\).
+
+If \(R\) grid points violate the comparison by more than
+\(\delta_0 X/S^{1/2}\), choose their signs in Perron and sum them.
+The resulting polynomial, up to \(H^{it}\), is
+\(M(it)=\sum_{j\in\mathcal J}\zeta_j j^{it}\), \(|\zeta_j|=1\),
+and the indices satisfy \(j\le T\). Its modulus also equals that of
+\(\sum_{j\in\mathcal J}\overline{\zeta_j}j^{-it}\), as required by the
+sparse mean value theorem. Hence if for every such
+polynomial and every pair of prime blocks
+\begin{equation}
+ \int_{T_0\le |t|\le T}|A(it)B(it)C(it)M(it)|\dd t
+       \ll RX/S ,
+ \label{eq:sparse-target}
+\end{equation}
+the sum of signed deviations is \(o(R\delta_0 X/S^{1/2})\).
+This contradiction gives the comparison at all but \(O(R)\)
+grid points.
+
+\textit{Mass on the longer interval.}
+For each prime pair the cofactor interval is
+\((Y,Y(1+\delta_1)]\), where \(Y=u_j/(p_1p_2)\) lies between fixed
+multiples of \(X^{\beta_0}\) and \(X^{\beta_0+2\xi}\).
+Choose a smooth \(0\le W\le1\) supported in \((0,1)\) with
+positive integral. Its use as \(W((m/Y-1)/\delta_1)\) supplies a minorant.
+The series for \(\mu^2(m)s^{\omega(m)}\) is
+\(\zeta(w')^s\prod_p(1+s p^{-w'})(1-p^{-w'})^s\).
+The second factor is holomorphic near \(1\) and has a positive
+value there. For \(b\), use \((\zeta(w') L(w',\chi_4))^{1/2}\)
+times an Euler product holomorphic near \(1\), obtained by extracting
+the remaining factors at \(2\) and at primes \(3\bmod4\).
+The Mellin transform of the minorant is
+\[
+ Y^{w'}\delta_1\int_0^1 W(v)(1+\delta_1 v)^{w'-1}\dd v
+ \ll_A Y^{\Re w'}\delta_1(1+\delta_1|\Im w'|)^{-A}.
+\]
+Shift at height \(\exp((\log Y)^{1/2})\) into the
+Vinogradov--Korobov zero-free region for \(\zeta,L(\cdot,\chi_4)\),
+and keep a Hankel contour at \(1\).
+The horizontal and discarded tails have arbitrary decay in the
+height times \(\delta_1\). On the new line the width is
+\(\gg(\log Y)^{-1/3}(\log\log Y)^{-1/3}\), so \(Y^{\Re w'-1}\)
+gives an exponential saving even after division by \(\delta_1\).
+Scaling the Hankel integral gives the positive leading term
+\(\delta_1Y(\log Y)^{u-1}J(1)\int W/\Gamma(u)\), with relative
+error \(O_u(1/\log Y+\delta_1)\). Here \(u=s\) or \(1/2\), and
+\(J(1)\) is the regular factor at \(1\). This is uniform in \(Y\)
+on the stated range.
+
+For the cofactor cutoff apply Rankin on this same smooth sum
+with \(s\) replaced by \(rs\), where \(r>1\) is fixed sufficiently
+close to \(1\). The discarded mass relative to the main term is
+\[
+ O_s\!\left((\log X)^{s(r-1)-10(s+1)\log r}\right)=o(1).
+\]
+For \(b\) there is no cutoff. Summing the cofactor lower bound
+over the prime pairs uses Mertens' estimate, or Mertens in the
+fixed residue class. Each harmonic prime sum tends to a strictly
+positive constant because its two endpoints are distinct fixed
+powers of \(X\). We obtain
+\[
+ \frac{\delta_0}{\delta_1}\sum_{n\in\mathcal B_j} f_n
+       \gg_{s,w,\theta} X^\theta(\log X)^{u-1}.
+\]
+
+\textit{Sparse mean values and large values.}
+Write \(A=X^\alpha,\ C=X^\gamma\).
+In \eqref{eq:sparse-target} partition each positive or negative
+time dyad into levels where \(|A(it)|\asymp A^{\sigma_A}\) and
+\(|C(it)|\asymp C^{\sigma_C}\). Values below \(X^{-10}\)
+give a negligible contribution by the trivial bounds for the
+other factors. There are \(O((\log X)^3)\) remaining levels.
+On a level \(\mathcal T\), Cauchy--Schwarz and Heath-Brown's
+Proposition~1 \cite{hb} bound the integral by
+\begin{multline*}
+ S^{o(1)}
+ \bigl[B^2R^2+X^{\eta'}(BRT+BR^{7/4}T^{3/4})\bigr]^{1/2}\\
+ {}\times \bigl(|\mathcal T| A^{2\sigma_A} C^{2\sigma_C}\bigr)^{1/2}.
+\end{multline*}
+Its cofactor length is \(O(B)\), and its maximum coefficient is
+\((\log X)^{O_s(1)}=S^{o(1)}\). The sparse polynomial has distinct
+integer indices at most \(T\). The \(T^{o(1)}\) loss in the
+proposition can be taken as \(X^{\eta'}\) for any fixed \(\eta'>0\).
+The first term dominates once
+\[
+ R\gg \max\{X^{\eta'}T/B,\;X^{4\eta'}T^3/B^4\}.
+\]
+Since \(\alpha+\gamma\le(1-\theta)(1+1/(2w))\), the two
+powers of \(X\) before slack are at most
+\(1-2\theta+(1-\theta)/(2w)\) and
+\(3-7\theta+2(1-\theta)/w\).
+Choose \(R=\lceil X^{\mu(\theta)-\theta+2(1-\theta)/w+8\eta'}\rceil\),
+so the extra slack absorbs all powers of \(S\).
+Take \(w\) large and \(\eta'\) small so that \(RH\ll X^{\mu(\theta)+\varepsilon}\).
+
+It remains to show
+\(|\mathcal T|\ll S^{-4}A^{2-2\sigma_A}C^{2-2\sigma_C}\).
+Huxley's large-value estimate and the mean value estimate for \(C^w\)
+give, with the time up to \(T\),
+\begin{align*}
+ |\mathcal T|&\le S^{o(1)}
+ \bigl(A^{2-2\sigma_A}+T\min(A^{1-2\sigma_A},A^{4-6\sigma_A})\bigr),\\
+ |\mathcal T|&\ll_w S^{o(1)}
+ \bigl(C^{2w-2w\sigma_C}+TC^{w-2w\sigma_C}\bigr).
+\end{align*}
+The first estimate is the coefficient-square bound of
+\cite[Lemma~5.10]{jar}. The second follows since the coefficients
+of \(C^w\) are bounded by \(w!\).
+If \(A^{2-2\sigma_A}\) dominates, the twisted prime sum bound
+\(|C(it)|\ll C\exp(-c(\log X)^{1/4})\) from Vinogradov--Korobov
+gives \(C^{2-2\sigma_C}\gg S^{10}\). This holds for a dyadic prime
+interval with fixed-power endpoints and \(T_0\le |t|\le T\):
+apply Perron to the logarithmic derivative, shifting inside the
+zero-free region at height \(\asymp X^2\), and use partial summation.
+The principal pole term is \(O(C/(1+|t|))\); the shifted line saves
+\(\exp(-c(\log X)^{1/3}(\log\log X)^{-1/3})\). The fixed character
+\(\chi_4\) treats the progression restriction.
+
+In the other case, use the geometric mean of the three bounds
+\(TA^{1-2\sigma_A},\ TA^{4-6\sigma_A}\), and the bound for \(C^w\),
+with weights \(1-3/(2w),1/(2w),1/w\).
+After dividing by \(A^{2-2\sigma_A}C^{2-2\sigma_C}\), this is at most
+\[
+ S^{o(1)}\left(
+ \frac{T^{1-1/w}}{A^{1-1/(2w)}}+
+ \frac{T}{A^{1-1/(2w)}C}\right).
+\]
+For the first ratio, the positive gap in the exponent after
+dividing by \(1-1/(2w)\) is at least
+\((1-\theta)(48w+1)/(100w^2(2w-1))\).
+For the second it is at least
+\((1-\theta)(46w+1)/(200w^3)\).
+These follow by using \(\alpha\ge\alpha_0-\xi\) and
+\(\gamma\ge\gamma_0-\xi\).
+Both give fixed power savings. Summing the level estimates proves
+\eqref{eq:sparse-target}.
+
+The good grid points now have a short-interval mass
+\(\gg_{s,w,\theta}X^\theta(\log X)^{u-1}\).
+Each bad grid point accounts for at most a length \(H\) of possible
+starts using the chosen grid rule. This proves the claimed measure
+bound, with the two lines of \(\mu\) meeting at \(\theta=2/5\).
+\end{proof}
+
+The comparison targets differ across the literature.
+Matom\"aki--Radziwi{\l}{\l} \cite[Theorem~1.11]{mr} already bound the
+one-sided lower-tail exceptional set where a nonnegative multiplicative
+function's short-interval average falls below a fixed fraction of its
+dyadic mean, yielding \(O(X h_0^{-1/2+\varepsilon})=O(X^{1-\theta/2+\varepsilon})\)
+at physical width \(X^\theta\) (in particular \(O(X^{3/4+\varepsilon})\)
+at \(\theta=1/2\)) for bounded weights such as \(d_s\) and \(s^{\Omega}\)
+with \(0<s<1\). By contrast, the \(183/260\) Gafni--Tao benchmark
+\cite[Theorem~1.3 and tables]{gafni} and Heath-Brown's Theorem~2
+\cite{hb} concern two-sided prime-count asymptotics at \(h=x^\theta\).
+Theorem~\ref{thm:lower} improves the one-sided lower-tail exponent for
+the specified positive weights down to \(1-\theta+\varepsilon\) throughout
+\(2/5\le\theta\le 1/2\), giving \(1/2<183/260<3/4\) at \(\theta=1/2\).
+
+\section{Subpower roughness on RH}
+
+\begin{result}\label{thm:rough}
+Assume RH. Fix \(0<s<1,\ 0\le\beta<1\), and set
+\(z=\exp((\log X)^\beta)\), \(h=2\sqrt X\). Put
+\[
+ U_s(x;h,z)=\sum_{\substack{x<n\le x+h\\P^-(n)>z}}s^{\Omega(n)},\qquad
+ \main_{s,z}(x;h)=\prod_{p\le z}(1-s/p)\main_{D_s}(x;h).
+\]
+For every fixed \(\varepsilon>0\), the relative exceptional set with
+this center has measure
+\[
+ \ll_{s,\beta,\varepsilon}\sqrt X
+     (\log X)^{2-(1-\beta)(2s-s^2/2)}.
+\]
+The exponent is below \(2\) for the full range and below \(1\) if
+\(\beta<1-2/(4s-s^2)\).
+\end{result}
+
+\begin{proof}
+\textit{Brun sandwich and center.}
+Take \(R_+\) even of size \(200\log\log X\) and \(R_-=R_+-1\).
+Inclusion-exclusion through these orders gives a pointwise upper
+and lower estimate for the rough indicator. Complete multiplicativity
+of \(s^{\Omega(n)}\) gives the generating series \(F^\pm(w)=D_s(w)L^\pm(w)\)
+for the corresponding sums, where
+\[
+ L^\pm(w)=
+  \sum_{\substack{P^+(d)\le z\\\omega(d)\le R_\pm}}
+       \mu(d)s^{\omega(d)}d^{-w},\qquad
+ D=z^{R_+}=X^{o(1)}.
+\]
+The Dirichlet polynomial has squarefree support and length \(D\).
+For \(u\le1\) its actual support gives
+\[
+ |L^\pm(u)|\le D^{1-u}\prod_{p\le z}(1+s/p).
+\]
+In the slit integral put \(v=(1-u)\log X\). For \(y\asymp X\)
+the factor \(y^{u-1}\) combined with \(D^{1-u}\) now decays as
+\(\exp(-(1-o(1))v)\). For \(v>B\log\log X\), with fixed sufficiently
+large \(B\), this part of the integral is negligible compared with
+\((\log X)^{s-1}(\log z)^{-s}\).
+For \(0\le v\le B\log\log X\), comparison of the logarithms of the
+Euler products at \(u\) and \(1\) costs \(O_s(v\log z/\log X)\).
+Indeed \(p^{1-u}-1\ll v\log p/\log X\) in this range and
+\(\sum_{p\le z}(\log p)/p\ll\log z\).
+The tail in \(\omega(d)>R_\pm\) is
+\(\ll_s \e^{-R_\pm}\prod_{p\le z}(1+\e^2s/p)\) by Rankin, using
+\(d^{1-u}\le\e^{\omega(d)}\) on the squarefree support.
+It is smaller than any fixed power needed in the center comparison.
+Together with \eqref{eq:slit}, the calculation gives centers
+\(\main^\pm=(1+o_{s,\beta}(1))\main_{s,z}\) uniformly.
+By Mertens and \eqref{eq:main},
+\(\main_{s,z}\asymp_{s,\beta}h(\log X)^{-1+s(1-\beta)}\).
+
+\textit{Shifted moments with small primes removed.}
+For \(T\ge X^{1/4}\) (also for fixed positive multiples of that cutoff)
+and \(|\alpha|\le T/2\), we claim
+\begin{equation}
+ \int_T^{2T}|F^\pm(u+it)F^\pm(u+i(t+\alpha))|\dd t
+ \ll_{s,\beta} T\left(\frac{\log T}{\log z}\right)^{s^2/2}
+ \left|\frac{\zeta(1+1/\log T+i\alpha)}
+              {\zeta(1+1/\log z+i\alpha)}\right|^{s^2/2},
+ \qquad \tfrac12<u\le\tfrac34 .
+ \label{eq:rough-moment}
+\end{equation}
+On the critical line split the first block in the proof of
+Lemma~\ref{lem:moments} into \(p\le z\) and \(z<p\le T_1\).
+Here \(z<T_1(T)\) for sufficiently large \(X\) uniformly in the
+height range. Assign each prime-square term to its prime's block.
+On the good set both sub-block polynomials satisfy Curran's
+first-block cutoff. Use the same degree-\(M_1\) Taylor majorant with
+\(M_1\asymp_s(\log\log T)^{3/2}\) for the small-prime exponential
+\(\exp(s\widetilde{\mathcal P}_{1,Y,\le z})\), denoting the truncation
+by \(N_{\le z}\). Its length after multiplication by \(L^\pm\) is
+at most \(D\,z^{2M_1}=T^{o(1)}\), since \(p^2\) can occur.
+At the two shifts, apply AM--GM to the two factors
+\(|N_{\le z}L^\pm|\). Each term is now a square of one such
+polynomial times the squares of the other prime blocks. The
+support in primes of these factors is disjoint. The lengths of
+the remaining factors are bounded as in Curran, with room for
+the extra \(T^{o(1)}\) factor. His splitting lemma for the
+coefficient-square norm applies after enlarging the time integral
+to the whole dyad.
+
+Write \(v=p^{-1/2}\e^{i\phi}\) in the small-prime
+coefficient-square norm. Before truncation the local series is
+\((1-sv)\exp(sa_Y(p)v+c_pv^2)\), with \(c_p=s^2/2\) on
+\(p\le\log T\) and \(c_p=0\) elsewhere. Its mean square in
+\(\phi\) is
+\[
+ 1+O_s\bigl((a_Y(p)-1)^2/p+p^{-2}\bigr).
+\]
+The linear coefficient is \(s(a_Y(p)-1)\), and the rest follows
+by the coefficient estimate in Lemma~\ref{lem:moments}.
+The product is bounded since
+\(\sum_{p\le z}(a_Y(p)-1)^2/p\ll(\log z/\log Y)^2\),
+even for \(Y=T_1\).
+To control the Brun tail in this norm, majorize coefficients
+after weighting by \(\e^{\omega(d)-R_\pm}\).
+For the Taylor tail majorize by inserting \(\e^j\) in the
+exponential degree \(j\) and multiplying by \(\e^{-M_1}\).
+In both majorants the absolute local coefficients are bounded
+by those of \((1+C_sv)\exp(C_sv+C_sv^2)\) for fixed \(C_s\).
+Their squared norm is a product of \(1+O_s(1/p)\), hence a
+fixed power of \(\log z\). The exponential factors
+\(\e^{-R_\pm},\e^{-M_1}\) absorb these powers with the indicated
+cutoffs (one can increase the fixed multiplier in \(R_\pm\)
+and the Taylor degree constants). This proves the \(O_s(1)\)
+small-prime norm for the actual truncated polynomials.
+
+The large-prime diagonal from the two shifts has exponential
+\((s^2/2)\sum_{z<p\le T_L}(1+\cos(\alpha\log p))/p+O_s(1)\).
+Mertens and the prime sum comparison of Curran's Lemma~2.6
+give the logarithm and the quotient in \eqref{eq:rough-moment}.
+On later bad sets the first block is good with \(Y=T_{j-1}\).
+The marker for the first failed later block uses its own primes
+above \(z\), so the small-prime norm splits off in Curran's
+Propositions~4.2--4.3. The nonnegative covariance weight
+\(1+\cos(\alpha\log p)\) lets the large-prime upper bound at
+\(T_L\) dominate the shortened covariance. The later-block
+exponential savings sum as in those propositions.
+For a first bad sub-block at either shift, Lemma~2.7 with the
+split blocks gives measure \(O_{s,B}(T(\log T)^{-B})\) for any
+fixed \(B\). Use H\"older with the indicator in \(L^2\) and the
+two \(D_s\) factors and two \(L^\pm\) factors in \(L^8\).
+The coarse \(D_s\) moments follow from Harper and the prime-square
+bound as before. Each eighth moment of \(L^\pm\) uses the
+Dirichlet polynomial \((L^\pm)^4\) of length \(D^4=T^{o(1)}\)
+and its coefficient-square sum. The latter is bounded by the
+diagonal of \(\prod_{p\le z}(1+sp^{-w})^4\), hence by
+\(\prod_{p\le z}(1+O_s(1/p))\). The first bad-set saving absorbs
+these powers. This gives the critical-line bound with the actual
+\(D_s\) prime-square coefficient. Transfer to \(u>1/2\) as in
+Lemma~\ref{lem:moments}, multiplying the regularized function by
+\(L^\pm\). Its right boundary is uniformly bounded, and the
+large-\(|v|\) Poisson tail absorbs the bound \(O(\sqrt D)\)
+on \(L^\pm\) on the strip. The covariance product is bounded
+below by a positive constant since \(1+\cos(\alpha\log p)\ge0\).
+The dyadic change \(T\mapsto U\asymp T\) preserves the zeta
+factor, as in the earlier transfer.
+
+\textit{Localization.}
+The low heights \(|t|\le O(X^{1/4})\) cost
+\(X^{1/4+o(1)}\) in the unweighted second moment, by
+\(|L^\pm|\le2\sqrt D\) and \eqref{eq:onepoint}.
+At higher heights, \eqref{eq:rough-moment} with \(\alpha=0\)
+gives the coarse second moment \(O_s(T(\log T)^{s^2})\)
+needed for the large-shift tails.
+Use the same kernels as in
+\eqref{eq:local-low}--\eqref{eq:local-high}, with \(Q\asymp\sqrt X\).
+For \(|\alpha|\le1/\log z\), the zeta quotient is
+\(\ll\min(\log T,1/|\alpha|)/\log z\);
+its \(s^2/2\)-power has bounded integral since \(s^2/2<1\).
+On \(1/\log z\le|\alpha|\le1/2\) it is bounded by the pole
+expansions. For \(|\alpha|\ge1/2\) use the standard bounds for
+\(\zeta\) and \(1/\zeta\) on \(\Re w\ge1\) away from the pole,
+which grow at most polylogarithmically and are absorbed by the kernel.
+When \(\beta=0\) the denominator is on \(\Re w=2\), and the
+subcritical integral gives the same estimate directly.
+Thus the variance for the two bounding sums is
+\(O_{s,\beta}(h(\log X)^{(1-\beta)s^2/2})\).
+The Brun sandwich and the center comparison cover a rough-sum
+\(\varepsilon\)-exception by the union of the two bounding
+\(\varepsilon/4\)-exceptional sets for sufficiently large \(X\). Chebyshev and the size of the
+center yield the claimed exponent.
+\end{proof}
+
+\section{Finite checks and proof scope}
+
+Table~\ref{tab:profiles} and Table~\ref{tab:samples} report finite
+integer-start measurements from supplementary C segmented-sieve scans
+(for \(X\in[10^7,5\cdot10^8]\)) and direct Python replay (for the
+\(X=10^5,\ h=316\) rows of Table~\ref{tab:samples}). The center used a
+numerical slit or finite-radius Hankel evaluation. The diagonal is
+\[
+ h X^{-1}\sum_{X<n\le2X}a_F(n)^2.
+\]
+Using the full center matters because the leading term alone can drift
+by more than the standard deviation. The conjectural comparison for
+\(d_s\) is Gorodetsky--Rodgers \cite[Conjecture~4]{gorodetsky}.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Window & \(\theta=.148\) & \(.249\) & \(.350\) & \(.500\) & \(.650\) & \(.750\)\\
+\midrule
+Sharp & .1871 & .1226 & .0792 & .0368 & .0141 & .0061\\
+Triangular & .1632 & .1046 & .0658 & .0298 & .0104 & .0062\\
+\bottomrule
+\end{tabular}
+\caption{Variance-to-diagonal ratios for \(d_{1/2}\) at \(X=2\cdot10^7\).
+The triangular diagonal uses \(\frac23 h\) times the mean of \(d_{1/2}(n)^2\).}
+\label{tab:profiles}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{@{}rrrrrrr@{}}
+\toprule
+\(s\)& \(X\)&\(h\)&\(\Var(d_s)\)&\(\Var/\mathrm{diag}\)&
+ \(\Var(D_s)\)&\(\Var/\mathrm{diag}\)\\
+\midrule
+\(0.25\)&\(10^5\)&316&0.3052&0.1542&0.3183&0.1634\\
+\(0.25\)&\(2\cdot10^8\)&14142&9.4104&0.1684&9.6253&0.1746\\
+\(0.50\)&\(10^5\)&316&0.4787&0.0360&0.5248&0.0421\\
+\(0.50\)&\(10^7\)&3162&3.7262&0.0357&3.9383&0.0400\\
+\(0.50\)&\(2\cdot10^8\)&14142&15.5223&0.0376&16.0775&0.0413\\
+\(0.50\)&\(5\cdot10^8\)&44721&38.7938&0.0308&40.1926&0.0338\\
+\(0.75\)&\(2\cdot10^8\)&14142&8.9300&0.0037&9.1968&0.0042\\
+\(0.75\)&\(5\cdot10^8\)&44721&20.8180&0.0028&21.4337&0.0032\\
+\bottomrule
+\end{tabular}
+\caption{Centered sample variance \(\Var(V_F(x;h)-\main_F(x;h))\) (with the
+squared sample mean residual subtracted) and variance-to-diagonal ratios
+across fixed-width integer starts \(x\in[X,2X]\) for selected finite samples
+(distinct from the uncentered mean squared residual in Theorem~\ref{thm:variance}).}
+\label{tab:samples}
+\end{table}
+
+The standalone Python replay (\texttt{scripts/verify\_20\_sub\_selberg\_concentration.py})
+evaluates the freezing integral in two
+ways, checks the exponent comparisons, reproduces the two
+\(X=10^5,\ h=316\) fixed-width rows of Table~\ref{tab:samples}
+(\(s=0.25,0.50\)), and factors integers by
+a segmented sieve at \(X=10^5\) (the larger \(X\ge 10^7\) rows in
+Tables~\ref{tab:profiles}--\ref{tab:samples} summarize supplementary
+compiled-C sieve runs rather than output of the Python replay).
+For its variable-width scan, the Python sieve sums the dyadic weights
+exactly, uses the interval endpoint
+\(x+\lfloor 2\sqrt x\rfloor\) at each integer start, evaluates the
+dyadic contour center by numerical slit quadrature at two resolutions,
+and checks the smooth-factor convolution and its floor-error bound.
+It also records the variance relative to the predicted scale at the
+three widths \(\sqrt x,2\sqrt x,4\sqrt x\).
+For \(s=0.5,0.75\), it also checks a finite wider-window benchmark:
+\(h\) is the smallest integer strictly above
+\(8\sqrt x(\log x)^{(1-s/2)^2}\). All four weighted scans over
+100001 starts have relative error at most \(5\%\) at that width.
+The benchmark constant is specific to the replay. The measured
+variances at the square-root widths are \(0.786866,0.837605\) for
+\(s=0.5\), and \(0.388149,0.454286\) for \(s=0.75\), in the order
+\(\zeta^s,D_s\).
+
+\begin{leanbox}[Machine-checked statements]
+The module \texttt{LegendreConjecture.}\allowbreak
+\texttt{SubSelbergShortIntervalConcentration}
+proves the three freezing integral formulas or bounds over Mathlib's
+interval integral and the three Chebyshev reductions over Lebesgue
+measure. It proves the explicit pointwise threshold from the envelope
+inequality, the interval-sum strip bound and persistence, the disjoint
+square-anchor measure estimate, and the \(L^p\) and \(L^4\) reductions.
+It also checks the exponent identities and inequalities used for smooth
+truncation, the lower tail, and roughness. The axiom audit covers the
+27 public theorems and nine private lemmas. Each uses only
+\texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}.
+The analytic input in the
+paper supplies the variance and envelope hypotheses, the Shiu estimates,
+and the generating-series estimates for the arithmetic weights.
+\end{leanbox}
+
+\begin{verbatim}
+lake build LegendreConjecture.SubSelbergShortIntervalConcentration
+python3 scripts/verify_20_sub_selberg_concentration.py
+\end{verbatim}
+
+\begin{thebibliography}{99}
+\bibitem{curranRH} M. J. Curran, \emph{Correlations of the Riemann zeta function},
+  \href{https://arxiv.org/abs/2303.10123}{arXiv:2303.10123}.
+\bibitem{curranUn} M. J. Curran, \emph{Freezing transition and moments of moments
+  of the Riemann zeta function},
+  \href{https://arxiv.org/abs/2301.10634}{arXiv:2301.10634}.
+\bibitem{curranLow} M. J. Curran, \emph{Lower bounds for shifted moments of the
+  Riemann zeta function}, \href{https://arxiv.org/abs/2405.08725}{arXiv:2405.08725}.
+\bibitem{harper} A. J. Harper, \emph{Sharp conditional bounds for moments of the
+  Riemann zeta function}, \href{https://arxiv.org/abs/1305.4618}{arXiv:1305.4618}.
+\bibitem{ivic} A. Ivi\'c, \emph{On the mean square of the divisor function in short
+  intervals}, J. Th\'eor. Nombres Bordeaux 21 (2009), 251--261.
+  \href{https://www.numdam.org/articles/10.5802/jtnb.669/}{Published article}.
+\bibitem{lester} S. Lester, \emph{On the variance of sums of divisor functions
+  in short intervals}, Proc. Amer. Math. Soc. 144 (2016), 5015--5027.
+\bibitem{krrr} J. P. Keating, B. Rodgers, E. Roditty-Gershon and Z. Rudnick,
+  \emph{Sums of divisor functions in \(F_q[t]\) and matrix integrals},
+  Math. Z. 288 (2018), 167--198.
+\bibitem{gorodetsky} O. Gorodetsky and B. Rodgers, \emph{The variance of the number of
+  sums of two squares in \(\mathbb F_q[T]\) in short intervals},
+  \href{https://arxiv.org/abs/1810.06002}{arXiv:1810.06002}.
+\bibitem{shiu} P. Shiu, \emph{A Brun--Titchmarsh theorem for multiplicative functions},
+  J. Reine Angew. Math. 313 (1980), 161--170.
+\bibitem{hb} D. R. Heath-Brown, \emph{The differences between consecutive primes. V},
+  \href{https://arxiv.org/abs/1906.09555}{arXiv:1906.09555}.
+\bibitem{jar} J. J\"arviniemi, \emph{On large differences between consecutive primes},
+  \href{https://arxiv.org/abs/2212.10965}{arXiv:2212.10965}.
+\bibitem{mr} K. Matom\"aki and M. Radziwi{\l}{\l}, \emph{Multiplicative functions in
+  short intervals II}, \href{https://arxiv.org/abs/2007.04290}{arXiv:2007.04290}.
+\bibitem{gafni} A. Gafni and T. Tao, \emph{On the number of exceptional intervals
+  to the prime number theorem in short intervals},
+  \href{https://arxiv.org/abs/2505.24017}{arXiv:2505.24017}.
+\end{thebibliography}
+
+\end{document}
