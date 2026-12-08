@@ -1,0 +1,611 @@
+\documentclass[11pt]{article}
+\usepackage{legendre-paper}
+\papernumber{18}
+\runningtitle{Biquadratic Fibers and Dilation Towers}
+\leanmodule{BiquadraticRapidityTowers}
+\reproscript{verify\_18\_biquadratic\_towers.py}
+\hypersetup{pdftitle={Biquadratic Fibers Rapidity and Dilation Towers},
+  pdfsubject={Prime Structure in Legendre Intervals}}
+
+\DeclareMathOperator{\ord}{ord}
+\DeclareMathOperator{\Norm}{N}
+\newcommand{\strip}{I_n}
+\newcommand{\slice}{\mathcal R_n^{(E)}}
+\newcommand{\ex}{\mathrm e}
+\newcommand{\dyad}{\mathcal B_j}
+
+\begin{document}
+\makebreakthroughtitle{Biquadratic Fibers, Quadratic Rapidity,\\ and Dilation Towers}
+{Three exact arithmetic structures between consecutive squares}
+{We classify collisions of the two squarefree offsets at prime and selected
+prime-square widths. A conjugate-product construction produces many
+multiplicative relations in primitive norm slices in every quadratic field.
+Two coprime dilation towers recover the exact large-prime valuations of the
+base binomial at a sharp linear threshold. A single factorial quotient
+identifies primes in the interval among all prime divisors of the base
+binomial. We also obtain a twisted cofactor estimate and a continuous
+mean-square bound under GRH.}
+
+Put $\strip=(n^2,(n+1)^2)\cap\N$ and $H_n=2n+1$. The product of its
+elements is $B_n(2n)!$, where $B_n=\binom{n^2+2n}{2n}$.
+In particular, the product and binomial can have different prime supports.
+
+\begin{keyresult}[Exact recovery and quadratic dependence]
+For coprime $k,\ell\ge2$ and $p>k^2\ell^2H_n$, the two-tower gcd has the
+same $p$-valuation as $B_n$. For $n\ge65$ and every prime $p\mid B_n$,
+a single dilated factorial quotient has valuation at most two exactly
+when $p\in\strip$. For every quadratic field, infinitely many primitive
+norm slices have rational relation dimension
+$\gg \sqrt n/(\log n)^6$.
+\end{keyresult}
+
+\section{Dyadic cofactors and the continuous mean square}
+
+\begin{proposition}[Within-band divisibility]
+For distinct $k,\ell\in \dyad=[2^j,2^{j+1})\cap\N$,
+$\max(k,\ell)<2\min(k,\ell)$ and $\min(k,\ell)\nmid\max(k,\ell)$.
+Consequently $\Lambda(k\ell/\gcd(k,\ell)^2)=0$.
+\end{proposition}
+\begin{proof}
+The upper endpoint of the band is twice the lower endpoint. A proper
+multiple has ratio at least two. After canceling the gcd, the remaining
+two factors are coprime and both exceed one. Their product has at least
+two distinct prime divisors.
+\end{proof}
+This gives a zero for the ratio-divisibility term in a covariance model.
+The zero imposes no identity on an empirical covariance matrix.
+
+\subsection{Unconditional twisted cofactor cancellation}
+
+Write $\theta(J,\chi)=\sum_{p\in J}\chi(p)\log p$ and define
+$\psi(J,\chi)$ with $\chi(d)\Lambda(d)$ over all integers $d\in J$.
+For any fixed nonprincipal character modulo $Q$, $0<\epsilon<1/10$,
+$J=(u,v]\subset(n^2,n^2+2n]$, and
+$n^{4/5+\epsilon}\le K\le n^{1-\epsilon}$, we have
+\begin{equation}\label{eq:twist}
+ \sum_{k\le K}\chi(k)\theta(J/k,\chi)
+ =O_{Q,\epsilon}(n^{1-c_\epsilon})
+ \qquad(c_\epsilon>0).
+\end{equation}
+
+The hyperbola split of $\sum_{m\in J}\chi(m)\log m$ uses
+$d\le u/K$ or $k\le K$, where $dk=m$. These regions are disjoint.
+The remaining strip has $O(1+(v-u)/K)$ possible $d$, each with at most
+one multiple in $J$ because $u/K>2n$ for large $n$. Its cost is
+$O((1+n/K)\log n)$. The original sum is $O_Q(\log n)$ by partial
+summation and periodic cancellation. In the small-divisor term, the count
+of $r\in J/d$ in residue $b\bmod Q$ has main term $(v-u)/(Qd)$.
+Summation against $\chi(b)$ cancels this term.
+
+Here are the discrepancy estimates for the remaining floors. On a
+dyadic block $d\asymp n^\sigma$, the trivial bound suffices for
+$\sigma\le1-\eta_0$, with $\eta_0>0$ small and fixed. Otherwise apply
+Vaaler's approximation \cite{vaaler} to the two sawtooths
+at $(x/d-b)/Q$, with truncation $F\asymp n^{\max(0,\sigma-1)+\eta_1}$.
+The majorant constant term contributes $n^{\sigma+o(1)}/F$.
+For a nonzero frequency $h$, the difference of the endpoint
+exponentials divided by $h$ is the integral of
+$2\pi i\,\ex^{2\pi i hx/(Qd)}/(Qd)$ over $[u,v]$, times a constant
+phase. Thus the main terms have multiplier $O_Q(n^{1-\sigma})$,
+and the error majorants have multiplier $O(1/F)$. It suffices to
+bound each dyadic frequency block of the reciprocal-phase sum
+by $n^{\sigma-c}$.
+
+Use Vaughan's identity with cutoffs $n^{\sigma/3}$. Its bilinear
+terms have $d=ab$ with coefficients of size $n^{o(1)}$, and the
+character factors as $\chi(a)\chi(b)$. Product cutoffs can be
+separated by truncated Perron inversion at height $n^{10}$, using
+half-integer endpoints and $O(\log n)$ kernel mass. In Type II the
+smaller variable has exponent in $[\sigma/3,\sigma/2]+o(1)$.
+For exponents $m$ and $\sigma-m$, frequency exponent $\eta$,
+and phase size $V\asymp n^{2+\eta-\sigma}$, the Robert--Sargos bound
+\cite{rs} gives, with $D=n^m$, $C=n^{\sigma-m}$, and $F'=n^\eta$,
+\[
+ (F'CD)^{1+o(1)}
+ \left\{\left(\frac{V}{F'CD^2}\right)^{1/4}
+       +(F'C)^{-1/4}+D^{-1/2}+V^{-1/2}\right\}.
+\]
+At $\eta=\sigma-1\ge0$ each term saves more than $n^{-\eta}$
+when $2(\sigma-1)<m<3-2\sigma$. This contains the Type II
+range with fixed slack since $\sigma\le6/5-\epsilon$. Type I
+has a grouped exponent $\mu\le2\sigma/3+o(1)$ and a smooth
+weight or a logarithm on the other coordinate, with the character
+split into its $Q$ residue classes there. If $\mu\ge\sigma/3$,
+the smaller of $\mu,\sigma-\mu$ lies in the same Type II range.
+If $\mu<\sigma/3$, the second derivative estimate on each residue
+class, followed by partial summation, gives exponents
+$3\eta/2+\mu+1-\sigma/2$ and $(3\sigma+\eta-2)/2$ for the
+two terms in the summed bound. At $\eta=\sigma-1$ these are
+$\sigma+\mu-1/2$ and $2\sigma-3/2$, both strictly below
+$\sigma$. The strict margins persist for small $\eta_0,\eta_1$.
+The same estimates apply to the untwisted majorant. This gives
+the power saving for the small-divisor term.\footnote{The reciprocal-phase
+setup follows the series note on prime factors in the square strip
+\cite{strip}.}
+
+Finally, for each fixed $k$ and exponent $a\ge2$, the interval of
+possible $a$th roots of $J/k$ has length at most one. Replacing
+$\psi$ by $\theta$ therefore costs $O(K\log^2 n)$, which gives
+\eqref{eq:twist}.
+
+\subsection{A continuous GRH estimate}
+
+Assume GRH for a fixed primitive $\chi$ modulo $Q$, with RH in
+the case $Q=1$. Put
+\[
+ D_j(x,\delta;\chi)=
+ \sum_{k\in\dyad}\chi(k)\left(
+ \psi((x/k,(1+\delta)x/k],\chi)
+ -\mathbf 1_{Q=1}\frac{\delta x}{k}\right).
+\]
+For $X\ge4$, $0<\delta\le1/2$, and $2^j\le1/\delta$,
+\begin{equation}\label{eq:bandvariance}
+ \frac1X\int_X^{2X}|D_j(x,\delta;\chi)|^2\,dx
+ \ll_Q \delta X\log^2(QX).
+\end{equation}
+For $\delta X\le2$ this follows directly from
+$\sum_{d\mid m}\Lambda(d)=\log m$. At most five integers can lie
+in $(x,(1+\delta)x]$ and each can contribute on a set of $x$ of
+length at most $2\delta X$. Summing these lengths over
+$m\le3X$ and including the centering term proves the bound.
+
+For $\delta X>2$ every $x/k$ in the band exceeds one by a fixed
+amount, since $k<2/\delta$. If $2<\delta X<4$, the same direct
+argument with a fixed larger bound on the number of integers applies.
+We may therefore take $\delta X\ge4$. For $x=\exp u$, the classical
+explicit formula for $\psi$ writes $x^{-1/2}D_j$ as the negative
+of the zero sum with coefficients
+\[
+ A_\gamma=\frac{(1+\delta)^\rho-1}{\rho}
+ \sum_{k\in\dyad}\frac{\chi(k)}{\sqrt k}k^{-i\gamma},
+ \qquad \rho=\tfrac12+i\gamma .
+\]
+The increment from the trivial-zero terms is $O_Q(\delta)$
+per cofactor, hence $O_Q(1)$ before dividing by $\sqrt x$.
+Endpoint conventions are immaterial in the integral. Take a smooth
+majorant for the fixed-length interval in $u$ and expand the square.
+The local zero count $O(\log(Q(2+|\gamma|)))$ per unit interval and
+rapid decay of the Fourier transform, followed by
+$2|A_\gamma A_{\gamma'}|\le |A_\gamma|^2+|A_{\gamma'}|^2$, bound
+the mean square by
+$O_Q(1)+O(X\sum_\gamma |A_\gamma|^2\log(Q(2+|\gamma|)))$.
+
+Multiply the Dirichlet polynomial by $\exp(i\gamma j\log 2)$.
+The modulus is unchanged and the derivative of the new polynomial
+has coefficients bounded in magnitude by $\log 2$ times the original
+coefficient magnitudes. On the whole block $|\gamma|\le T_0=\delta^{-1}$,
+unit-interval Sobolev and the local zero count bound the sum of the
+squared polynomial values by $O((T_0+2^j)\log(QT_0))$.
+Indeed, the Montgomery--Vaughan mean value inequality \cite{mvhilbert}
+on a $t$-interval of length $O(T_0)$ costs
+$O(T_0+2^j)$ for both the polynomial and its derivative.
+The coefficient multiplier is $O(\delta)$ there. On
+$T\le|\gamma|\le 2T$ with $T\ge T_0$, the same estimate is
+$O(T\log(QT))$ and the coefficient multiplier is $O(1/T)$.
+The two contributions sum to $O(\delta\log^2(Q/\delta))$.
+The argument also gives convergence of the explicit formula in the
+local weighted $L^2$ norm by applying the tail bound to truncated sums.
+Since $\delta X\ge4$, this proves \eqref{eq:bandvariance}.
+
+For $Q=1$, the positive part of the prime-only band discrepancy is
+at most the positive part of the von Mangoldt discrepancy. Put
+$\delta=1/(4N)$, $L=\lfloor0.9\log_2N\rfloor$ and sum
+\eqref{eq:bandvariance} over $1\le j\le L$ on the two dyadic intervals
+covering $[N^2,4N^2]$. The mean positive-part square energy is
+$O(N\log^3N)$. This is a continuous energy estimate.
+
+\subsection{The conductor-shifted parabola}
+
+The boxcar zero kernel has weight proportional to
+$(\sin u/u)^2$ at $u=t/n$, where the logarithmic width of $\strip$
+is $2/n+O(n^{-2})$. Its logarithmic mean is
+$1-\gamma-\log2$, where $\gamma$ is Euler's constant. Indeed,
+for $0<s<1$, integration by parts and the Mellin integral of
+$\sin u$ give
+\[
+ F(s)=\int_0^\infty(\sin u/u)^2u^s\,du
+ =\frac{2^{-s}\Gamma(s)\sin(\pi s/2)}{1-s}.
+\]
+The integrals for $F$ and $F'$ converge uniformly near zero.
+Expanding the right side at zero gives $F'(0)/F(0)=1-\gamma-\log2$.
+Averaging the zero-density logarithm $\log(Qt/(2\pi))$
+against this kernel therefore gives $\log C_Q$, with
+$C_Q=Qn/(4\pi e^{\gamma-1})$.
+
+For the ratio-divisibility model, take the normalized diagonal entry
+to be $\log C_Q/k$ when $(k,Q)=1$ and the off-diagonal entry
+at $(k,qk)$ to be $-\Lambda(q)/(qk)$ when $(qk,Q)=1$.
+Summing the off-diagonal over both orders gives the contribution
+\[
+ -2\sum_{\substack{k\le K\\(k,Q)=1}}\frac1k
+     \sum_{\substack{2\le q\le K/k\\(q,Q)=1}}\frac{\Lambda(q)}q
+ =-\frac{\varphi(Q)}{Q}\log^2 K+O_Q(\log(2K)).
+\]
+Here the inner sum is $\log(K/k)+O_Q(1)$ by the weighted
+Mertens estimate. Partial summation of the harmonic sum
+restricted to residues coprime to $Q$ gives the outer quadratic.
+The diagonal contributes $(\varphi(Q)/Q)(\log K)\log C_Q$
+plus terms of order $O_Q(\log C_Q)$. The leading quadratic
+in this model is
+\[
+ \log K\log(C_Q/K)=\tfrac14(\log C_Q)^2
+                  -(\log K-\tfrac12\log C_Q)^2.
+\]
+It is invariant under $K\mapsto C_Q/K$ and peaks at $\sqrt{C_Q}$.
+A variance asymptotic requires control of off-diagonal zero pairs
+and a justified cutoff reflection. For a fixed zero height the
+approximate functional equation uses dual length of order
+$Qt/(2\pi K)$ with a transformed weight. Replacing this by a
+sharp cutoff at $C_Q/K$ needs a separate estimate.
+The continuous bound \eqref{eq:bandvariance} supplies an upper
+bound for the variance. The Python replay measures four
+characters and checks the reflection of the model quadratic.
+
+\section{Biquadratic fibers and common divisors}
+
+Define $\Phi_n(m)=(D,E)$ by
+$m-n^2=Da^2$ and $(n+1)^2-m=Eb^2$, with $D,E$ squarefree and
+$a,b$ positive. Then $Da^2+Eb^2=H_n$. A fixed $E$ gives a right
+slice $\slice$ of values $x^2-Es^2$ with $x=n+1$,
+$1\le s\le T=\lfloor\sqrt{2n/E}\rfloor$, and $(s,x)=1$.
+
+\begin{theorem}[Prime and inert prime-square widths]\label{thm:fibers}
+If $H_n=p$ or $H_n=p^2$ with prime $p\equiv3\pmod4$, then $\Phi_n$
+is injective. For prime $H_n=p\equiv1\pmod4$, there is exactly
+one unordered collision, at $(D,E)=(1,1)$, obtained by swapping
+the two square offsets.
+\end{theorem}
+\begin{proof}
+Consider positive representations $(a,b),(c,d)$ of $M=p^e$ with
+$e=1,2$ and fixed $D,E$. If $p$ divides exactly one coefficient,
+say $D$, then $p\mid b$. Thus $p^2\mid Eb^2$. For $e=2$ this
+forces $p^2\mid Da^2$, contradicting $0<Da^2<M$. For $e=1$ the
+coefficient $D$ already contradicts $0<D<M$. If $p$ divides both
+coefficients, only $e=2$ is possible and division by $p$ reduces to
+the prime-width case. Otherwise all four coordinates are units modulo
+$p$, since divisibility of either coordinate would force both and
+make a positive term at least $p^2$.
+
+Put $u=ad-cb$, $v=ad+cb$. The identity
+$Euv=(a^2-c^2)M$ and $u+v=2ad$
+give exactly one of $M\mid u$ and $M\mid v$.
+If $M\mid u$, then $M\mid Dac+Ebd$ because
+$a(Dac+Ebd)=cM+Ebu$. If $M\mid v$, then
+$M\mid Dac-Ebd$ by $a(Dac-Ebd)=cM-Ebv$.
+The two Brahmagupta identities have the form
+\[
+ M^2=(Dac\pm Ebd)^2+DE(ad\mp cb)^2.
+\]
+Divide the appropriate identity by $M^2$. Its two terms are
+nonnegative integers summing to one. In the first sign, the first
+term is positive and $ad=cb$, so proportionality and the common norm
+force equality. In the other sign, $ad+cb>0$, so $D=E=1$ and
+$ac=bd$. Proportionality applied to $(a,b)$ and $(d,c)$ forces
+$(a,b)=(d,c)$. If $p\equiv3\pmod4$, the equation $a^2+b^2=p^e$
+forces both coordinates divisible by $p$, which again makes the sum
+too large. If $p\equiv1\pmod4$, Fermat's two-square theorem gives
+a representation with positive distinct coordinates. The two
+orders form the unique collision.
+\end{proof}
+
+If $E=1$ and $n\ge3$, then $s\le\sqrt{2n}<n$, and both factors of
+$(x-s)(x+s)$ exceed one. Both are at most $2n$, so every prime
+factor is at most $2n$. For $E\ge2$ and an odd $p\nmid E$ dividing a
+primitive term, $p\nmid s$ by primitivity. Hence $E=(x/s)^2\bmod p$.
+If $p^e$ divides two terms with offsets $s<t$, subtraction gives
+$p^e\mid E(t-s)(t+s)$. The prime cannot divide both $t-s$ and $t+s$,
+since that would give $p\mid s$ and $p\mid x$. Therefore
+$p^e\le t+s\le2T-1$.
+
+For fixed squarefree $E\ge2$, the private log-mass fraction from
+$p\ge2T$ with $p\nmid 2E$ is $3/4+O_E(\ell^3/\log n)$ with
+$\ell=\max(1,\log\log n)$. For $E=1$ the same fraction is
+$1/2+O(\ell^3/\log n)$. Here is the log-mass calculation.
+Put $\rho=\varphi(x)/x$ and $S=\#\{s\le T:(s,x)=1\}$. In any class
+modulo $q$ coprime to $x$ the count of such $s$ is
+$\rho T/q+O(T/(q\log^3 n)+\exp(O(\ell^2)))$. To see this,
+apply consecutive even and odd Bonferroni truncations near
+$100\ell$ to the prime divisors of $x$ up to $(\log n)^4$.
+Each retained subset contributes a CRT error at most one. The
+first omitted symmetric sum is at most
+$(1+4\log\log n)^j/j!$ with $j\ge100\ell$, and the reciprocal sum of
+the remaining prime divisors is $O(\log^{-3}n)$.
+Consequently $S\asymp\rho T\gg T/\ell$.
+
+There are two Hensel roots for every unramified split $p^e$ with
+$p\nmid x$, and zero for other unramified odd primes.
+The split-prime weighted harmonic sum is
+$\frac12\log Y+O_E(1)$ up to $Y$ for $E\ge2$. This follows by
+partial summation from the prime number theorem in the finitely many
+residue classes of the quadratic character, including its
+fixed-modulus error term. For $E=1$ the coefficient is one by
+ordinary Mertens. Removing $p\mid x$ costs $O(\ell)$ in this harmonic
+sum by splitting at $(\log n)^4$. Sum the root-class estimate up
+to $Y=T\exp(-C\ell^2)$ with $C$ sufficiently large. The occupancy
+errors total $O(T)$ by Chebyshev and the harmonic bound.
+For the remaining powers of primes $p<2T$, the crude occupancy
+bound $2(T/p^e+1)$ costs $O(T\ell^2)$, since the reciprocal sum
+from $Y$ to $2T$ is $O(\ell^2)$ and
+$\pi(2T)\log((n+1)^2)=O(T)$.
+At a prime dividing $E$ a primitive value has valuation at most
+one when it is divisible by that prime. At $2$ with $E$ odd and
+$x$ odd there are at most four roots at each power, giving total
+$O(T+\log n)$ there by the crude occupancy bound. For even $x$,
+primitivity excludes odd-$E$ divisibility by $2$.
+Thus the small-prime log mass is $S\log(2T)+O_E(T\ell^2)$ for
+$E\ge2$ and $2S\log(2T)+O(T\ell^2)$ for $E=1$. Divide by
+$2S\log n+O(S/n)$. The replay reports the super-private mass
+at $p>2n$ as a finite measurement for $E\ge2$.
+
+\section{Conjugate differences in quadratic norm rings}
+
+\begin{intuitionbox}[Small rapidity gives a point between squares]
+For a totally positive $a+b\sqrt E$, write
+$a=R\cosh\phi$, $b\sqrt E=R\sinh\phi$, where $R^2=a^2-Eb^2$.
+Subtracting the rapidities of two normalized products can make
+$Eb^2$ smaller than $2a-1$. Then the norm lies between $(a-1)^2$
+and $a^2$.
+\end{intuitionbox}
+
+\begin{center}
+\begin{tikzpicture}[x=1.1cm,y=0.85cm,>=Latex]
+ \draw[->,MutedGray] (0,0)--(8.7,0) node[right] {$\eta$};
+ \foreach \x in {0,2,4,6,8} {\draw[MutedGray] (\x,-.15)--(\x,.17);}
+ \fill[TealAccent] (2.65,0) circle (2.4pt) node[above=5pt] {$\eta_A$};
+ \fill[NavyBlue] (3.53,0) circle (2.4pt) node[above=5pt] {$\eta_B$};
+ \draw[<->,NavyBlue] (2.65,-.44)--(3.53,-.44);
+ \node[below=7pt] at (3.09,-.44) {$|\phi|$};
+ \node[above=5pt] at (0,0) {$0$};
+ \node[above=5pt] at (8,0) {$\log\varepsilon_+$};
+ \node[align=center,MutedGray] at (6,-.62) {Unit normalization and\\ equal sectors};
+\end{tikzpicture}
+\end{center}
+
+Work in the order $\mathcal O=\Z[\sqrt d]$ for squarefree $d$,
+where $d=E>1$ or $d=-D<0$. The norm $a^2-db^2$ is multiplicative
+by direct expansion. Fix a supply of primes $\mathcal P\subset(X,U]$
+represented by positive norms of generators $\pi_p$ in $\mathcal O$.
+One obtains a positive-density supply from primes splitting completely
+in the ring class field of the order, using the narrow ring class
+field in the real case. Exclude the conductor and discriminant primes.
+The prime ideals generated by $\pi_p$ and $\bar\pi_p$ are then
+distinct invertible primes. Chebotarev gives $Q=\#\mathcal P\gg_d X/\log X$
+for $U=c_dX$ and any fixed $c_d>1$.
+
+For each $m$-element subset $A$, form the product of the $\pi_p$
+and normalize by a unit. In the imaginary case work in a fundamental
+argument interval. In the real case choose totally positive
+generators and use a fundamental rapidity interval for the
+totally positive units. Partition it into $L$ equal sectors.
+For two distinct inputs $A,B$ in the same sector, cancel common
+factors in the integral quotient
+\[
+ q_{A,B}=\frac{z_A\bar z_B}{\prod_{p\in A\cap B}p},\qquad
+ \Norm(q_{A,B})=\prod_{p\in A\triangle B}p .
+\]
+Let $r=m-|A\cap B|$ and $R=\sqrt{\Norm(q_{A,B})}$.
+Then $X^r<R\le U^r$. Take $L=\lceil C_d U^{m/2}\rceil$ with
+$C_d$ sufficiently large. After conjugation if needed, $a,b>0$.
+The angle or rapidity cannot vanish because the norm is squarefree
+and greater than one. In the imaginary case
+$Db^2/a=R\sin^2\phi/\cos\phi<1$ for large $X$, giving
+$a^2<\Norm(q_{A,B})<(a+1)^2$. In the real case
+$Eb^2/a=R\sinh^2\phi/\cosh\phi<1$, giving
+$(a-1)^2<\Norm(q_{A,B})<a^2$. Primitivity follows from
+squarefreeness of the norm. The resulting index $n=a$ or $a-1$
+lies between $X^r/2$ and $U^r$ for large $X$.
+
+\begin{theorem}[Quadratic slice nullity]\label{thm:collapse}
+For every such order and all sufficiently large $X$, some index
+$X^3/2<n\le(c_d X)^3$ has rational relation dimension
+$\nu_d(n)\gg_d\sqrt n/(\log n)^6$ in its primitive norm slice.
+\end{theorem}
+\begin{proof}
+The $\binom Qm$ inputs yield at least
+$\binom Qm^2/(2L)-\binom Qm/2$ unordered same-sector pairs by
+Cauchy--Schwarz. Orient each pair by the positive difference of
+its normalized arguments or rapidities. The prime ideal factors
+of the output recover the two residual sets and their
+orientations. There are at most $\binom{Q-2r}{m-r}$ ways to
+choose the canceled set. At most $O_d(U^{3r/2})$ lattice outputs
+occur at residual size $r$ because $a\ll U^r$ and the landing
+bound gives $b\ll\sqrt a$. For $m=3$ the overlap cases $r=1,2$
+therefore contribute $O_d(X^{7/2}+X^4)$ pairs. The lower bound
+on all pairs is $\gg_d X^{9/2}/(\log X)^6$.
+When $r=3$ there is no canceled set, so this many distinct
+outputs remain. At a fixed index their second coordinates give
+distinct norm values. There are $O_d(X^3)$ indices, and so some
+slice has $\gg_d X^{3/2}/(\log X)^6$ columns supported on the
+$Q=O_d(X/\log X)$ primes of the supply. Rank is at most $Q$.
+Clearing denominators in the rational kernel gives integer
+multiplicative relations.
+\end{proof}
+
+For the finite $\Z[\sqrt2]$ certificate, allow either conjugate factor
+for each selected prime. Cancel only shared primes chosen with the
+same sign. For each of the $2r$ surviving occurrences the output
+prime-ideal factors specify its orientation. When a prime appears
+in both residual inputs, the two factors in the output have the
+same orientation, so the output is still primitive. The possible
+allocation to the first input is at most $\binom{2r}{r}$. At a fixed
+output the canceled signed set admits at most
+$2^{m-r}\binom Q{m-r}$ choices. A zero rapidity would make the
+output rational, contradicting primitivity and its norm greater than one.
+This bounds the signed fibers for the same pair count argument.
+In this ring the unit $3+2\sqrt2$ is totally positive and has
+$\log(3+2\sqrt2)<1.765$, as a finite Taylor lower bound on
+$\exp(1.765)$ shows. For $m=4$, $L=\lceil(5/4)U^2\rceil$
+gives $|\phi|<1/40$ at the stated scales. Hence
+$2b^2/a\le U^4\phi^2\cosh\phi < (1.765/1.25)^2/(1-1/1600)<2$.
+Evenness gives $2b^2\le2a-2$.
+The output bound is $a-1<U^r$. At most
+$\sum_{a=1}^{U^r}\sqrt{a}$ admissible positive offsets can occur.
+The replay bounds this by
+$\frac23\lceil\sqrt{2U^{3r}}\rceil+\lceil\sqrt{2U^r}\rceil$.
+Theorem 1.2 of Bennett, Martin, O'Bryant and Rechnitzer
+\cite{bennett} bounds $Q$ in the two split classes modulo eight.
+Comparing the rational pair lower bound with the overlap capacity
+and $U^mQ\binom{2m}{m}$ gives the following strict certificates.
+\[
+ \begin{array}{r r r}
+ \toprule
+ X & \text{Upper bound on a dependent index} & \text{Ratio}\\
+ \midrule
+ 10^{14} & 10^{64} & 1.73041\\
+ 5.1\cdot10^{13} & 6.765201\cdot10^{62} & 1.00117\\
+ \bottomrule
+ \end{array}
+\]
+
+\section{Adaptive small-prime shielding}
+
+Fix $0<c<1/2$ and $z=c\log n$. The CRT provides a unit residue
+modulo $8\prod_{3\le p\le z}p$ that is $3\bmod 8$ and has
+$(-r/p)=-1$ at every odd $p\le z$. The least positive representative
+is at most $n^{c+o(1)}<\sqrt n$ by the prime number theorem.
+Take its squarefree part $D$. Dividing out a square preserves
+each Legendre symbol and the residue modulo eight, so
+$D\le\sqrt n$, is odd, and has the same shielding.
+
+Let $T=\lfloor\sqrt{2n/D}\rfloor$ and take $t\le T$ with
+$(t,n)=1$ and opposite parity to $n$. Every $n^2+Dt^2$ is odd.
+If $p\le z$ is odd and $p\mid n$, primitivity gives $p\nmid t$.
+Otherwise, division by $t^2$ would give a square root of $-D$
+modulo $p$. This proves that every term is free of prime divisors
+at most $z$. Inclusion--exclusion in the permitted parity class
+counts at least $\tfrac12 T\varphi(n)/n-O(2^{\omega(n)})$ such
+offsets. Since $2^{\omega(n)}=n^{o(1)}$ and $T\gg n^{1/4}$, this
+is $\gg n^{1/4}\varphi(n)/n$. The comparison against a naive
+sieve survival product yields an inverse Mertens factor of order
+$\log\log n$. An asymptotic count of primes in the shielded
+slice would require an additional distribution theorem.
+
+\section{Exact recovery from two dilation towers}
+
+Put $G_{n,k}=\prod_{j=0}^{k-1}B_{kn+j}$ and
+$P_{n,K}=(K^2(n+1)^2-1)!/(K^2n^2)!$ for $K\ge1$.
+If $p>2k(n+1)$, no child denominator or intervening square
+contributes a $p$-valuation, and
+$v_p(G_{n,k})=v_p(P_{n,k})$.
+
+\begin{theorem}[Linear threshold]\label{thm:twotower}
+For coprime $k,\ell\ge2$ and a prime $p>k^2\ell^2(2n+1)$,
+\[ v_p(\gcd(G_{n,k},G_{n,\ell}))=v_p(B_n)\in\{0,1\}. \]
+\end{theorem}
+\begin{proof}
+Write $a=k^2$ and $b=\ell^2$. Each dilated window has width
+less than $p$ and upper endpoint less than $p^2$. The same
+holds for the original window. Thus the valuations are indicators
+of a multiple of $p$ in each open window. A base multiple
+scales to both windows. Conversely, if $pr$ and $ps$ are witness
+multiples, $r/a$ and $s/b$ lie in
+$(n^2/p,(n+1)^2/p)$ of width less than $1/(ab)$.
+Distinct fractions of these denominators have distance at least
+$1/(ab)$. Their equality and $(a,b)=1$ give an integer in the
+interval, hence a base witness.
+\end{proof}
+
+The constant is sharp already at $(k,\ell)=(2,3)$. Fix any
+irrational $\alpha$ slightly larger than $1/72$.
+Take $n=\lfloor\alpha p\rfloor+j$ for primes $p\to\infty$.
+For $0\le j\le J$, the phases $n^2/p$ modulo one differ from
+their starting phase by $2\alpha j+O_\alpha(J^2/p)$.
+Fix $0<\lambda<2\alpha-1/36$. Choose $J$ so that these
+rotations meet every arc of length $\lambda$, using density
+and compactness.
+Then one can put the left endpoint just below $2/9$ modulo one
+and the right endpoint just above $1/4$, with the interval
+contained in a single unit cell. It contains fractions of
+denominators four and nine and no integer. Thus $p$ is spurious,
+and $p/(36(2n+1))\to1/(72\alpha)$. A sequence of such
+$\alpha$ decreasing to $1/72$ gives ratios tending to one
+from below.
+
+\section{A single quotient at zero prime threshold}
+
+\begin{theorem}[Factorial equivalence]\label{thm:zero}
+Set $K=\lfloor\sqrt{n-1}\rfloor$. For $n\ge65$ and every prime
+$p\mid B_n$,
+\[
+ p\in\strip\quad\Longleftrightarrow\quad v_p(P_{n,K})\le2 .
+\]
+\end{theorem}
+\begin{proof}
+The quotient is the product over $L=K^2(2n+1)-1$ consecutive
+integers. For $p\in\strip$, its endpoint is less than $p^2$,
+and $L<2n^2<2p$, permitting at most two multiples of $p$.
+Conversely a prime divisor of $B_n$ divides an interval term.
+If the prime itself is outside $\strip$, twice that prime is
+at most $n^2+2n$. For $n\ge65$ we have $K\ge8$ and
+$n\le(K+1)^2$. Therefore $4K^2-3n-6\ge K^2-6K-9>0$.
+Multiplying by $n$ and adding $2K^2-2$ yields
+$2L\ge3(n^2+2n)$. There are at least $\lfloor L/p\rfloor\ge3$
+multiples of $p$ in the quotient.
+\end{proof}
+
+The length inequality fails at $n=64$. The finite replay
+extends the equivalence to $n\ge50$ by checking $50\le n<65$.
+Among all prime factors of the interval product it finds the
+17 exceptional indices
+\[
+ 2,3,4,6,7,8,9,13,14,16,22,23,24,25,34,36,49 .
+\]
+For the binomial domain the only witness at index two is
+canceled, since $3\nmid B_2=70$. The verifier marks every
+witness canceled by the denominator.
+
+\section{An elementary largest-factor bound}
+
+Write $P^+(\strip)$ for the greatest prime factor of any term.
+Paper 07 gives the rough mass lower bound
+$\log R_n\ge2n\log n-4n\log2$ for $n\ge4096$
+\cite{kummer}. If $P^+(\strip)\le X=n(\log n)^C$ with fixed
+$1<C<\sqrt e$, split this mass at $Y=n\log n/\log\log n$.
+The mass up to $Y$ is at most $2Y\log2=o(n\log n)$.
+Every other contributing prime is in a unique $I_n/k$
+with $n^2/X<k\le(n^2+2n)/Y$. Brun--Titchmarsh \cite{mv}
+bounds the number of primes in $I_n/k$ by
+$4n/(k\log(2n/k))$. The summand decreases on this range.
+The integral upper bound, including a negligible endpoint term, is
+\[
+ 4n\log X\left[
+  \log\!\left(\frac{\log(2X/n)}{\log(2nY/(n^2+2n))}\right)+o(1)\right]
+ = (4\log C+o(1))n\log n .
+\]
+Comparison forces $C\ge\sqrt e$. Thus for every fixed $\eta>0$,
+eventually $P^+(\strip)>n(\log n)^{\sqrt e-\eta}$.
+This bound uses elementary prime estimates and Brun--Titchmarsh.
+
+\begin{leanbox}[Formal and reproducible scope]
+The Lean module covers dyadic separation, squarefree coordinates,
+the binary and real-quadratic norm identities, fiber rigidity,
+splitting and shared divisors, finite slice counting, two-tower
+valuation equality, and the factorial equivalence and length cutoff.
+The analytic estimates and the prime-supply argument are manuscript
+proofs. The numerical covariance, prime-support exception lists,
+and rational certificate comparisons are outputs of the Python replay.
+\end{leanbox}
+
+\begingroup\small
+\begin{thebibliography}{9}
+\setlength{\itemsep}{0pt}
+\setlength{\parsep}{0pt}
+\bibitem{bennett} M. A. Bennett, G. Martin, K. O'Bryant, and A. Rechnitzer.
+Explicit bounds for primes in arithmetic progressions.
+\emph{Illinois J. Math.} 62 (2018), 427--532.
+\bibitem{mv} H. L. Montgomery and R. C. Vaughan.
+The large sieve. \emph{Mathematika} 20 (1973), 119--134.
+\bibitem{mvhilbert} H. L. Montgomery and R. C. Vaughan.
+Hilbert's inequality. \emph{J. London Math. Soc.} 8 (1974), 73--82.
+\bibitem{rs} O. Robert and P. Sargos.
+Three-dimensional exponential sums with monomials.
+\emph{J. Reine Angew. Math.} 591 (2006), 1--20.
+\bibitem{vaaler} J. D. Vaaler. Some extremal functions in Fourier analysis.
+\emph{Bull. Amer. Math. Soc.} 12 (1985), 183--216.
+\bibitem{kummer} Legendre Conjecture Research Series.
+\emph{Kummer Binomial Anatomy}. Paper 07.
+\bibitem{strip} Legendre Conjecture Research Series.
+\emph{Prime Factors in the Square Strip}. Companion note 07.
+\end{thebibliography}
+\endgroup
+\end{document}

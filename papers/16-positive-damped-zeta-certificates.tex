@@ -1,0 +1,841 @@
+\documentclass[11pt]{article}
+\usepackage{legendre-paper}
+
+\papernumber{16}
+\runningtitle{Positive Damping and Prime Certificates}
+\leanmodule{LegendreConjecture.PositiveDampedPrimeCertificates}
+\reproscript{scripts/verify\_16\_positive\_damped\_certificates.py}
+\hypersetup{
+  pdftitle={Positive Zeta Damping and Prime Certificates in Square Intervals},
+  pdfsubject={Prime Structure in Legendre Intervals, Breakthrough 16}
+}
+
+\newcommand{\Phicut}{\Phi_{N,M}}
+\newcommand{\Eulerfactor}{G_s}
+\newcommand{\mainterm}{\mathcal{M}}
+
+\begin{document}
+
+\makebreakthroughtitle
+{Positive Zeta Damping and Prime Certificates in Square Intervals}
+{Prime-factor layer bounds, Schur transpose, and folded divisor sums}
+{Five finite inequalities turn positive damped factor counts into lower bounds for the
+number of primes. A symmetric combination recovers the count exactly at the square-root
+cut. We identify the accompanying delay equation, correct the Schur half-cut transpose
+identity, and compute the hook spectrum of a folded divisor integral in the unitary model.
+For the coefficients of $\zeta^s$, a manuscript theorem gives a square-scale exceptional
+set of measure $O_{s,\varepsilon}(\sqrt X(\log X)^{1+(1-s)^2})$ from RH and the sharp
+fractional-moment estimate. For completely multiplicative $s^{\Omega}$ the proof incurs
+a power of $\log\log X$, and we state the weighted moment that removes it. Lean checks the
+finite prime certificates and the rough-triple identities. The arithmetic covariance
+and pointwise lower bound are research predictions.}
+
+\section{Five finite prime certificates}\label{sec:certificates}
+
+For $n\ge1$, let $I_n=(n^2,(n+1)^2)\cap\N$ and $\pi_n=\#\{p\in I_n:p\text{ prime}\}$.
+Write $P^-(b)$ for the least prime factor of $b>1$, and $\Omega(b)$ for the number
+of prime factors with multiplicity. For $z\ge1$, put
+\begin{align*}
+ C_k&=\#\{b\in I_n:P^-(b)>z,\ \Omega(b)=k\},
+ &R&=\sum_{k\ge1}C_k,\\
+ U_t(n;z)&=\sum_{k\ge1}t^k C_k,
+ &T_t(n;z)&=U_{-t}(n;z).
+\end{align*}
+We omit $n,z$ when they are fixed, use $U_t^{\rm full}=U_t(n;1)$ and set
+$a_n=n/\log n$ for $n\ge2$. Every element of $I_n$ has positive $\Omega$,
+and $\Omega=1$ is equivalent to primality. At $z=\lfloor\sqrt n\rfloor$ each
+prime in the cell survives. Every surviving $b$ satisfies $\Omega(b)\le3$, since
+$P^-(b)^2\ge n+1$ and four factors would imply $b\ge(n+1)^2$.
+
+\begin{keyresult}[Five prime-count lower bounds]
+Each of the expressions below is at most $\pi_n$. The first and fifth bounds use
+any cutoff $z\ge1$. The middle three are given at $z=1$.
+\begin{align}
+ L_{\rm one}(r)&=\frac{U_r-r^2R}{r(1-r)}, &&0<r<1,\label{eq:single}\\
+ L_{\rm two}(a,b)&=\frac{b^2 U_a^{\rm full}-a^2 U_b^{\rm full}}{ab(b-a)},
+   &&0<a<b,\label{eq:two}\\
+ L_{\rm der}(r)&=\sum_{b\in I_n}(2-\Omega(b))r^{\Omega(b)-1},
+   &&r\ge0,\label{eq:derivative}\\
+ L_q(m,q,r)&=\sum_{b\in I_n}W_{m,q,r}(\Omega(b)),
+   &&m\ge1,\quad q>1,\quad r\ge0,\label{eq:qbound}\\
+ L_{\rm dbl}(t)&=\frac{(1+t)U_t-(1-t)T_t-2t^3R}{2t(1-t^2)},
+   &&0<t<1.\label{eq:double}
+\end{align}
+Here the $2m$-point weight is
+$\displaystyle W_{m,q,r}(k)=r^{k-1}\prod_{j=1}^{2m-1}
+ (q^{k-1}-q^j)/(1-q^j)$, interpreted with $0^0=1$.
+\end{keyresult}
+
+\begin{proof}
+A layer weight that equals $1$ at $k=1$ and is nonpositive at every $k\ge2$
+gives a lower bound for $C_1\le\pi_n$. For \eqref{eq:single}, the numerator
+at layer $k$ is $r^k-r^2$, which vanishes for $k=2$. For \eqref{eq:two},
+the numerator at $k=d+2$ is $a^2b^2(a^d-b^d)\le0$. For
+\eqref{eq:derivative}, the weight is the value of the operator
+$2U_r^{\rm full}/r-(U_r^{\rm full})'$ on the layer, extended to $r=0$
+as a polynomial. Its sign follows from the factor $2-k$.
+For \eqref{eq:qbound}, the factor at $j=k-1$ gives a zero for
+$2\le k\le2m$. At $k>2m$ the numerator product is positive before
+multiplication by $r^{k-1}$, and the denominator has an odd number of negative
+factors. For $r>0$, expanding the normalized product as
+$\sum_{i=0}^{2m-1} c_i (q^{k-1})^i$ gives
+$W_{m,q,r}(k)=\sum_i [c_i/(rq^i)](rq^i)^k$.
+Finally the numerator of \eqref{eq:double} is $2(t^{k+1}-t^3)$ for even $k$
+and $2(t^k-t^3)$ for odd $k$. Both expressions vanish on the first composite
+layer of their parity and are nonpositive on all larger layers.
+\end{proof}
+
+All five positive lower bounds certify a prime. In \eqref{eq:single},
+any explicit upper bound $B\ge R$ can replace $R$ in the numerator.
+The Lean inequalities for the single and double numerators include parameter
+endpoints $0$ and $1$. At the square-root cut, for every real $t$ one has
+\begin{align}
+ U_t &= t\pi_n+t^2 C_2+t^3 C_3,\\
+ U_t-t^2R &= t(1-t)\pi_n-t^2(1-t) C_3,\\
+ (1+t)U_t-(1-t)T_t-2t^3R &= 2t(1-t^2)\pi_n.\label{eq:exact}
+\end{align}
+Thus $L_{\rm one}(t)=\pi_n-tC_3$ and equality holds exactly when $C_3=0$
+for $0<t<1$. The double certificate is exact throughout that parameter range.
+
+\noindent\begin{minipage}{\linewidth}
+\begin{leanbox}[Lean 4.36 verification]
+Lean verifies the five certificates, the exact square-root identities,
+the balanced rough-triple formulas in \cref{sec:folded}, and the finite
+parity and endpoint identities in \cref{sec:barrier}. The axiom audit allows
+only \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}.
+\end{leanbox}
+\end{minipage}
+
+
+\begin{table}[htbp]
+\centering\small
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Certificate & Positive cells & Replay median & Memo median \\
+\midrule
+Single, $r=1/4$, square-root cut & $1999$ & $.967890$ & $.9654$ \\
+Two-point, $(a,b)=(1/16,1/8)$ & $1999$ & $.967063$ & $.9555$ \\
+Derivative, adaptive $r$ & $1999$ & $.828118$ & $.8242$ \\
+Four-point, $q=2$, $r=1/16$ & $1999$ & $.996608$ & $.9941$ \\
+Six-point, $q=2$, $r=1/32$ & $1999$ & $.999941$ & $.9999$ \\
+Double, $t=1/4$, cube-root cut & $1999$ & $.995850$ & $.9959$ \\
+Double, $t=1/4$, square-root cut & $1999$ & $1.000000$ & Exact \\
+\bottomrule
+\end{tabular}
+\caption{The verifier uses exact rational certificate values on $2\le n\le2000$.
+Replay medians are of $L/\pi_n$ on $1001\le n\le2000$.
+The derivative parameter $1/(2\log\log\max(n^2,16))$ is rounded to
+a multiple of $10^{-6}$ before evaluation. Memo medians are attributed to
+Agent~3's scan on $25000\le n\le50000$~\cite{memo}.}\label{tab:certificates}
+\end{table}
+
+For context, the dyadic mean of the adaptive derivative bound has the
+first-order efficiency $(1-c)e^c$ when $r=c/\log\log(n^2)$ and $c>0$ is fixed.
+Indeed, uniformly for complex $r$ in a small disk around zero, the
+Selberg--Delange main term for $\sum_{b\le x}r^{\Omega(b)}$ is
+$x(\log x)^{r-1}G_r(1)/\Gamma(r)$~\cite{tenenbaum}. Here
+$G_r(1)/\Gamma(r)=r+O(r^2)$. At $r=c/\log\log x$, applying
+$2/r-\partial_r$ to this main term gives
+$(x/\log x)((1-c)e^c+o(1))$. Cauchy's formula on a radius of order
+$(\log\log x)^{-1}$ bounds the differentiated Selberg--Delange remainder
+by $o(x/\log x)$. In a dyadic window the adaptive parameters differ by
+$o(1/\log\log x)$. The composite weights decrease with $r$, so
+the bounds at the endpoint parameters give the same leading term.
+Subtracting the endpoint sums and omitting square endpoints therefore
+gives the claimed dyadic efficiency. At $c=1/2$ it is $\sqrt e/2$.
+The medians in \cref{tab:certificates} are finite measurements per cell.
+
+\section{The generalized Dickman--Buchstab equation}\label{sec:dde}
+
+For the continuous rough-layer profiles, let $A_1(u)=1$ on $u\ge1$ and
+$A_k(u)=0$ on $u\le k$ for $k\ge2$. For $u>k$ set
+$A_k(u)=\int_{k-1}^{u-1}A_{k-1}(v)\,dv/v$. These are the Buchstab
+recursion profiles at $z=n^{2/u}$. The finite sum at each $u$,
+$S_t(u)=\sum_{k\ge1}(-t)^kA_k(u)$, has
+$S_t'(u)=-tS_t(u-1)/(u-1)$ for $u>2$ and $S_t=-t$ on $[1,2]$.
+Consequently $S_t(u)=-t f_t(u-1)$, where the method of steps uniquely solves
+\begin{equation}
+ v f_t'(v)=-t f_t(v-1)\quad(v>1),\qquad f_t|_{[0,1]}=1.
+ \label{eq:dde}
+\end{equation}
+The formula also holds when $t=0$, with $S_0=0$ and $f_0=1$.
+
+\begin{proposition}[Dyadic rough-layer means]
+For fixed $0<\theta\le1$, $u=2/\theta$ and $k\ge1$,
+\[
+ \frac{\sum_{N\le n<2N} C_k(n,n^\theta)}{\sum_{N\le n<2N}a_n}\longrightarrow A_k(u).
+\]
+In particular the dyadic mean of $T_t(n;n^\theta)$ in this normalization
+converges to $S_t(u)$.
+\end{proposition}
+
+\begin{proof}
+Let $B_k(x,y)$ count integers up to $x$ with $P^->y$ and $\Omega=k$.
+For $\log x/\log y$ in a compact subset of $(1,\infty)$, the prime
+number theorem and induction give
+$B_k(x,y)=(x/\log x)(A_k(\log x/\log y)+o(1))$.
+For the induction, remove the smallest prime $p$ and sum
+$B_{k-1}(x/p,p)$ over $y<p\le x^{1/k}$. The error from repeated
+smallest primes is at most $x\sum_{p>y}p^{-2}=O(x/y)$.
+Writing $a=\log p/\log x$, partial summation over the primes turns
+the main term, in units of $x/\log x$, into
+$\int_{1/u}^{1/k} A_{k-1}(1/a-1)\,da/[a(1-a)]$ for $u>k$.
+The change of variable $v=1/a-1$ gives the defining integral.
+The induction is uniform away from the boundary $v=1$. The slice
+within $\delta$ of that boundary is $O(\delta x/\log x)$, using
+$B_1(X,Y)\ll X/\log X$. For all higher $k$ the bound
+$B_k(x,y)\ll x/\log x$ on such compact $u$-ranges follows by the
+same induction and $\sum_{y<p\le x}1/p=O(1)$. This also controls
+a vanishing integration range at $u=k$.
+
+The open cells fill $(N^2,4N^2)$ up to $O(N)$ omitted squares.
+Sandwich their cutoffs between $N^\theta$ and $(2N)^\theta$.
+For each fixed end and each of these two cutoffs the ratio of
+logarithms is $u+o(1)$. Subtracting the two endpoint counts gives
+$(3N^2/(2\log N))(A_k(u)+o(1))$, and $\sum_{N\le n<2N}a_n\sim
+3N^2/(2\log N)$. Only finitely many layers occur for fixed $\theta$.
+\end{proof}
+
+\begin{proposition}[Laplace transform and large-$v$ behavior]
+For $p>0$, write $E_1(p)=\int_p^\infty e^{-w}\,dw/w$. Then
+\[
+ \widehat f_t(p)=p^{-1}\exp(-tE_1(p)),
+ \qquad f_t(v)\sim\frac{e^{t\gamma}}{\Gamma(1-t)}v^{-t}\quad(t<1).
+\]
+At $t=1$, $f_t$ is Dickman's function, with $f_1(v)\le1/\lfloor v\rfloor!$.
+At $t=-1$, $f_{-1}(v)=(v+1)\omega(v+1)$ for the Buchstab function $\omega$.
+\end{proposition}
+
+\begin{proof}
+The running supremum of $|f_t|$ grows at most polynomially by the integral
+equation and Gr\"onwall's inequality. Extending by zero below $0$, transformation
+of $v f'_t$ gives $p(\log\widehat f_t)'=t e^{-p}-1$, or equivalently the
+linear ODE $p\widehat f_t'=(t e^{-p}-1)\widehat f_t$. The initial segment
+requires $p\widehat f_t(p)\to1$ as $p\to\infty$. At $p\downarrow0$,
+$E_1(p)=-\gamma-\log p+O(p)$.
+For $t<0$, positivity and monotone increase follow interval by interval.
+For $0\le t\le1$, a first zero is excluded by
+\[
+ v f_t(v)=(1-t)\int_0^v f_t(u)\,du+t\int_{v-1}^v f_t(u)\,du
+ \quad(v>1).
+\]
+Then $f_t$ decreases for $t>0$. Karamata's Laplace Tauberian theorem
+and its monotone density consequence give the stated asymptotic for $t<1$.
+At $t=1$ the integral identity gives $f_1(v)\le f_1(v-1)/v$.
+The Buchstab identification follows from $(u\omega(u))'=\omega(u-1)$
+and the value $u\omega(u)=1$ on $[1,2]$.
+\end{proof}
+
+\begin{table}[htbp]
+\centering\small
+\begin{tabular}{@{}rrr@{}}
+\toprule
+$t$ & $f_t(15)$, Taylor method of steps & Largest replay difference \\
+\midrule
+$-1$   & $8.98335174$ & $7.27\cdot10^{-13}$ \\
+$-1/2$ & $3.32918399$ & $7.11\cdot10^{-14}$ \\
+$0$    & $1$ & $0$ \\
+$1/2$  & $0.197826202$ & $1.54\cdot10^{-14}$ \\
+$1$    & $7.58990800\cdot10^{-20}$ & $4.92\cdot10^{-14}$ \\
+$3/2$  & $-0.0136309646$ & $1.46\cdot10^{-13}$ \\
+\bottomrule
+\end{tabular}
+\caption{Decimal Taylor steps compared with composite Simpson integration at
+all eighth-integer nodes through $v=15$. The final Dickman value is below
+the absolute resolution of the double-precision comparison.}\label{tab:dde}
+\end{table}
+
+The replay compares two integrations of \eqref{eq:dde} and checks
+$f_t(2)=1-t\log 2$. At $t=3/2$ this formula already certifies a sign
+change between $v=1$ and $v=2$.
+
+\section{Schur hook-content weights and transpose}\label{sec:schur}
+
+For $N\ge1$ and a partition $\lambda$ of $N$, define
+\[
+ Q_\lambda(t)=\prod_{\square\in\lambda}\frac{t+c(\square)}{h(\square)},
+ \qquad Z_N(t)=\frac{(t^2)_N}{N!},\qquad
+ \Phicut(t)=Z_N(t)^{-1}\!\!\sum_{\substack{\lambda\vdash N\\\ell(\lambda)\le M}}
+ Q_\lambda(t)^2\quad(t\ne0).
+\]
+Here $c(\square)$ is the column minus the row, $h(\square)$ is the
+hook length and $(x)_N=x(x+1)\cdots(x+N-1)$. The Cauchy identity
+at two hook-content specializations gives $\sum_{\lambda\vdash N}
+Q_\lambda(t)^2=Z_N(t)$. For Haar $V\in U(M)$ the coefficient of $u^N$
+in $\det(1-uV)^{-t}$ has mean zero by rotation. The Schur expansion and
+unitary orthonormality give its second moment
+$Z_N(t)\Phicut(t)$. This is an exact variance ratio in the unitary model.
+
+\begin{theorem}[Exact transpose with overlap]\label{thm:transpose}
+Let $\Pr_t$ denote the probability measure with weight $Q_\lambda(t)^2/Z_N(t)$.
+Then
+\begin{align*}
+ \Phicut(-t)&=\Pr_t(\lambda_1\le M),\\
+ \Phicut(t)+\Phicut(-t)&=1+\Pr_t(\ell(\lambda),\lambda_1\le M)
+                             -\Pr_t(\ell(\lambda),\lambda_1>M).
+\end{align*}
+For $N=2M$ the last probability is zero. At $N=4$, $M=2$, $t=1/2$ the
+overlap probability equals $1/390$.
+\end{theorem}
+
+\begin{proof}
+Transposition negates every content, preserves hook lengths and exchanges the
+first row with the first column. Thus
+$Q_{\lambda'}(t)=(-1)^N Q_\lambda(-t)$. Inclusion--exclusion gives the
+second equality. If both first-row and first-column lengths exceed $M$,
+their hook has size at least $2M+1$. For $N=4$, only $(2,2)$ fits inside
+both cuts and $Q_{(2,2)}(t)=t^2(t^2-1)/12$.
+\end{proof}
+
+For $1\le M<N$ the endpoint values at $t=1,-1$ are $1,0$ respectively.
+At $t\to0$ for fixed $N$, hooks alone contribute at order $t^2$.
+Each hook has $Q_\lambda(t)^2=t^2/N^2+O_N(t^3)$, so the ratio
+extends to $\Phicut(0)=M/N$. For nonintegral $t$ in $(-1,1)$, the
+$z$-measure parameters $(t,t)$ are nondegenerate. In the Thoma limit,
+the open set of points with both largest row and column coordinates
+less than $1/2$ has positive mass by the full support theorem~\cite{olshanski}.
+The normalized row and column lengths differ from their Frobenius coordinates
+by $O(1/N)$. Weak convergence therefore gives positive $\liminf$ overlap
+along the even subsequence. In particular the pure complement claimed in
+the research memo fails at both finite and limiting square cuts.
+
+\begin{table}[htbp]
+\centering\small
+\begin{tabular}{@{}rrrr@{}}
+\toprule
+$N$ ($M=N/2$) & $\Phi_{N,M}(1/2)$ & $\Phi_{N,M}(-1/2)$ & Exact overlap \\
+\midrule
+$2$ & $.900000$ & $.100000$ & $0$ \\
+$4$ & $.932051$ & $.070513$ & $1/390$ \\
+$6$ & $.942806$ & $.060992$ & $47/12376$ \\
+\bottomrule
+\end{tabular}
+\caption{Rational hook-content enumeration. The replay checks transpose,
+normalization and the finite event identity for every partition size through~$6$.}
+\label{tab:schur}
+\end{table}
+
+For integer square intervals, the sign asymmetry is a model prediction.
+Agent~3's $25000\le n\le50000$ scan reported variance-to-diagonal ratios
+of $.03224$ for $U_{1/2}^{\rm full}$ and $.91223$ for
+$T_{1/2}^{\rm full}$~\cite{memo}. Model and empirical ratios use
+different averaging spaces. A comparison at an effective finite cutoff
+does not transfer the Haar variance identity to $I_n$.
+
+\section{Branch points and an RH exceptional-set estimate}\label{sec:analytic}
+
+For $0<s<1$, consider two Dirichlet series, with the branch fixed by the
+Euler product on $\Re w>1$,
+\[
+ \zeta(w)^s=\sum_{b\ge1}d_s(b)b^{-w},\qquad
+ D_s(w)=\sum_{b\ge1}s^{\Omega(b)}b^{-w}=\zeta(w)^s\Eulerfactor(w).
+\]
+The Euler factor has the useful second-order decomposition
+\begin{equation}
+ \Eulerfactor(w)=\prod_p\frac{(1-p^{-w})^s}{1-sp^{-w}}
+       =\zeta(2w)^{-\beta}H_s(w),\qquad \beta=\frac{s(1-s)}2.
+ \label{eq:euler}
+\end{equation}
+Indeed, the logarithm of the local factor starts with $-\beta p^{-2w}$.
+After removing that term the residual local logarithm is $O_s(p^{-3\Re w})$.
+Thus $H_s$ is bounded and nonvanishing on $\Re w\ge1/2$.
+The analogous Euler correction for the signed weight is obtained by
+replacing $s$ by $-t$.
+
+At a zero $\rho$ of multiplicity $\nu$, the zeta powers on a local slit
+have magnitude comparable to $|w-\rho|^{\nu s}$ and
+$|w-\rho|^{-\nu t}$ for exponents $s>0$ and $-t<0$ respectively.
+A local Hankel expansion at a simple zero formally produces a factor
+$(\zeta'(\rho))^s(\log X)^{-1-s}/\Gamma(-s)$ for the positive power.
+Summing such expansions uniformly over zeros would require additional
+estimates on zero spacing, branch remainders and derivative moments.
+On the positive side a vertical-line argument gives the following
+short-interval theorem without that expansion.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1.95cm,y=1.05cm,>=Latex,font=\small]
+  \draw[->,MutedGray] (0,0) -- (2.43,0) node[right] {$r$};
+  \draw[->,MutedGray] (0,0) -- (0,2.4) node[above] {Magnitude};
+  \draw[very thick,TealAccent,domain=.025:2.1,samples=90]
+    plot (\x,{.66*sqrt(\x)});
+  \draw[very thick,WarmGold,domain=.098:2.1,samples=90]
+    plot (\x,{.64/sqrt(\x)});
+  \node[TealAccent,anchor=west] at (.55,1.14) {$r^{\nu s}$};
+  \node[WarmGold!85!black,anchor=west] at (.17,1.85) {$r^{-\nu t}$};
+  \node[anchor=north] at (0,0) {zero $\rho$};
+  \node[align=left,anchor=west,text width=3.25cm] at (-1.9,1.2)
+    {$r=|w-\rho|$\\ Local radial models};
+\end{tikzpicture}
+\caption{The positive and negative zeta powers have different local
+singularities. The curves illustrate the exponents $\nu s=\nu t=1/2$,
+after constant rescaling.}\label{fig:branch}
+\end{figure}
+
+\begin{theorem}[Positive-power short-interval concentration]\label{thm:exception}
+Assume RH and take as an external input the sharp fractional-moment upper
+bound of Heap, Radziwi\l{\l} and Soundararajan~\cite{hrs},
+\begin{equation}
+ \int_0^Y |\zeta(1/2+it)|^{2s}\,dt\ll_s Y(\log(2Y))^{s^2}
+ \qquad(Y\ge2).\label{eq:rs}
+\end{equation}
+Fix $0<s<1$, let $h=2\sqrt X$, and write
+$V_F(x;h)=\sum_{x<b\le x+h} a_F(b)$, with $a_F$ the coefficient of
+$F=\zeta^s$ or $F=D_s$. There is an explicit main term
+$\mainterm_F(x;h)\asymp_s h(\log X)^{s-1}$, defined in \eqref{eq:mt}.
+For fixed $\varepsilon>0$, set
+\[
+ E_F(X)=\{x\in[X,2X]: |V_F(x;h)-\mainterm_F(x;h)|
+                         >\varepsilon\mainterm_F(x;h)\}.
+\]
+With $E_s=E_{\zeta^s}$,
+\begin{align}
+ |E_s(X)|&\ll_{s,\varepsilon}\sqrt X(\log X)^{1+(1-s)^2},\\
+ |E_{D_s}(X)|&\ll_{s,\varepsilon}\sqrt X(\log X)^{1+(1-s)^2}
+                          (\log\log X)^{s(1-s)}.
+\end{align}
+The first bound also holds for $E_{D_s}$ if the upper bound \eqref{eq:rs}
+is available for the weighted moment $\int_0^Y|D_s(\sigma+it)|^2\,dt$,
+uniformly at $\sigma=1/2+1/\log X$ for $X$ sufficiently large.
+\end{theorem}
+
+\begin{proof}
+Set $\sigma=1/2+1/\log X<3/4$, $Q=X/h$, and
+$G_F=1$ for $F=\zeta^s$ and $G_F=\Eulerfactor$ for $F=D_s$.
+The critical-line estimate \eqref{eq:rs} extends to this vertical
+line with the same exponent. One way to see the uniformity is to
+remove the pole using $(w-1)/(w+1)$ and apply the Poisson estimate for
+the subharmonic modulus power on the strip $[1/2,2]$. On the right
+boundary the modulus is bounded. The left boundary integral up to
+height $Y$ is controlled by \eqref{eq:rs}, and the strip kernel has
+uniformly exponentially decaying tails off the ordinate interval.
+The multiplier and its reciprocal are bounded on the lines considered
+at $\Re w\le3/4$. For $D_s$, \eqref{eq:euler} and Littlewood's
+RH bound $|\zeta(1+it)|^{-1}\ll\log\log(|t|+e^e)$~\cite{lls}
+give an additional factor $(\log\log(Y+e^e))^{2\beta}$ in the
+mean square. The same reciprocal bound on $1\le\Re w\le2$
+follows by the strip estimate applied to $1/\zeta$.
+In particular, for either series,
+\[
+ M_F(Y):=\int_{-Y}^Y |F(\sigma+it)|^2\,dt
+           \ll_s Y\,B_F(Y),\qquad
+ B_F(Y)=(\log(2Y))^{s^2}(\log\log(Y+e^e))^{b_F},
+\]
+where $b_F=0$ for $\zeta^s$ and $b_F=2\beta$ for $D_s$.
+Under the additional weighted-moment bound we use $b_{D_s}=0$.
+
+Under RH we may shift the Perron contour to $\sigma$ with
+a slit along $[\sigma,1]$. Write
+\begin{align}
+ A_F(x)&=\frac{\sin(\pi s)}\pi\int_\sigma^1
+                   \frac{x^u}{u}|\zeta(u)|^s G_F(u)\,du,\\
+ \mainterm_F(x;h)&=A_F(x+h)-A_F(x).\label{eq:mt}
+\end{align}
+The cut integral is integrable at $1$ since $s<1$. Subtraction of
+$A_F$ leaves $x^\sigma$ times the inverse Fourier transform, in $\log x$,
+of $F(\sigma+it)/(\sigma+it)$ with the usual $1/(2\pi)$ normalization.
+For justification, pair Perron's formula with a smooth compactly supported
+test function of $\log x$ before shifting the line. The transform
+of the test function is rapidly decreasing on vertical strips.
+The mean-square bound above makes the shifted transform an $L^2$
+function. Thus the representation holds almost everywhere.
+Near $u=1$, $|\zeta(u)|^sG_F(u)\sim (1-u)^{-s}G_F(1)$.
+Differentiating $A_F$ and scaling $1-u$ by $1/\log x$ yields
+$A_F'(x)\sim G_F(1)(\log x)^{s-1}/\Gamma(s)$ uniformly for
+$x\in[X,3X]$.
+
+Split the inverse transform at $|t|=Q$. On the lower frequencies the
+derivative in $x$ cancels the Perron denominator and supplies
+$x^{\sigma-1}$. Plancherel, with $dx/x=d\log x$, and Cauchy--Schwarz
+on the difference over $[x,x+h]$ give a normalized second-moment
+bound $O(h^2 X^{2\sigma-2} M_F(Q))$.
+For the higher frequencies, apply Plancherel separately to the two
+endpoints, giving a bound
+$O(X^{2\sigma}\int_{|t|>Q}|F(\sigma+it)|^2t^{-2}\,dt)$.
+Dyadic summation bounds that integral by $O_s(B_F(Q)/Q)$.
+Since $X^{2\sigma}=e^2 X$, both contributions are
+$O_s(h B_F(X))$. Chebyshev's inequality with the main-term size
+proves the two assertions.
+\end{proof}
+
+Selberg's RH bound for the relative prime-count exceptional set at this
+scale is $O_\varepsilon(\sqrt X(\log X)^2)$~\cite{selberg,ms}.
+Both weighted bounds in \cref{thm:exception} have a strictly smaller
+logarithmic exponent for fixed $s\in(0,1)$, even after allowing for the
+$\log\log X$ factor. The exceptional sets concern different weights.
+The theorem controls Lebesgue measure over translated intervals and gives
+no count for the sampled starts $x=n^2$ or for the polynomial rough cutoff.
+For $z=X^{\theta/2}$ the Euler product of the removed primes depends on
+$X$. Its joint moments on the line and the rough main term need separate
+estimates. The corresponding signed proof would need control of negative
+zeta moments near the critical line. Relative short-interval theorems
+for nonvanishing multiplicative weights provide a different tool~\cite{mr}.
+
+The RH hypothesis in this theorem refers to the statement verified in the
+November 2026 Lean releases. Alp\"oge's announcement and Sutherland's
+independent kernel and statement checks cover that external
+result~\cite{alpoge,sutherland}. Breakthrough~16 uses RH as a manuscript
+hypothesis and its Lean module has no RH dependency.
+
+\section{Prime--semiprime covariance and the rough unitary model}
+\label{sec:covariance}
+
+For $0\le\theta\le1$, consider the covariance of $\pi_n$ with
+$C_2(n,n^\theta)$ in a dyadic window. The Landau--Gonek identity\cite{gonek}
+for a fixed prime $p$ has main term
+\[
+ \sum_{0<\gamma\le T}p^{-i\gamma}
+       =-\frac{T}{2\pi}\frac{\log p}{\sqrt p}+o_p(T)
+ \qquad(\text{on RH}).
+\]
+It suggests a negative diagonal contribution in a zero-sum expansion
+for $C_2$. A term with the semiprime variable $p$ has a second
+factor $p^{-1/2}$ and a local prime density factor
+$(2\log n-\log p)^{-1}$. This calculation proposes the kernel
+\begin{equation}
+ B_n(\theta)=\sum_{n^\theta<p\le n}
+              \frac{\log p}{p(2\log n-\log p)}.
+ \label{eq:primekernel}
+\end{equation}
+For $0\le\theta\le1$ it converges to $\log(2-\theta)$.
+Indeed the prime number theorem and partial summation give
+$\sum_{p\le y}\log p/p=\log y+O(1)$. Stieltjes integration and the
+change of variable $u=\log p/\log n$ reduce \eqref{eq:primekernel}
+to $\int_\theta^1(2-u)^{-1}\,du+O(1/\log n)$.
+If the normalized dyadic covariance equals $-B_N(\theta)+o(1)$
+for a dyadic window based at $N$, its limit is therefore
+$-\log(2-\theta)$. Establishing that reduction requires control of
+the off-diagonal zero pairs and uniform errors in a prime range
+growing with $T$. Standard pair correlation describes the unweighted
+zero pairs. Here the prime multiplier also varies with the zeros.
+The fixed-prime formula gives the kernel calculation, while the
+weighted covariance reduction remains a model hypothesis.
+
+For comparison, set $m=\lfloor\theta N/2\rfloor$ and let $V\in U(M)$
+be Haar. The finite series
+\[
+ [u^N]\exp\!\left(-s\sum_{d=m+1}^{N}
+                  \frac{\operatorname{Tr}(V^d)}d u^d\right)
+ =
+ [u^N]\det(1-uV)^s
+      \exp\!\left(s\sum_{d=1}^{m}\frac{\operatorname{Tr}(V^d)}d u^d\right)
+\]
+isolates the degree layers via its coefficients in the parameter $s$.
+Their covariance matrix is the Gram matrix of their Schur coefficients
+with $\ell(\lambda)\le M$ by Haar orthonormality. This gives an exact
+finite model for removed low-degree traces.
+
+\begin{table}[htbp]
+\centering\small
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+$\theta$ & Integer covariance & Proposed limit & Unitary model & $\operatorname{Var}(R)/a_n$ \\
+\midrule
+$1/2$ & $-.384$ & $-.405$ & $-.374$ & $.0891$ \\
+$2/5$ & $-.442$ & $-.470$ & $-.440$ & $.0270$ \\
+$1/3$ & $-.479$ & $-.511$ & $-.474$ & $.0074$ \\
+$1/4$ & $-.517$ & $-.560$ & $-.534$ & $.0028$ \\
+\bottomrule
+\end{tabular}
+\caption{Agent~3's covariance comparison and rough-count variance, with
+normalization by $a_n$ and constant-cutoff runs in the integer scan~\cite{memo}.
+The numerical proximity is evidence for the proposed limit.}\label{tab:cov}
+\end{table}
+
+\section{Folded divisor moments and the hook spectrum}\label{sec:folded}
+
+For $b\in I_n$, define
+\[
+ H_n^{(j)}(b)=\sum_{\substack{d\mid b\\d\le n}}\mu(d)
+           \bigl(\tfrac12\log b-\log d\bigr)^j,
+ \qquad
+ K_\psi(b)=\sum_{\substack{d\mid b\\d\le n}}\mu(d)
+           \psi\!\left(\frac{2\log d}{\log b}\right).
+\]
+In particular $H_n^{(j)}(b)=(\tfrac12\log b)^j K_\psi(b)$ for
+$\psi(u)=(1-u)^j$. The cosine profile is $\psi(u)=\cos(\pi u/2)$.
+
+\begin{theorem}[Balanced rough triples and the cosine fold]\label{thm:fold}
+Let $b=p_1p_2p_3\in I_n$ with distinct primes $p_1<p_2<p_3$. Then for
+$x_i=\pi\log p_i/(2\log b)$,
+\[
+ K_{\cos}(b)=-4\sin x_1\sin x_2\sin x_3<0.
+\]
+If $p_1>\lfloor\sqrt n\rfloor$, the truncated divisor set is
+$\{1,p_1,p_2,p_3\}$ and $H_n^{(0)}(b)=-2$.
+\end{theorem}
+
+\begin{proof}
+Exactly one of $d,b/d$ lies at or below $n$, since $n<\sqrt b<n+1$.
+For squarefree $b$ with three prime factors the complementary M\"obius
+weights have opposite signs. The cosine has the same sign reversal under
+$d\mapsto b/d$. The product of the two weights is therefore the same on
+both members. Taking representatives $1,p_1,p_2,p_3$ gives
+$1-\sum_i\cos(2x_i)=-4\prod_i\sin x_i$ using
+$x_1+x_2+x_3=\pi/2$. Each angle belongs to $(0,\pi/2)$.
+For the rough case, $p_1^2\ge n+1$ and $p_1p_2>n+1$.
+The bound $p_1p_2p_3<(n+1)^2$ gives $p_3\le n$, and every divisor
+with at least two factors exceeds $n$. Summing the four M\"obius weights
+gives $-2$.
+\end{proof}
+
+The cosine factorization and its use on the full truncated balanced sum
+are Lean theorems. The complementary-pair argument above extends
+the arithmetic identity to unfiltered squarefree triples. The replay
+compares both evaluations for $4295$ triples on $2\le n\le150$,
+including $170$ rough triples. The maximum floating-point difference
+is $9.44\cdot10^{-16}$. On squarefree semiprimes the surviving divisors
+are $1$ and the smaller prime, so $H_n^{(0)}=0$. On squarefree
+$\lfloor\sqrt n\rfloor$-rough integers we obtain
+$\sum H_n^{(0)}=\pi_n-2 C_3^{\rm sf}$, where $C_3^{\rm sf}$
+is the count of surviving squarefree triples.
+
+\subsection{The full-cutoff integral}
+
+For $b>1$, put $F_b(y)=\sum_{d\mid b}\mu(d)(y-\log d)_+$ and
+$J(b)=(\log b)^{-1}\int_0^{\log b}F_b(y)\,dy$.
+Integration and reversal by Dirichlet convolution give
+\begin{equation}
+ 2J(b)=\frac{(\mu * \log^2)(b)}{\log b}
+      =\Lambda(b)+\frac{(\Lambda*\Lambda)(b)}{\log b}.
+ \label{eq:j}
+\end{equation}
+For the second equality use $D f(b)=f(b)\log b$, a derivation
+for Dirichlet convolution, on $\Lambda=\mu*D\mathbf{1}$ and
+$\mu*\mathbf{1}=\varepsilon$. Then $D\mu=-\mu*\Lambda$
+and $D\Lambda=\mu*D^2\mathbf{1}-\Lambda*\Lambda$.
+Consequently $J$ is supported on integers with at most two distinct
+prime factors, including prime powers.
+
+In the Haar unitary model, under the dictionary
+$C(u)=\det(1-uV)\leftrightarrow\zeta(w)$ (consistent with
+$\det(1-uV)^{-t}\leftrightarrow\zeta(w)^{-t}$ in \cref{sec:schur} and
+$\det(1-uV)^s\leftrightarrow\zeta(w)^s$ in \cref{sec:covariance}) and
+$D=u\partial_u\leftrightarrow-\partial_w$, we have
+$\Lambda=-\zeta'/\zeta\leftrightarrow D(C)/C$ and
+$\mu*\log^2=\zeta''/\zeta\leftrightarrow C^{-1}D^2(C)$, so \eqref{eq:j}
+leads to two coefficient vectors.
+For $1\le M<N$, the logarithmic derivative $D(C)/C$ has hook
+coefficients of sign $(-1)^{r+1}$, $0\le r<M$. For the second derivative
+with the Euler operator $u\partial_u$, dividing by the original determinant
+gives at degree $N$ the sum
+$\sum_{k=0}^M(-1)^k k^2 e_k h_{N-k}$. Pieri's rule gives two hooks from
+each $k\ge1$, one with leg $k-1$ and one with leg $k$ when it fits.
+The coefficient of the leg-$r$ hook is therefore
+$(-1)^{r+1}(2r+1)$. Normalization by degree $N$ models the factor
+$1/\log b$ in \eqref{eq:j}.
+
+\begin{proposition}[Unitary hook correlation]
+With the common signs removed, the coefficient vectors for the
+prime, integral and semiprime parts are
+$1$, $(2r+1)/N$ and $(2r+1)/N-1$. In units obtained by dividing the
+Haar Gram matrix by $N$, if $M/N\to\alpha\in(0,1)$, the first two
+diagonal entries tend to $\alpha$ and $4\alpha^3/3$. The
+prime--integral and prime--semiprime entries tend to $\alpha^2$
+and $\alpha^2-\alpha$. The semiprime variance tends to
+$[1-(1-2\alpha)^3]/6$. The prime--integral correlation tends to
+$\sqrt3/2$ for every such $\alpha$.
+\end{proposition}
+
+\begin{proof}
+Orthonormality gives a Euclidean dot product on the hook coefficients.
+The limits follow by integrating $1$, $4x^2$, $2x$, $2x-1$ and $(2x-1)^2$
+on $[0,\alpha]$. In particular the first two normalized variances
+are $1/2$ and $1/6$ at $\alpha=1/2$.
+\end{proof}
+
+In the integer scan the correlation was $.8617$, $.8809$, $.8618$
+and $.8616$ on $[500,1000)$, $[1000,2000)$, $[2000,4000)$ and
+$[4000,6000)$ respectively, as reported by Agent~3~\cite{memo}.
+The limit and the coefficients above refer to Haar averages.
+
+\subsection{Boundary-vanishing profiles}
+
+Writing $b=de$ transforms the squarefree folded sum into
+\[
+ \sum_{\substack{b\in I_n\\\mu^2(b)=1}} K_\psi(b)
+ =\sum_{d\le n}\mu(d)
+   \sum_{\substack{n^2<de<(n+1)^2\\(e,d)=1}}
+      \mu^2(e)\psi\!\left(\frac{2\log d}{\log(de)}\right).
+\]
+This identity gives a route to the proposed leading term
+$-2\psi'(0)a_n$ for $\psi(1)=0$, which comes from a smooth
+squarefree density substitution inside the $e$-sum.
+The termwise density heuristic uses the weight
+$(6/\pi^2)\mu(d)/\prod_{p\mid d}(p+1)$ for squarefree $d$.
+Its Dirichlet series factors as $1/\zeta(1+w)$ times a product
+that is analytic near $w=0$ and has value $1$ there after including
+$6/\pi^2$. The analytic obstacle for the pointwise leading term is
+the summed density error when $d$ approaches $n$, where the inner
+interval has bounded length. The identity itself gives neither
+that error estimate nor a variance bound. For the polynomial
+profiles $(1-u)^j$, the same leading-term prediction reads
+$\sum H_n^{(j)}\sim2j n(\log n)^{j-1}$ for fixed $j\ge1$
+on squarefree integers.
+
+\begin{table}[htbp]
+\centering\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+$\psi(u)$ & $-2\psi'(0)$ & Squarefree mean & Doubled-even mean & Variance \\
+\midrule
+$1-u$ & $2$ & $1.9965$ & $1.9932$ & $.0309$ \\
+$(1-u)^2$ & $4$ & $3.3660$ & $3.3654$ & $.0120$ \\
+$\cos(\pi u/2)$ & $0$ & $.7313$ & $.7261$ & $.0677$ \\
+$\sin(\pi u/2)$ & $-\pi$ & $-2.9280$ & $-2.9564$ & $1.2622$ \\
+\bottomrule
+\end{tabular}
+\caption{Folded-kernel diagnostics from Agent~3's scan through $6000$ cells,
+in units reported relative to $a_n$~\cite{memo}. The sine profile has
+$\psi(1)\ne0$ and serves as a boundary contrast. The variance data
+motivate a logarithmic saving for profiles with $\psi(1)=0$.}
+\label{tab:folded}
+\end{table}
+
+\section{The pointwise reduction and its parity constraint}\label{sec:barrier}
+
+\begin{conjecture}[Positive damped pointwise lower bound]\label{conj:positive}
+For every $n\ge2$,
+\[
+ U_{1/12}(n;\lfloor\sqrt n\rfloor)>\frac{1}{18}\,a_n.
+\]
+\end{conjecture}
+
+\begin{proposition}[Reduction to Legendre's conjecture]
+Conjecture~\ref{conj:positive} implies that every $I_n$ with $n\ge1$
+contains a prime.
+\end{proposition}
+
+\begin{proof}
+We first show $R(n;\lfloor\sqrt n\rfloor)<8a_n$ for $n\ge2$.
+Take $D=\lfloor n^{1/3}\rfloor$ and let $G=\sum_{r\le D}\mu^2(r)/\varphi(r)$.
+Choose Selberg weights supported on squarefree $d\le D$ by inverting
+$y_r=\sum_{r\mid d}\lambda_d/d$, with
+$y_r=\mu(r)/(G\varphi(r))$ for squarefree $r\le D$ and zero otherwise.
+Inversion gives $\lambda_1=1$ and, for squarefree $d\le D$,
+\[
+ |\lambda_d|=\frac{d}{G\varphi(d)}
+   \sum_{\substack{r\le D/d\\(r,d)=1}}\frac{\mu^2(r)}{\varphi(r)}
+   \le1.
+\]
+Indeed $d/\varphi(d)=\sum_{e\mid d}1/\varphi(e)$ and the terms
+$er$ are distinct squarefree integers at most $D$.
+The identity $\gcd(d,e)=\sum_{r\mid d,\,r\mid e}\varphi(r)$ diagonalizes
+the quadratic form $\sum_{d,e}\lambda_d\lambda_e/[d,e]=\sum_r\varphi(r)y_r^2=1/G$.
+For any surviving integer only the divisor $1$ contributes to
+$\sum_{d\mid b}\lambda_d$, since $D\le\sqrt n$. Summing its square
+and using the integer width $2n$ with floor error at most $1$ per pair yields
+$R\le 2n/G+D^2$.
+
+Grouping reciprocals of integers at most $D$ by their squarefree
+radicals gives $G\ge\sum_{b\le D}1/b\ge\log(D+1)$. The unrestricted
+reciprocal sum over each radical $r$ is $1/\varphi(r)$.
+Since $\log(D+1)>(\log n)/3$ and
+$D^2/a_n\le(\log n)/n^{1/3}\le3/e$, we obtain
+$R<(6+3/e)a_n<8a_n$. Hence $R/144<a_n/18$ and the conjecture makes
+\eqref{eq:single} positive at $r=1/12$. The cell $I_1$ contains $2$.
+\end{proof}
+
+The verifier proves the strict pointwise inequality for $2\le n\le2000$
+using a rational lower bound on $\log n$. The smallest ratio to its
+threshold is $1.049488$ in that range. Agent~3 reported zero exceptions
+through $50000$~\cite{memo}. For fixed $s>0$ the exceptional-set exponent in
+\cref{thm:exception} approaches $1$ as $s$ approaches $1$.
+The sufficient comparison with the coarse sieve bound instead requires
+$U_s>8s^2a_n$. Small $s$ gives a prime term of order $s\pi_n$ and a
+quadratic sieve penalty. Near $s=1$ the unnormalized margin
+$s(1-s)(\pi_n-sC_3)$ collapses. Since $U_s\le sR$, the uniform sieve
+bound makes the coarse threshold unattainable for $s\ge(6+3/e)/8$. The positive-power concentration
+and the certificate margin thus favor different parameters.
+
+\begin{intuitionbox}[What the parity projection detects]
+On any finite factor spectrum,
+\[
+ \frac{U_t+T_t}{2}=\sum_{k\ {\rm even}} t^kC_k,\qquad
+ \frac{U_t-T_t}{2}=\sum_{k\ {\rm odd}} t^kC_k.
+\]
+Doubling the even squarefree layers changes the unsigned total by exactly
+the signed projection. Every certificate layer weight is nonpositive on
+the doubled-even support, so a proof of a positive certificate must use
+information that distinguishes the genuine population.
+\end{intuitionbox}
+
+For a smooth folded profile with $\psi(1)=0$ there is an exact
+endpoint obstruction. A prime gives $\psi(0)$. A semiprime $pq$ with
+$p<q$ gives $\psi(0)-\psi(u)$ for $u=2\log p/\log(pq)$.
+The equal mixture of the doubled-even endpoint profiles gives
+\[
+ \frac{2(\psi(0)-\psi(0))+2(\psi(0)-\psi(1))}{2}=\psi(0).
+\]
+The same identity holds for any finite linear combination of such profiles.
+These endpoint values are limits of genuine semiprime profiles. Fixing
+$p$ and taking $q\to\infty$ sends $u\to0$. Taking $p\to\infty$
+and $p<q<2p$ sends $u\to1$. Thus finitely many continuous
+boundary-vanishing profiles cannot uniformly separate a prime observation
+from all doubled-even mixtures across cells.
+
+For the actual squarefree points within a cell, let $A_\psi$ be the
+unweighted folded sum and $B_\psi$ its sum with weight $1+\mu(b)$.
+The exact signed difference is
+\[
+ A_\psi-B_\psi
+ =-\sum_{d\le n}\mu^2(d)
+      \sum_{\substack{n^2<de<(n+1)^2\\(e,d)=1}}
+      \mu(e)\psi\!\left(\frac{2\log d}{\log(de)}\right).
+\]
+This follows from $\mu(de)\mu(d)=\mu(e)$ on squarefree coprime
+factor pairs. Inferring $A_\psi-B_\psi=o(a_n)$ for the integer cells
+would require estimates for that signed sum. For the damped
+squarefree weight the difference is exactly $-T_t^{\rm sf}$,
+as the finite parity projection predicts.
+
+\begin{thebibliography}{99}
+
+\bibitem{memo} Deep Breakthrough Agent~3.
+\emph{Positive-Exponent Damping, Exact Schur Hook-Content Variance Laws,
+and Higher-Order Folded-Moment Hyperuniformity on Legendre Intervals}.
+Research memo and numerical scan ledger, December 2026.
+
+\bibitem{hrs} W. Heap, M. Radziwi\l{\l} and K. Soundararajan.
+Sharp upper bounds for fractional moments of the Riemann zeta function.
+\emph{Q. J. Math.} 70 (2019), 1387--1396.
+\href{https://arxiv.org/abs/1901.08423}{arXiv:1901.08423}.
+
+\bibitem{lls} Y. Lamzouri, X. Li and K. Soundararajan.
+Conditional bounds for the least quadratic non-residue and related problems.
+\emph{Math. Comp.} 84 (2015), 2391--2412.
+\href{https://arxiv.org/abs/1309.3595}{arXiv:1309.3595}.
+
+\bibitem{tenenbaum} G. Tenenbaum. \emph{Introduction to Analytic and
+Probabilistic Number Theory}. Third edition, AMS, 2015.
+
+\bibitem{selberg} A. Selberg.
+On the normal density of primes in small intervals, and the difference
+between consecutive primes. \emph{Arch. Math. Naturvid.} 47 (1943), 87--105.
+
+\bibitem{ms} H. L. Montgomery and K. Soundararajan.
+Primes in short intervals. \emph{Comm. Math. Phys.} 252 (2004), 589--617.
+\href{https://arxiv.org/abs/math/0409258}{arXiv:math/0409258}.
+
+\bibitem{gonek} S. M. Gonek. A formula of Landau and mean values of
+$\zeta(s)$. In \emph{Topics in Analytic Number Theory},
+Univ. Texas Press (1985), 92--97.
+
+\bibitem{olshanski} G. Olshanski.
+\href{https://arxiv.org/abs/1809.07125}{The topological support of the
+$z$-measures on the Thoma simplex}.
+
+\bibitem{mr} K. Matom\"aki and M. Radziwi\l{\l}.
+Multiplicative functions in short intervals II.
+\href{https://arxiv.org/abs/2007.04290}{arXiv:2007.04290}.
+
+\bibitem{alpoge} L. Alp\"oge. \emph{Riemann Hypothesis Lean announcement},
+20 November 2026. \href{https://alpo.ge/remark.pdf}{Announcement and archive}.
+
+\bibitem{sutherland} A. Sutherland. \emph{Verification files for the Lean
+proof of the Riemann Hypothesis}, November 2026.
+\href{https://klein.mit.edu/~drew/grh/}{Independent verification ledger}.
+
+\end{thebibliography}
+
+\end{document}

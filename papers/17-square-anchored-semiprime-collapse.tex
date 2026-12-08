@@ -1,0 +1,703 @@
+\documentclass[11pt]{article}
+\usepackage{legendre-paper}
+
+\papernumber{17}
+\runningtitle{Square-Anchored Sieve and Character Energy}
+\leanmodule{SquareAnchoredSemiprimeReduction}
+\reproscript{verify\_17\_semiprime\_collapse.py}
+\hypersetup{
+  pdftitle={Square-Anchored Semiprime Reduction and Character Energy Collapse},
+  pdfsubject={Sieve bounds and higher moments for primes between consecutive squares}
+}
+
+\newcommand{\pospart}[1]{\left(#1\right)_{+}}
+\newcommand{\ephase}[1]{\mathrm{e}\!\left(#1\right)}
+\newcommand{\weight}{\mathcal W}
+\newcommand{\energy}{\mathcal E}
+
+\begin{document}
+
+\makebreakthroughtitle
+  {Square-Anchored Semiprime Reduction\\ and Character Energy Collapse}
+  {Pointwise cofactor sieves and finite criteria for Legendre's conjecture}
+  {A square-endpoint cofactor sieve gives pointwise bounds for large-factor
+  semiprimes and produces squarefree cofactors paired with a prime from a
+  prescribed dyadic range.
+  A Richert lower bound reduces prime existence to one signed semiprime
+  discrepancy. At the same scale, exact character orthogonality shows that
+  admissible Dirichlet family averages recover the von Mangoldt square mass.
+  A higher negative-tail moment of prime mass gives a separate route to
+  positivity at every anchor. Lean verifies the finite identities, reductions,
+  and selected constants. The analytic input and numerical evidence are
+  identified in the text.}
+
+\section{The square endpoint}
+
+Write $I_n=(n^2,(n+1)^2)\cap\N$, $Y=2n$, and $e(t)=e^{2\pi it}$.
+The prime and prime-power masses are
+\[
+  \theta_n=\sum_{p\in I_n}\log p,\qquad
+  \psi_n=\sum_{m\in I_n}\Lambda(m),\qquad
+  \Sigma_n=\sum_{m\in I_n}\Lambda(m)^2,
+\]
+where sums indexed by $p$ or $q$ in prime statistics run over primes.
+Legendre's conjecture asks for $\theta_n>0$ for every $n\ge1$.
+For scale comparisons, write $x\asymp n^2$, so the length of $I_n$
+is asymptotic to $2\sqrt{x}$.
+
+\begin{keyresult}[Two reductions at the square endpoint]
+An unconditional lower sieve gives
+\[
+  \liminf_{n\to\infty}
+  \frac{\log n\,\pi(I_n)+S_*(n)}{n}\ge\log 3,\qquad
+  S_*(n)=\sum_{\substack{pq\in I_n\\ n^{1/3}<p<q}}\log p.
+\]
+The proof needs an upper bound on $S_*(n)$ to extract primes.
+On the character side the admissible full family energy is exactly $\Sigma_n$.
+An aligned fourth-moment bound
+$\sum_{N\le n<2N}\pospart{2n-\theta_n}^{4}<(2N)^4$
+would instead give positivity at every anchor in the block.
+\end{keyresult}
+
+\noindent\makebox[\linewidth]{%
+\begin{tikzpicture}[
+  box/.style={draw=NavyBlue,fill=SoftBg,rounded corners=3pt,align=center,
+    text width=36mm,minimum height=10mm,font=\small,inner sep=3pt},
+  flow/.style={-{Stealth[length=2mm]},thick,draw=TealAccent},
+  node distance=4mm and 8mm]
+\node[box] (sieve) {Richert lower sieve};
+\node[box,right=of sieve] (character) {Dirichlet\\family energy};
+\node[box,right=of character] (tail) {Aligned\\moment bound};
+\node[box,below=of sieve] (semi) {One-sided\\semiprime comparison};
+\node[box,below=of character] (sigma) {Local square mass $\Sigma_n$};
+\node[box,below=of tail] (positive) {Prime positivity at each anchor};
+\draw[flow] (sieve) -- (semi);
+\draw[flow] (character) -- (sigma);
+\draw[flow] (tail) -- (positive);
+\end{tikzpicture}
+}\par
+
+\clearpage
+\section{Part I. Pointwise cofactor sieves}
+
+\subsection{Bounded-variation reciprocal-phase estimates}
+
+For real $x\asymp n^2$ define
+\[
+  R_x(d)=\left\lfloor\frac{x+Y}{d}\right\rfloor
+          -\left\lfloor\frac{x}{d}\right\rfloor-\frac{Y}{d}.
+\]
+If $d$ has size $n^\Sigma$ and $t=\Sigma-1\ge0$, Vaaler's sawtooth
+approximation \cite{vaaler} at order $n^{t+\varepsilon}$ saves a power in the Fej\'er
+constant term. The nonconstant endpoint difference has the form
+\[
+ \frac{\ephase{h(x+Y)/d}-\ephase{hx/d}}{h}
+   =\frac{2\pi i}{d}\int_x^{x+Y}\ephase{hv/d}\,dv.
+\]
+The two endpoint locations and weights thus lead to the same reciprocal
+phase, with phase size $Z\asymp n^{2+\eta-\Sigma}$ for $H\asymp n^\eta$.
+The frequency weights have bounded variation on dyads after rescaling.
+The objective on each dyad is a reciprocal-phase sum
+$O(n^{\Sigma-\epsilon})$ for some fixed $\epsilon>0$.
+Scales $\Sigma<1$ bounded away from $1$ use $|R_x(d)|\le1$.
+
+\paragraph{The interval restriction in Liu--Wu.}
+The extension in the cofactor memo uses restriction to a subinterval
+of the frequency dyad, followed by partial summation.
+The determinant step of Liu--Wu's Theorem~3
+\cite[eqs.~(3.16)--(3.17)]{liuwu} has a coefficient indexed by
+$h_1b-h_2a$, where $a,b\asymp N_0/g$ are coprime after extracting a gcd~$g$.
+Fourier transformation gives two shifted interval kernels. The sawtooth
+in one kernel can be sampled at a rational frequency. If $c$ lies between
+consecutive Farey fractions of order $\lceil2H\rceil$, choose their mediant
+$c'$. For integers $h\le 2H$, the floor of $ch$ stays constant inside this
+Farey cell. The sampled sawtooths differ by the bounded linear weight
+$(c-c')h$, which partial summation handles. At a breakpoint take $c'=c$.
+The rational sawtooth has a discrete Fourier expansion with coefficient
+$\ell^1$ norm $O(\log n)$, since the mediant denominator is $O(H)$.
+
+For the resulting shifts the kernel bound is
+\[
+ \int_0^1 \min(H,\|av+\xi\|^{-1})\min(H,\|bv+\zeta\|^{-1})\,dv
+ \ll \bigl(1+H/\max(a,b)\bigr)\log^2(2H).
+\]
+At dyadic reciprocal distances $U,V$, an intersecting pair of grid
+neighborhoods determines one of $O(1+a/V+b/U)$ possible determinant
+integers modulo $ab$. Each intersection has length
+$O((\max(a,b)\max(U,V))^{-1})$. Summing these bounds with weights $UV$
+gives the estimate. The coefficient therefore costs
+$O(g\log^3 n)$ when $H\le N_0$, as required in (3.17).
+The later $B$-process is unchanged. This argument supplies interval
+restrictions and bounded-variation weights on $h$.
+
+\subsection{The capped rectangle and the level envelope}
+
+Put $s=\log_n N_0$ and let $1-E$ be the exponent of the larger
+coordinate. At the principal Fourier cutoff $t=s-E$, the exponent
+of $Z$ is $1$. Set
+\[
+  C=3+2\kappa-4\lambda,\qquad A=4(\lambda-\kappa),\qquad
+  L_{\kappa,\lambda}(E)=\frac{1-2\kappa-CE}{A}.
+\]
+The first term of Liu--Wu (3.2) saves a power when
+$s<L_{\kappa,\lambda}(E)$. The other conditions are $E>0$,
+$2s-E<1$, and
+$(-2-4\kappa+8\lambda)s+CE<2-2\kappa+2\lambda$.
+For the pairs below the last inequality follows by evaluating the
+corners of $0\le E\le21/100$, $0\le s\le L_{\kappa,\lambda}(0)$.
+The exponent of each normalized bound is nondecreasing in the Fourier
+length exponent. Hence the upper cutoff controls the lower dyads.
+For the plain integer sieve, (3.1) gives the rectangle
+$s<1/3$, $1-E<1$, with fixed slack in both caps. The exponent checks
+there reduce to the vertices $(0,0),(1/3,0),(1/3,1/3)$ in $(s,t)$
+followed by lowering the caps.
+
+Let $p$ run through a dyad of exponent $u\in[99/125,1)$ and split a
+well-factorable remainder coefficient at cofactor exponents slightly below
+$L_{\kappa,\lambda}(1-u)$ and $1-u$. The first factor is the independent
+short coordinate. Combine the second with $p$ to make the large
+coordinate. The actual dyadic exponents obey the same upper caps and the
+large coordinate remains at least as large in exponent as $p$.
+Since $C>0$, the first-term margin is uniform over this rectangle.
+With the linear sieve of Iwaniec \cite{iwaniec}, this gives the level
+\[
+ D(u)=1-u+\max_{(\kappa,\lambda)\in\mathcal P}
+ L_{\kappa,\lambda}(1-u),\qquad
+ \mathcal P=\{(13/84,55/84),\,BA^j(13/84,55/84):1\le j\le5\}.
+\]
+The initial pair is understood with arbitrarily small losses
+\cite{bourgain}. Each actual level uses strict slack below $D(u)$.
+In particular $D(6/7)=43/98>5/14$. This uses well-factorable weights;
+the comparison $5/14$ is for the earlier absolute-remainder estimate.
+
+For the squarefree sifting divisors, factor each well-factorable
+coefficient before imposing coprimality of its factors. Expand that
+condition by M\"obius inversion. Small common divisors perturb all
+exponents by arbitrarily small amounts. Large common divisors $b$ restrict
+$md$ to multiples of $b^2$ in $I_n$. Up to $n^{2/3}$, sum
+$O(n/b^2+1)$ over $b$. Above it, fix the cofactor $O(n^{2/3})$ and count
+$O(1)$ possibilities for $b$ per cofactor. This absorbs the remaining
+divisor-bounded multiplicities.
+
+Near $u=1$ the fallback level is $d<5/4-u$, using Robert--Sargos
+\cite{robertsargos}. At the highest frequency put $t=u+d-1<1/4$.
+An independent coordinate of exponent $s$ must satisfy
+$2t<s<1-2t$. Vaughan cutoffs of exponent
+$\max(0,2t-d)<v<u/2-t$ leave a Type~I free coordinate of exponent
+$>2t$. In Type~II the smaller factor has exponent $\mu\in[v,u/2]$.
+Refactor the cofactor modulus to move $\mu$ into the open window using
+an additive shift in $[0,d]$. A shortfall in actual divisor lengths
+decreases $t$ by at least the shortfall in the standalone length, so
+the strict inequalities persist. Truncated Perron separates the
+product restriction in the prime dyad in Type~II. The fallback handles
+the final exponent band, whose contribution tends to zero with its
+width.
+
+\begin{theorem}[Large-factor semiprime mass]
+For $99/125\le\beta<1$,
+\[
+  \limsup_{n\to\infty}\frac1n
+       \sum_{\substack{pq\in I_n\\ n^\beta<p<q}}\log p
+  \le 4\int_\beta^1\frac{du}{D(u)}.
+\]
+The right side is at most $1.932847201158$ for $\beta=4/5$
+and $1.999680289393$ for $\beta=99/125$.
+\end{theorem}
+
+\begin{proof}
+At cofactor level $n^d$, sift to $n^{d/2}$ with the upper linear sieve.
+The sieve parameter is $2$, and the product of $F(2)$ and the Mertens
+factor is asymptotic to $2/(d\log n)$. The interval density for each $p$
+is $Y/p$. Summing over fixed exponent bands, partial summation and the
+prime number theorem give
+$\sum_{n^a<p\le n^b}\log(p)/p\sim (b-a)\log n$.
+Refine the bands and take the level slack to zero after the limit
+in $n$. The fallback handles the endpoint. The integral is a sum
+of logarithms of rational numbers at the line crossings of the envelope.
+\end{proof}
+
+\subsection{Cofactors with a prescribed prime}
+
+Let $a_k=\sum_{q:kq\in I_n}\log q$, with $q$ in one multiplicative
+dyad. The reference mass is $Y\log 2+o(n)$. On rough squarefree $k$ use
+\[
+ \weight(k)=\eta-
+    \sum_{p\mid k}\max\!\left(0,1-\frac{\log p}{b\log n}\right).
+\]
+The lower linear sieve \cite{richert} uses the level $n^{d_0}$ and sifts at $n^a$.
+For a penalty prime of exponent $r\in[a,b]$, the upper sieve has
+level $n^{d(r)-r}$ and sifts at the smaller of $n^a$ and
+$n^{(d(r)-r)/2}$. The normalized ratio of the penalty to the lower
+main term with $\eta=1$ is
+\begin{equation}
+ \mathcal R=\frac{d_0}{\log(d_0/a-1)}
+ \int_a^b\frac{1-r/b}{r(d(r)-r)}\,dr.
+ \label{eq:richert-ratio}
+\end{equation}
+The formula applies with $2<d_0/a\le4$ and $0<d(r)-r\le3a$,
+using the $s=2$ upper-sieve choice when $d(r)-r<2a$.
+The weight inequality
+$\weight(k)\le\eta-\Omega(k)+\log k/(b\log n)$
+follows by summing $\log p$ over the distinct factors. Hence
+$\weight(k)>0$ forces $\Omega(k)<\eta+K/b+o(1)$ for $k\le n^{K+o(1)}$.
+
+\begin{table}[htbp]
+\centering\small
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+Required prime $q$ & $a$ & $b$ & $d_0$ & $\eta$ & $\mathcal R$ & Cofactor \\
+\midrule
+$(n,2n]$ & $1/16$ & $199/1000$ & $249/1000$ & $9/10$ & $0.8516881$ & $P_5$ \\
+$(n^{99/100},2n^{99/100}]$ & $3/32$ & $37/100$ & $3/8$ & $5/4$ & $1.2000726$ & $P_3$ \\
+$(n^{7/25},2n^{7/25}]$ & $199/800$ & $99/100$ & $199/200$ & $5/4$ & $1.2342623$ & $P_2$ \\
+\bottomrule
+\end{tabular}
+\caption{Cofactor parameters. The displayed penalty ratios are rounded up.
+Every prime factor of $k$ is at least $n^a$.}
+\label{tab:cofactors}
+\end{table}
+
+For $q\asymp n$, use
+$d(r)=\min(1/4,(1-2r)/3)-1/1000$.
+A Type~II split may put the penalty prime on either side. The two
+available shifts in the standalone exponent are then
+$[0,d(r)-r]$ and $[r,d(r)]$. They cover the required exponent window
+when $3d(r)+2r<1$, with a Type~I cutoff
+$d(r)<v<1/2-d(r)$. These inequalities have strict slack on both linear
+pieces. For $q\asymp n^{99/100}$ use $d(r)=3/8$ from Liu--Wu (3.2),
+with the modulus in the smaller coordinate and pair $(76/207,110/207)$.
+For $q\asymp n^{7/25}$ use $d(r)=199/200$ and take $q$ as the independent
+coordinate. Robert--Sargos covers $0\le t\le13/100$, and Liu--Wu with
+$(1/6,2/3)$ covers $13/100\le t\le7/25+199/200-1$. The conditions in
+each range are affine in $t$, and their endpoint checks have strict slack.
+The two smaller-prime cases bound the absolute modulus remainders by
+allowing arbitrary bounded modulus coefficients.
+
+In each row, $\mathcal R<\eta$ and the strict upper bounds for
+$\eta+K/b$ are $6,4,3$, respectively. Square divisors of rough
+products have total weighted cost $O(n^{o(1)}(n/n^a+n^{2/3}))$ by the
+square-divisor split above. Each product permits $O(1)$ distinguished
+primes, each with weight $O(\log n)$. Thus each sufficiently large
+$I_n$ contains $\gg n/\log^2 n$ distinct squarefree products of the
+listed kind.
+
+\clearpage
+\section{Extracting primes from the lower sieve}
+
+\subsection{Richert weight and the mean semiprime mass}
+
+Apply the capped integer rectangle to the sequence of all integers in
+$I_n$. It supplies any fixed level $n^d$, $d<4/3$. For the penalty
+at $p$ of exponent $r\le b<1$, put $p$ wholly in the large coordinate
+and split the remaining level into exponents $u-r,v$ with
+$b<u<1$, $v<1/3$, $u+v=d$. For $d$ close enough to $4/3$ this gives
+the same admissible rectangle. Sift to $n^{1/3}$ and take
+$\eta=3-2/b-\delta$, with $\delta>0$.
+
+For a prime, $\weight\le1$. For a semiprime $p<q$, set
+$r=\log p/\log n$. When $r\le b$, the $p$ penalty gives
+$\weight\le2-(2-r)/b-\delta\le r$. When $r\ge b$, use
+$3-2/b\le b$. For any squarefree $m\in I_n$ with at least three
+prime factors, summation of the full linear penalty gives
+\[
+ \weight(m)\le\eta-3+\frac{\log m}{b\log n}
+ \le-\delta+\frac{2\log(1+1/n)}{b\log n}.
+\]
+The right side is negative for each fixed $b,\delta$ as $n\to\infty$.
+At $p=n^{1/3}$ the boundary prime has $O(n^{2/3})$ multiples.
+The square-divisor estimate discards the nonsquarefree survivors.
+
+The weighted lower sieve in units of $n/\log n$ gives
+\[
+  \frac4d\eta\log(3d-1)
+   -4\int_{1/3}^b\frac{1-r/b}{r(d-r)}\,dr+o(1).
+\]
+With $d\uparrow4/3$, $b\uparrow1$, and $\delta\downarrow0$ after
+taking the lower limit in $n$, the integral tends to
+$\tfrac12\log 3$. The first term tends to $3\log3$.
+The resulting lower bound is the one stated in Section~1.
+
+For the mean, the square intervals partition $(N^2,4N^2)$
+apart from square endpoints. On a fixed interior exponent band
+$[a,b]\subset(0,1)$, variable factor cutoffs in the anchors differ
+from fixed $N$-cutoffs by bounded factors. Summing first over $q$
+uses the prime number theorem for $(N^2/p,4N^2/p)$ and yields
+$3N^2/(p\log(N^2/p))$. Partial summation gives the $n$-weighted
+mean $2\int_a^b(2-u)^{-1}\,du$. The near-diagonal tail is
+$O(1-b)$ uniformly in the limiting mean by the level
+$19/50$ for $99/100\le u<1$. Taking $a=1/3$ and $b\uparrow1$,
+the mean tends to $2\log(5/3)$. A sufficiently large prime-free
+cell must exceed that mean scale by at least
+\[
+  \frac{\log3}{2\log(5/3)}-1 = 0.07533005\ldots
+\]
+up to $o(1)$.
+
+\subsection{A one-sided local comparison}
+
+Put $\beta=999/1000$, $L_n=\lfloor n^{9/5}\rfloor$, and
+$J_n=(n^2,n^2+L_n]$. For any interval $J$, let $S_\beta(J;n)$
+be the sum defining $S_*(n)$ with $pq\in J$ and the extra cutoff
+$p\le n^\beta$. Define
+\[
+ D_\beta(n)=S_\beta(I_n;n)-\frac{2n}{L_n}S_\beta(J_n;n).
+\]
+The cofactor in the long comparison has interval exponent
+$(9/5-u)/(2-u)\ge4/5$. The uniform short-interval prime number
+theorem \cite{guthmaynard} and partial summation give
+\[
+ \frac{2}{L_n}S_\beta(J_n;n)
+ =2\log\frac{5000}{3003}+o(1).
+\]
+The level $19/50$ bounds the near-diagonal tail by
+$(200/19)(1-\beta)n+o(n)=n/95+o(n)$.
+Consequently the eventual inequality $D_\beta(n)\le n/20$ implies
+\begin{equation}
+ \liminf_{n\to\infty}\frac{\pi(I_n)\log n}{n}
+ \ge\log3-2\log\frac{5000}{3003}-\frac1{95}-\frac1{20}>0.01843.
+ \label{eq:margin}
+\end{equation}
+The eventual absolute test $S_\beta(I_n;n)\le(27/25)n$
+gives a separate margin $>0.00808$. The local comparison uses a
+single bilinear sum with genuine prime coefficients and its signed
+upper discrepancy.
+
+\subsection{What RH and fixed-modulus GRH give}
+
+The semiprime mean-square argument of \cite{memo1} gives
+$O_\varepsilon((\log N)^8)$ exceptional anchors for the comparison at
+tolerance $\varepsilon n$ on RH. For the class $a\bmod Q$ with
+$\gcd(a,Q)=1$, the main term is divided by $\varphi(Q)$, and
+fixed-modulus GRH gives $O_{Q,\varepsilon}((\log N)^8)$ exceptions.
+Here is the exponent accounting. Bracket cutoff edges and the
+multiplicative window of width $\Delta\asymp N^{-1}$ by smooth
+weights. On a dyad of scale $P$ remove the principal continuous
+density from a twisted prime measure. Its Mellin transform on
+$\Re s=1/2$ is
+$O_Q((\log P)^j\log(QP(3+|\Im s|)))$, with $j=0,1$
+for the unweighted and logarithmically weighted factors. This follows
+by inserting the smooth Mellin kernel into $-L'/L$ and shifting to
+distance $1/\log(3P)$ to the right of the zero line. Mixed terms give
+a power saving by partial summation in the first error measure after
+integrating a continuous factor.
+
+For the product of both error measures, the squared Mellin bound costs
+$\log^6 N$, integrated against the transform-square bound
+$O(\min(\Delta^2,(1+|t|)^{-2}))$. Summing $O(\log N)$ dyadic
+boxes in $L^2$ and returning to $dx$ costs $O(N^3\log^8 N)$.
+The translated pointwise upper sieve bounds the smoothed mass by $O(N)$,
+so differentiating the smooth window gives an $O(1)$ derivative.
+Each exceptional anchor persists on a disjoint interval of length
+$\gg_\varepsilon N$, costing $\gg_\varepsilon N^3$ in the squared norm.
+This explains the exceptional-set bound and leaves the pointwise
+lower sieve and cofactor theorems applicable at every sufficiently
+large anchor, even assuming RH or GRH.
+
+As of November 2026, the public Lean quasi-RH result concerns
+nonvanishing for $\Re s>7/8$ \cite{oai}. Full RH and GRH remain
+hypotheses in the arguments above. Even the RH prime-gap bound on the
+$\sqrt x\log x$ scale \cite{cms} exceeds the width of a square interval
+by a growing logarithmic factor.
+
+\subsection{Moving-endpoint quadratic completion}
+
+For $q\ge1$ set $s_q(n)=(n^2\bmod q)/q$ and
+$q^\flat=\prod_{p^j\parallel q}p^{\lceil j/2\rceil}$.
+The factorization gives $q\mid m^2$ if and only if $q^\flat\mid m$.
+The upper endpoint of $I_n$ is $(n+1)^2-1$. Lowering the endpoint
+from $(n+1)^2$ subtracts one multiple of $q$ precisely when
+$q^\flat\mid n+1$. Substituting quotient and remainder gives
+\begin{equation}
+ R_{n^2}(q)=s_q(n)-s_q(n+1)+\frac1q-\mathbf1_{q^\flat\mid n+1}.
+ \tag{20}\label{eq:quadratic}
+\end{equation}
+The fractional-part difference telescopes on a period of length $q$.
+There are $q/q^\flat$ indicator hits, so the complete mean is
+$1/q-1/q^\flat$. This vanishes for squarefree $q$.
+Nonzero Fourier modes of the difference acquire a factor
+$1-e(\nu/q)$. Completing the square gives individual Gauss-sum bounds,
+but close fractions $h_1/q_1$ and $h_2/q_2$ can have incomplete
+correlation of order $N$ when their separation is $\ll N^{-2}$.
+A local saving from completion would need cancellation across groups
+of close frequencies.
+
+\clearpage
+\section{Part II. Dirichlet family collapse and higher moments}
+
+\subsection{Orthogonality and the principal term}
+
+\begin{theorem}[Exact energy and principal-character decomposition]
+Suppose $q\ge1$ and the finite support $S$ maps injectively to
+$(\Z/q\Z)^\times$. For complex coefficients $a_m$ put
+$Y_\chi=\sum_{m\in S}a_m\chi(m)$ and
+$\Sigma=\sum_{m\in S}|a_m|^2$. Then
+\[
+ \frac1{\varphi(q)}\sum_{\chi\bmod q}|Y_\chi|^2=\Sigma,\qquad
+ \energy(q):=\frac1{\varphi(q)}\sum_{\chi\ne\chi_0}|Y_\chi|^2
+             =\Sigma-\frac{|\sum_{m\in S}a_m|^2}{\varphi(q)}.
+\]
+\end{theorem}
+
+Expanding the square, the character sum over a pair $(m,m')$ is
+$\varphi(q)$ if the two unit residues coincide and zero otherwise.
+Injectivity leaves just the diagonal. The erased principal summand
+gives the second identity. The width $2n$ implies injectivity for
+every $S\subset I_n$ when $2n\le q$. For $a_m=\Lambda(m)$,
+a prime $q>2n$, $q\notin I_n$, suffices for the unit condition.
+Indeed, a supported multiple of $q$ would have to be a power of $q$,
+and $q^2\ge(n+1)^2$.
+
+Let $M_\chi=\sum_{d\in D}c_d\chi(d)$ with unit residues in $D$.
+If the product map $S\times D\to(\Z/q\Z)^\times$ is injective,
+orthogonality applied to the coefficients $a_m c_d$ gives
+\[
+ \frac1{\varphi(q)}\sum_{\chi\bmod q}|Y_\chi M_\chi|^2
+ =\Sigma\sum_{d\in D}|c_d|^2.
+\]
+For the prime-power support in $I_n$, $n\ge2$, distinct members are
+coprime. Two distinct powers of the same prime would have ratio
+at least $2$, while the endpoints of the integer interval have
+ratio less than $2$. If $md=m'd'$ with $m\ne m'$, then $m\mid d'$,
+which is impossible for $1\le d'\le Y\le n^2$. A prime
+$q>(n+1)^2Y$ then keeps these distinct integer products distinct as
+unit residues. For general $S,D$, a height bound only prevents
+new collisions on reduction. At moduli with collisions, the energy
+is the sum of the squared absolute values of the coefficients grouped
+by product residue.
+
+\begin{intuitionbox}[What averaging preserves]
+Every admissible average of the full family energy returns the same
+local datum $\Sigma_n$. For the nonprincipal sum, modulus dependence
+is explicit through the scalar $1/\varphi(q)$. A collision-free
+mollifier supplies an exact scalar factor. These identities constrain
+methods that replace the family statistic by a universal diagonal main
+term. The error in that replacement contains the local information
+about which square intervals contain primes.
+\end{intuitionbox}
+
+\subsection{The zeta explicit formula and resolution}
+
+For a smooth log-window $g$ supported in $(2\log n,2\log(n+1))$, take
+$a_m=\Lambda(m)g(\log m)/\sqrt m$. With
+$\phi_g(u)=\log(u)|g(\log u)|^2/u$, the prime-power algebra gives
+\begin{align*}
+ \Sigma(g)&=\sum_m\Lambda(m)\phi_g(m)-\Pi(g),\
+ \Pi(g)&=\sum_{p^j\in I_n,\ j\ge2}
+     (j-1)\log^2p\,|g(\log p^j)|^2/p^j.
+\end{align*}
+The zeta explicit formula writes the first sum as
+$\widetilde\phi_g(1)-\sum_{\rho}\widetilde\phi_g(\rho)
+-\sum_{k\ge1}\widetilde\phi_g(-2k)$, with the usual symmetric limit
+for the zero sum. The principal linear statistic also has a zeta
+explicit formula. Together these give the family-to-zeta expression
+for $\energy(q)$ with the principal subtraction and $\Pi(g)$ retained.
+The identity on the prime side is unconditional. On GRH the
+nonprincipal side can be written using real zero ordinates.
+In the sharp window the main expression is
+$2\log n\,\psi_n-\psi_n^2/(q-1)$ plus the correction
+\[
+  \sum_{p\in I_n}\log p\,\log(p/n^2)
+  +\sum_{p^j\in I_n,\ j\ge2}\log p\,\log(p/n^2).
+\]
+Here the first term is at most $2\log(1+1/n)\theta_n$ and the
+second is nonpositive (since $p^2\le p^j<(n+1)^2$ implies $p\le n\le n^2$, so $\log(p/n^2)\le 0$).
+
+For primitive characters on GRH, a log-window with support width
+below $\log2$ has autocorrelation supported away from all nonzero
+prime-power frequencies in the Weil diagonal formula. Its diagonal
+term therefore contains $\|g\|_2^2\log(q/\pi)$ and an archimedean
+term depending on parity. Since the full family energy is fixed,
+the off-diagonal term must compensate the conductor growth.
+Evaluating the prime diagonal by the classical RH error
+$\psi(x)-x=O(\sqrt x\log^2 x)$ supplies an asymptotic from that
+error bound when $h\gg\sqrt x\log^2 x$. For a bounded-variation
+normalized log-window this is the comparison between
+$O(x^{-1/2}\log^3 x)$ and the main term of order $(h/x)\log x$.
+Increasing the conductor leaves this resolution comparison unchanged.
+It does not rule out an estimate that captures the actual short-window
+arithmetic error.
+
+The numerical study in \cite{memo2} found 180,131 positive Dirichlet
+zero ordinates up to height $900$ across the seven tested prime moduli.
+Its smooth $I_6$ example agrees with the zeta-side computation within
+$5.4\times10^{-11}$ relatively. The zero data and truncation checks
+are numerical evidence. The verifier here checks the finite
+character identities directly and uses no zero tables.
+
+\subsection{Aligned higher moments and a conditional zero criterion}
+
+\begin{proposition}[Single-threshold criterion]
+Let $A$ be finite, $b_i\ge T\ge0$, $M_i\in\R$, and $p>0$.
+If $\sum_{i\in A}\pospart{b_i-M_i}^{p}<T^p$, then $M_i>0$ for every
+$i\in A$.
+\end{proposition}
+\begin{proof}
+If $M_i\le0$, its single nonnegative contribution is at least $T^p$.
+\end{proof}
+
+Use $A\subset[N,2N)$, $b_n=2n$, $M_n=\theta_n$, and $T=2N$.
+This proves the box-free criterion for all real $p>0$ and, in
+particular, all $p=2k$ with $k\ge1$. An empty interval contributes
+$(2n)^{2k}\ge(2N)^{2k}$. No proper prime-power count is needed in this
+criterion. A related sliding version assumes
+$\int_X^{2X}|\psi(x+h)-\psi(x)-h|^{2k}dx\ll X(h\log X)^k$
+for some $h\le\sqrt X$ with
+$h/(X^{1/(2k)}\log X)\to\infty$. At $X=n^2$, an empty square
+interval would force a deficit at least $h/2$ over length $\gg n$,
+because its proper-power mass is polylogarithmic. This contradicts
+the assumed moment bound for large $n$.
+
+The sieve study in \cite{memo2} measured sliding negative-tail
+moments up to the eighth over starting points below $2\times10^{11}$.
+At $X=10^{11}$ and $h$ near $1.6\sqrt X$, the ratios to Gaussian
+predictions with the measured variance were $0.997$, $0.994$, and
+$0.987$ for orders $4,6,8$. The aligned fourth-moment ratio at
+$N=2^{17}$ was $6.83\times10^{-4}$. Negative-tail convergence on
+finite samples supplies evidence for the criteria. A uniform moment
+bound would be needed to apply them to all large blocks.
+
+For the zero-side criterion, assume RH and let
+$S_x(V)=\sum_{0<\gamma\le V}x^{i\gamma}$ with $x=n^2+n+1/2$.
+Take a band-limited minorant $g$ of radius $r$ satisfying $g\le0$ off
+$[-r,r]$, $A_g=\int_\R g>0$, and Fourier transform $a\in C^2_c([-B,B])$,
+and damp the prime-side test function by a unit Gaussian,
+$\phi(u)=g(Tu)e^{-u^2}$ with $T=(1+\epsilon)r\sqrt x$.
+Because $e^{-u^2}>0$, $\phi$ preserves nonpositivity off $[-r/T,r/T]$
+(whose logarithmic window fits inside $I_n$ for large $n$), while
+$\phi$ decays super-exponentially and its transform
+$\widehat\phi(z)=\frac1T(a*G_T)(z/T)$ (with
+$G_T(w)=\frac{T}{2\sqrt\pi}e^{-T^2w^2/4}$) is entire with rapid
+horizontal-strip decay, making $\phi$ unconditionally admissible for
+the Guinand--Weil explicit formula. If $I_n$ has no prime, the
+explicit formula forces
+$|\sum_\gamma x^{i\gamma}\widehat\phi(\gamma)|\ge (A_g-o(1))\sqrt x/T$.
+Fix $\delta>0$ so $(B+\delta)T\le 7\sqrt x$. For $\gamma>(B+\delta)T$,
+$|\widehat\phi(\gamma)|\ll T^{-1}e^{-(\gamma-BT)^2/4}$ makes the zero
+tail $O(e^{-\delta^2 T^2/8})=o(1)$. If $|S_x(V)|\le cV$ for
+$\sqrt x/\log x\le V\le (B+\delta)T$, partial summation bounds the
+truncated zero sum by
+$2c\int_0^B w|a'(w)|\,dw+O(1/\log x)$ (using
+$|S_x(V)|\ll V\log(2+V)$ and $|\widehat\phi'(v)|\ll T^{-2}$ below
+$\sqrt x/\log x$, together with $\|(a*G_T)'-a'\|_{L^1}=O(1/T)$).
+Comparing with $(A_g-o(1))\sqrt x/T$ and letting $\epsilon,\delta\downarrow0$
+yields eventual Legendre for any fixed
+\[
+ c< c_g=\frac{A_g}{2r\int_0^B w|a'(w)|\,dw}.
+\]
+For the kernel
+$g(u)=(1-u^2/r^2)(\sin u/u)^6$ with $r=29/25$, one has $B=6$.
+With transform convention $a(t)=\int_\R g(u)e^{itu}\,du$,
+$a/\pi=F+F''/r^2$, where
+\[
+ F(t)=\frac1{3840}\sum_{j=0}^6(-1)^j\binom6j (t+6-2j)_+^5 .
+\]
+The verifier integrates $t|F'(t)+F'''(t)/r^2|$ using the
+polynomials on $[0,2]$, $[2,4]$, and $[4,6]$, enclosing the only
+interior sign change. It gives $0.1569703<c_g<0.1569705$.
+Thus $c\le0.1569703$ suffices for this kernel, with a rounded
+cutoff of $0.157$. The range through $7\sqrt x$ permits a fixed
+small $\epsilon>0$. At arbitrary centers $x$, assuming $|S_x(V)|\le cV$ on
+$\sqrt x/\log x\le V\le (2Br/L+\delta)\sqrt x$ (so the damped minorant
+with $T=(1+\epsilon)2r\sqrt x/L$ fits inside $(x-\tfrac12 L\sqrt x,
+x+\tfrac12 L\sqrt x)$) yields a prime in that window for every fixed
+$L>2c/c_g\approx 12.74c$.
+This zero-sum hypothesis is in the direction of
+Ford--Soundararajan--Zaharescu \cite{fsz}.
+
+\section{Formal scope and reproducibility}
+
+\begin{leanbox}[Finite mathematics checked in Lean 4.36]
+\lean{SquareAnchoredSemiprimeReduction} formalizes character
+orthogonality and principal subtraction, injective mollifier products,
+the moment-to-positivity implication, Richert pointwise weights,
+the weighted lower-bound extraction, the factorization rule for
+$q^\flat$, identity~\eqref{eq:quadratic} and its period mean, and
+the indicated exponent and comparison margins. The transitive
+axiom check allows \texttt{propext}, \texttt{Classical.choice},
+and \texttt{Quot.sound}.
+\end{leanbox}
+
+The analytic sieve and exponential-sum inputs, RH/GRH mean-square
+argument, explicit formulas, and zero-sum minorant estimate belong to
+the manuscript analysis. The Python verifier uses exact rational
+arithmetic for the integral enclosures and quadratic identities.
+It enumerates the prime and semiprime counts with exact integer cutoffs,
+then uses floating-point logarithms for the masses. Its square
+comparison runs through $n=2000$, its character checks cover
+$n=2,\ldots,6$, and its dyadic fourth moments extend through $N=2048$.
+Six requested modulus-window pairs have a nonunit carrying positive
+weight, so those comparisons use the contributing unit support.
+For admissible product supports, the script tests factorization
+with a two-term mollifier. For the quadratic identity it tests all
+$0\le n<q$ and $2\le q\le200$.
+
+Run both checks from the repository root.
+\begin{verbatim}
+lake build LegendreConjecture.SquareAnchoredSemiprimeReduction
+python3 scripts/verify_17_semiprime_collapse.py
+\end{verbatim}
+
+\begin{center}
+\small
+\begin{tabular}{@{}lr@{}}
+\toprule
+Finite check & Replay result \\
+\midrule
+Quadratic completion identities & $20{,}099$ \\
+Complete period means & $199$ \\
+Maximum absolute character energy error & $1.42\times10^{-14}$ \\
+Aligned fourth-moment ratio at $N=2048$ & $0.0135131$ \\
+Cells $n\le2000$ with $D_\beta(n)>n/20$ & $444$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\clearpage
+\begin{thebibliography}{12}
+\small
+\bibitem{memo1} Deep Breakthrough Agent 1.
+\emph{Cofactor distribution and a semiprime test at the square endpoint}.
+Research memo, 7 December 2026. Sections 1--7.
+\bibitem{memo2} Deep Breakthrough Agent 2.
+\emph{The GRH Dirichlet zero energy, family averaging, and higher moments at the Legendre scale}.
+Research memo, 7 December 2026. Theorems A, F, H, I, and J.
+\bibitem{vaaler} J. D. Vaaler.
+Some extremal functions in Fourier analysis.
+\emph{Bull. Amer. Math. Soc.} 12 (1985), 183--216.
+\href{https://doi.org/10.1090/S0273-0979-1985-15349-2}{DOI}.
+\bibitem{richert} W. B. Jurkat and H.-E. Richert.
+An improvement of Selberg's sieve method I.
+\emph{Acta Arith.} 11 (1965), 217--240.
+\href{https://doi.org/10.4064/aa-11-2-217-240}{DOI}.
+\bibitem{liuwu} H.-Q. Liu and J. Wu.
+Numbers with a large prime factor.
+\emph{Acta Arith.} 89 (1999), 163--187.
+\href{https://doi.org/10.4064/aa-89-2-163-187}{DOI}.
+\bibitem{iwaniec} H. Iwaniec.
+A new form of the error term in the linear sieve.
+\emph{Acta Arith.} 37 (1980), 307--320.
+\href{https://doi.org/10.4064/aa-37-1-307-320}{DOI}.
+\bibitem{bourgain} J. Bourgain.
+Decoupling, exponential sums and the Riemann zeta function.
+\emph{J. Amer. Math. Soc.} 30 (2017), 205--224.
+\href{https://arxiv.org/abs/1408.5794}{arXiv:1408.5794}.
+\bibitem{robertsargos} O. Robert and P. Sargos.
+Three-dimensional exponential sums with monomials.
+\emph{J. Reine Angew. Math.} 591 (2006), 1--20.
+\href{https://perso.univ-st-etienne.fr/rool6510/robert-2006-crelle.pdf}{Article}.
+\bibitem{guthmaynard} L. Guth and J. Maynard.
+New large value estimates for Dirichlet polynomials.
+\href{https://arxiv.org/abs/2405.20552}{arXiv:2405.20552}.
+\bibitem{cms} E. Carneiro, M. B. Milinovich, and K. Soundararajan.
+Fourier optimization and prime gaps.
+\emph{Comment. Math. Helv.} 94 (2019), 533--568.
+\href{https://arxiv.org/abs/1708.04122}{arXiv:1708.04122}.
+\bibitem{oai} OpenAI.
+Quasi-Riemann hypothesis, Lean source for the zeta and Dirichlet nonvanishing statements.
+\href{https://github.com/openai/math/blob/231fff3d84657fd4e36282e32c099d048bbe6b68/lean/OAI/NumberTheory/DirichletL/Nonvanishing.lean}{Pinned source}.
+\bibitem{fsz} K. Ford, K. Soundararajan, and A. Zaharescu.
+On the distribution of imaginary parts of zeros of the Riemann zeta function II.
+\href{https://arxiv.org/abs/0805.2745}{arXiv:0805.2745}.
+\end{thebibliography}
+
+\end{document}

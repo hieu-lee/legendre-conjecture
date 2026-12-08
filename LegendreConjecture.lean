@@ -30,6 +30,10 @@ public import LegendreConjecture.FermatSliceDependence
 public import LegendreConjecture.SelfDualOrderIdealSpectrum
 public import LegendreConjecture.HurwitzLagReciprocity
 public import LegendreConjecture.BilinearSieveCovariance
+public import LegendreConjecture.PositiveDampedPrimeCertificates
+public import LegendreConjecture.SquareAnchoredSemiprimeReduction
+public import LegendreConjecture.BiquadraticRapidityTowers
+public import LegendreConjecture.FareyKernelInversionSieve
 public import LegendreConjecture.ZetaPrimeTrap
 public import LegendreConjecture.ExponentPairs
 public import LegendreConjecture.Fourier.PolyCert

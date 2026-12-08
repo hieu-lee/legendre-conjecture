@@ -1,0 +1,761 @@
+\documentclass[11pt]{article}
+\usepackage{legendre-paper}
+
+\papernumber{19}
+\runningtitle{Farey Spectral Sieves \& Kernel Inversion Phase Transition}
+\leanmodule{LegendreConjecture.FareyKernelInversionSieve}
+\reproscript{scripts/verify\_19\_farey\_kernel\_sieve.py}
+\hypersetup{
+  pdftitle={Farey Spectral Sieve Optimization Smoothed Block Cumulants and Kernel Inversion of the Legendre Sieve},
+  pdfsubject={Prime Structure in Legendre Intervals Breakthrough 19}
+}
+
+\newcommand{\Hsum}{H_{\mathrm{sum}}}
+\newcommand{\Hhurw}{H_{\mathrm{Hurw}}}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Corr}{\operatorname{Corr}}
+\newcommand{\SNR}{\operatorname{SNR}}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\leanname}[1]{\texttt{\footnotesize\color{NavyBlue!85!black}#1}}
+
+\begin{document}
+
+\makebreakthroughtitle
+{Farey Spectral Sieve Optimization, Smoothed Block Cumulants, and the Kernel Inversion Phase Transition of the Legendre Sieve}
+{All-denominator Dirichlet factorization, discrete Epanechnikov optimality, Jordan-totient Gram theory, Gauss-sum energy siphoning, and convex-QP spectral notching}
+{We establish the complete spectral, variational, and finite-window optimization theory for smoothed linear and $\Lambda^2$ sieves on Legendre intervals $I_n^+=(n^2,(n+1)^2]$. Six structural theorems are proved unconditionally: (1)~all-denominator Dirichlet factorization of normalized quadratic-residue Fourier coefficients $\frac{1}{qm}\widehat{f}_{qm}(ma)$ into real-valued Farey-character modes $\Phi_{q,a}(e)$, together with universal vanishing whenever $4\mid q$ and $m$ is odd; (2)~the exact primitive-character prefix-sum variance $\Var(S_m)=J_2(m)/(12m)$ and time-domain Parseval law for sub-denominator energy $E_q(mq)$; (3)~a universal smoothed block-variance expansion proving an indestructible additive class-number component $(4S_0^2/d^2)\Hsum(d)$ for all odd squarefree $d>2K^2$ coprime to $K!$, together with global strict optimality of the discrete Epanechnikov kernel for the leading boundary energy $\frac{1}{12}\|\Delta w\|_2^2$; (4)~a deterministic single-modulus Kernel Inversion Theorem proving that as $d$ crosses from periodic Regime~I ($d\ll N$) into sparse Regime~III ($d\ge K(4N+K-2)$, $KN\ll d\ll N^2$), the minimizer of the leading single-modulus variance term inverts from Epanechnikov ($\sim K^{-3}$) to flat Boxcar ($1/K$), where Epanechnikov's leading term is strictly worse by the exact ratio $6(K^2+2K+2)/(5(K+1)(K+2))\to 6/5$; (5)~exact Jordan-totient sum-of-squares diagonalization and positive semidefiniteness of the principal Gram kernel $\Sigma_D^{\mathrm{prin}}$, an unconditional Möbius variance limit $c_\mu^{\mathrm{prin}}\approx 0.055187$, and an exact $3^\omega$ factorization for Selberg $\Lambda^2$ weights; and (6)~an exact Charnes--Cooper convex-QP bijection for positive-variance Farey-spectral lower-bound sieves with automatic strict feasibility $x_0\ge\prod_{p\mid P}(1-1/p)^{-1}$ ($>1$ for $P\ge 2$). We complement these proved theorems with two conditional analytic bridges (Euler-product Gauss-sum energy siphoning with off-diagonal covariance conservation, and finite-window sieve transfer) and three battle-tested empirical discoveries spanning the Super-Legendre frontier $D=4N^2$, including convex-QP spectral notching ($5.1\times$ lower density-normalized variance $\Var/G^2$ on real Legendre intervals) and $-0.84$ prime-composite residual anti-correlation in Selberg's sieve. The algebraic, spectral, variational, and optimization core of Theorems~(1), (3), (4), (5a), and~(6) is formalized in Lean~4 (51 public theorems, zero \texttt{sorry}, standard axioms only), while Theorem~(2), the Regime-III finite-window error bound of Theorem~(4), and the Möbius/Selberg evaluations in Theorem~(5b)--(5c) are proved in the manuscript and verified in Python.}
+
+%======================================================================
+\section{Overview and epistemic ledger}\label{sec:intro}
+
+For each modulus $d\ge 1$ and integer $n\ge 0$, define the quadratic fractional part and Legendre-interval discrepancy
+\[
+ f_d(n)=\frac{n^2\bmod d}{d}\in[0,1),\qquad
+ r_d(n)=f_d(n)-f_d(n+1)\in(-1,1),
+\]
+so that the count $M_d(n)=\#\{m\in(n^2,(n+1)^2]:d\mid m\}$ equals $(2n+1)/d+r_d(n)$. In Breakthrough~01~\cite{paper01} we established Class-I hyperuniformity ($\sum_{k=0}^{d-1}C_k(d)=0$) and exact class-number formulas for $V(d)$ and $C_1(d)$ via the Jacobi moment $H(e)=-\frac{1}{e}\sum_{x=1}^{e-1}x\chi_e(x)$ and $\Hsum(d)=\sum_{e\mid d,\,e\equiv 3(4)}H(e)$, where $\chi_e(x)=\leg{x}{e}$. Breakthrough~14~\cite{paper14} resolved the arbitrary-lag window variance $W_k(d)=\frac{1}{d}\sum_{n<d}(f_d(n)-f_d(n+k))^2$ via Hurwitz lag-vs-modulus reciprocity and proved all-lag class-number invariance of $C_k(d)$. Breakthrough~15~\cite{paper15} diagonalized the composite-modulus periodic sieve Gram matrix $\Sigma_D(d_1,d_2)=\Cov_0(d_1,d_2)$ over reduced Farey fractions $a/q$ ($2\le q\le D$) with spectral weight $4\sin^2(\pi a/q)$ and evaluated the $q=2,3$ fibers via $H(e)$.
+
+Here we unify these three threads to answer four foundational questions for smoothed sieve estimation on Legendre intervals:
+\begin{enumerate}
+ \item How does the Farey Fourier amplitude $\frac{1}{qm}\widehat{f}_{qm}(ma)$ factor at \emph{every} denominator $q\ge 2$, and why do all odd-cofactor modes vanish identically whenever $4\mid q$?
+ \item Which block smoothing kernel $w=(w_0,\dots,w_{K-1})$ minimizes periodic discrepancy variance, can linear smoothing ever cancel the modulus class-number term $\Hsum(d)$, and what happens on finite windows $n\in[N,2N)$ when $d$ grows past the block span $KN$?
+ \item Why does the principal Jordan-totient kernel $\Sigma_D^{\mathrm{prin}}(d_1,d_2)=(\gcd(d_1,d_2)^2-1)/(6d_1d_2)$ track the exact Möbius variance to within $1\%$ even though retaining only the $e=1$ mode misses $14.8\%$ of the energy?
+ \item How can lower-bound sieve weights $\lambda\in\mathcal{L}_{\mathrm{low}}(P,D)$ be optimized globally for block-smoothed Farey signal-to-noise ratio (SNR), and what structural barriers emerge at the Super-Legendre scale $D\sim N^2$?
+\end{enumerate}
+
+\begin{keyresult}[Epistemic Standard and Headline Contributions]
+Every claim in this paper is strictly classified into one of four epistemic tiers (Table~\ref{tab:epistemic}):
+\begin{itemize}
+ \item \textbf{Tier~I-L (Lean~4 Machine-Verified):} All-denominator CRT factorization, real-valuedness, $4\mid q$ vanishing, and Farey deconvolution (Theorem~\ref{thm:all-denom}, Corollary~\ref{cor:deconv}); Abel summation, smoothed window-variance form, indestructible additive $4S_0^2\Hsum(d)/d^2$ component, and full cumulant expansion in terms of the residue sum $\alpha(d,k)$ (\leanname{lagAlpha}; Theorem~\ref{thm:smoothed-var}, with Hurwitz class-number identification of $c_1(d,k)$ supplied by Breakthrough~14's manuscript proof); discrete Epanechnikov global strict optimality for $\frac{1}{12}\|\Delta w\|_2^2$ and Regime-III Boxcar strict optimality for $\|w\|_2^2$, $6/5$ inversion ratio, and pointwise multiple exclusivity (Theorems~\ref{thm:epan} and~\ref{thm:kernel-inversion}); Jordan-totient $J_2$ identities and $\Sigma_D^{\mathrm{prin}}$ sum-of-squares PSD (Theorem~\ref{thm:prin-gram}(a)); and the exact Charnes--Cooper convex-QP bijection on positive-variance sieves with automatic $x_0\ge\prod_{p\mid P}(1-1/p)^{-1}$ (strictly $>1$ for $P\ge 2$; Theorem~\ref{thm:charnes-cooper}).
+ \item \textbf{Tier~I-M (Unconditionally Proved in Manuscript):} Primitive-character prefix-sum variance $\Var(S_m)=J_2(m)/(12m)$ and time-domain Parseval law (Theorem~\ref{thm:prefix-var}); deterministic 2-term finite-window Regime-III asymptotic (Theorem~\ref{thm:kernel-inversion}(b)); exact analytic Möbius limit $c_\mu^{\mathrm{prin}}\approx 0.055187$ without PNT and exact Selberg $\Lambda^2$ $3^\omega$ factorization (Theorem~\ref{thm:prin-gram}(b)--(c)).
+ \item \textbf{Tier~II (Conditional Analytic Bridges):} Euler-product Gauss-sum energy siphoning and asymptotic covariance conservation under \textbf{(H-Eq)} (Bridge~\ref{bridge:siphoning}); Chebyshev finite-window transfer and two-stage Regime~I$\to$III sieve barrier (Bridge~\ref{bridge:transfer}).
+ \item \textbf{Tier~III (Empirical Discoveries \& Conjectures):} Three-regime Super-Legendre Möbius phase diagram and $D_{\mathrm{cross}}\approx 3.8KN$ crossover (Conjecture~\ref{conj:mobius-phase}); Selberg $\Lambda^2$ scaling $z^2/(\log z)^3$ and $-0.84$ prime-composite residual anti-correlation (Conjecture~\ref{conj:selberg}); and block-optimal Gram-QP spectral notching ($5.1\times$ lower density-normalized variance $\Var/G^2$, Section~\ref{sec:qp-discovery}).
+\end{itemize}
+\end{keyresult}
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Result & Core Mathematical Statement & Status & Verification \\
+\midrule
+Thm~\ref{thm:all-denom} & All-denom.\ factorization, $\Phi_{q,a}(e)\in\R$, $4\mid q$ vanish & \textbf{Proved (Lean~4)} & 217 triples, $<2\cdot 10^{-16}$ \\
+Thm~\ref{thm:prefix-var} & $\Var(S_m)=J_2(m)/(12m)$ \& Parseval $E_q(mq)$ & \textbf{Proved (Ms.)} & 43/43 exact $\Q$; $<10^{-16}$ \\
+Thm~\ref{thm:smoothed-var} & Smoothed $\Var_w(d)$ \& additive $4S_0^2\Hsum/d^2$ term & \textbf{Proved (Lean~4)} & 269 exact $\Q$ checks \\
+Thm~\ref{thm:epan} & Discrete Epanechnikov unique min of $\frac{1}{12}\|\Delta w\|_2^2$ & \textbf{Proved (Lean~4)} & Exact $\Q$ ($K\le 20$) \\
+Thm~\ref{thm:kernel-inversion} & Regime~I$\to$III Kernel Inversion (Epan$\to$Box, $6/5$) & \textbf{Lean~4 + Ms.} & $<1.2\%$ 2-term match \\
+Thm~\ref{thm:prin-gram} & $\Sigma_D^{\mathrm{prin}}$ PSD, $c_\mu^{\mathrm{prin}}\approx 0.055187$, Selberg $3^\omega$ & \textbf{Lean~4 + Ms.} & 444/444 exact $\Q$ \\
+Thm~\ref{thm:charnes-cooper} & Charnes--Cooper QP bijection \& $x_0\ge\prod(1-p^{-1})^{-1}$ & \textbf{Proved (Lean~4)} & Exact $\Q$ + CLARABEL \\
+Bridge~\ref{bridge:siphoning} & Euler-product energy siphoning \& $\Cov_0$ conserv. & Conditional \textbf{(H-Eq)} & $q=10^5$, err $3.5\cdot 10^{-4}$ \\
+Bridge~\ref{bridge:transfer} & Finite-window transfer \& $D\sim 3.8KN$ barrier & Conditional & $N=2000$, RMS $0.992$ \\
+Conj~\ref{conj:mobius-phase} & 3-regime Möbius phase diagram, $D_{\mathrm{cross}}\approx 3.8KN$ & Empirical Conj. & 9 $(N,K)$ pairs, $D\le 4N^2$ \\
+Conj~\ref{conj:selberg} & Selberg $z^2/\log^3 z$ \& $\Corr(\widetilde{\pi},\widetilde{C}_{\mathrm{Sel}})\approx -0.84$ & Empirical Conj. & $z\le 800$, $N\le 8000$ \\
+Sec~\ref{sec:qp-discovery} & \texttt{QP-Epan30} spectral notching ($5.1\times$ $\Var/G^2$ drop) & Empirical Disc. & $P(13),P(17),P(19)$ \\
+\bottomrule
+\end{tabular}
+\caption{Epistemic ledger separating Lean~4 machine-verified theorems, unconditionally proved analytic manuscript theorems, conditional reductions, and empirical discoveries.}\label{tab:epistemic}
+\end{table}
+
+%======================================================================
+\section{All-denominator Dirichlet factorization and universal \texorpdfstring{$4\mid q$}{4 | q} vanishing}\label{sec:all-denom}
+
+Write $\widehat{f}_d(\xi)=\sum_{n=0}^{d-1}f_d(n)e^{-2\pi i\xi n/d}$ and define the normalized quadratic-residue Fourier coefficient $F_d(\xi)=\frac{1}{d}\widehat{f}_d(\xi)$. In Breakthrough~15~\cite{paper15}, the periodic sieve Gram form diagonalized as
+\[
+ \sum_{1\le d_1,d_2\le D}\lambda_{d_1}\lambda_{d_2}\Cov_0(d_1,d_2)
+ =\sum_{q=2}^{D}\sum_{\substack{1\le a<q\\(a,q)=1}}
+  4\sin^2\!\left(\frac{\pi a}{q}\right)
+  \left|\sum_{\substack{d\le D\\ q\mid d}}\lambda_d F_d\!\left(\frac{d}{q}a\right)\right|^2.
+\]
+For $q\ge 2$, $\gcd(a,q)=1$, and odd squarefree $e\ge 1$ coprime to $q$, define the \emph{Farey-character mode factor} $\Phi_{q,a}(e)$ by $\Phi_{q,a}(1)=F_q(a)$ and, for $e>1$,
+\[
+ \Phi_{q,a}(e)
+ :=\frac{\chi_e(q)}{q}\sum_{u=0}^{q-1}e^{-2\pi i au/q}\sum_{j=0}^{c_{q,e}(u)-1}\chi_e(j),
+ \qquad
+ c_{q,e}(u):=\bigl(q^{-1}(u^2\bmod q)\bigr)\bmod e\in\{0,\dots,e-1\}.
+\]
+
+\begin{theorem}[All-denominator factorization and $4\mid q$ vanishing]\label{thm:all-denom}
+Let $q\ge 2$ and $\gcd(a,q)=1$.
+\begin{enumerate}
+ \item[\textup{(a)}] \emph{All-denominator Dirichlet factorization.} For every squarefree $m\ge 1$ with $\gcd(q,m)=1$, write $m=2^v m_{\mathrm{odd}}$ ($v\in\{0,1\}$, $m_{\mathrm{odd}}$ odd squarefree). Then
+ \[
+  F_{qm}(ma)
+  =\frac{1}{qm}\widehat{f}_{qm}(ma)
+  =\frac{1}{m}\sum_{e\mid m_{\mathrm{odd}}}\Phi_{q,a}(e),
+ \]
+ and $\Phi_{q,a}(e)\in\R$ for every $(q,a,e)$.
+ \item[\textup{(b)}] \emph{Universal $4\mid q$ odd-cofactor vanishing.} Whenever $4\mid q$, $\gcd(a,q)=1$, and $m\ge 1$ is \emph{any} odd integer (not necessarily squarefree), $F_{qm}(ma)=0$. Moreover, $\Phi_{q,a}(e)=0$ identically for every $e\ge 1$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\textbf{(a)} Parametrizing $n=u+qt$ ($0\le u<q$, $0\le t<m$) gives $e^{-2\pi i(ma)(u+qt)/(qm)}=e^{-2\pi i au/q}$, yielding the fiber reduction
+\[
+ F_{qm}(ma)=\frac{1}{q}\sum_{u=0}^{q-1}(P_{q,m}f_{qm})(u)\,e^{-2\pi i au/q},
+ \qquad (P_{q,m}f_{qm})(u):=\frac{1}{m}\sum_{t=0}^{m-1}f_{qm}(u+qt).
+\]
+Assume first that $m$ is odd squarefree. Since $q\ge 2$ and $\gcd(a,q)=1$, $\sum_{u=0}^{q-1}e^{-2\pi i au/q}=0$, so we may subtract the constant $(P_{q,m}f_{qm})(0)$ inside the sum. By Breakthrough~15's subinterval projection theorem~\cite{paper15}, with $x=u^2\bmod q$ and $c=(q^{-1}x)\bmod m$,
+\[
+ (P_{q,m}f_{qm})(u)-(P_{q,m}f_{qm})(0)
+ =\frac{x}{qm}+\frac{1}{m}\sum_{\substack{e\mid m\\ e>1}}\chi_e(q)\sum_{j=0}^{c-1}\chi_e(j).
+\]
+For every odd squarefree divisor $e>1$ of $m$, $\chi_e$ is a non-principal character modulo $e$, so $\sum_{j=0}^{e-1}\chi_e(j)=0$. Reducing the upper cutoff $c$ modulo $e$ deletes full zero-sum periods and replaces $c$ by $c\bmod e=c_{q,e}(u)$. Multiplying by $\frac{1}{q}e^{-2\pi i au/q}$, summing over $u$, and exchanging the finite sums over $u$ and $e$ gives $\frac{1}{m}\Phi_{q,a}(1)+\frac{1}{m}\sum_{e\mid m,\,e>1}\Phi_{q,a}(e)$.
+
+If $m=2m_{\mathrm{odd}}$ is even squarefree, then $\gcd(q,m)=1$ forces $q$ odd, so $d=qm_{\mathrm{odd}}$ is odd. By the dyadic identity $f_{2d}(n)+f_{2d}(n+d)=f_d(n)+\frac{1}{2}$~\cite{paper15}, pairing $n$ and $n+d$ inside $\widehat{f}_{2d}(2m_{\mathrm{odd}}a)$ (since the exponential phase has period $d$) cancels the constant $\frac{1}{2}$ against $\sum_{n<d}e^{-2\pi i m_{\mathrm{odd}}an/d}=0$ and gives $F_{2d}(2m_{\mathrm{odd}}a)=\frac{1}{2}F_d(m_{\mathrm{odd}}a)$, reducing immediately to the odd case.
+
+For real-valuedness, $u\mapsto q-u$ on $1\le u<q$ preserves $u^2\bmod q$ (hence both $f_q(u)$ and $c_{q,e}(u)$) while conjugating $e^{-2\pi i au/q}$, and $u=0$ has real phase $1$.
+
+\textbf{(b)} Let $4\mid q$, $\gcd(a,q)=1$, and $m$ be odd. Then $4\mid d:=qm$, so $d/2$ is even and $(n+d/2)^2=n^2+dn+(d/2)^2\equiv n^2\pmod d$. Thus $f_d(n+d/2)=f_d(n)$. Meanwhile $\gcd(a,q)=1$ with $2\mid q$ forces $a$ odd, hence $\xi:=ma$ is odd and $e^{-2\pi i\xi(d/2)/d}=e^{-\pi i\xi}=-1$. Pairing $n$ with $n+d/2$ cancels $\widehat{f}_d(ma)$ termwise. Identically, pairing $u$ with $u+q/2$ preserves $u^2\bmod q$ while negating $e^{-2\pi i au/q}$, killing $\Phi_{q,a}(e)$ for every $e\ge 1$.
+\end{proof}
+
+\begin{corollary}[Farey Dirichlet deconvolution]\label{cor:deconv}
+For every squarefree $q\ge 2$, $\gcd(a,q)=1$, cutoff $D\ge 1$, and real weights $\lambda_d$,
+\[
+ \sum_{\substack{1\le d\le D\\ q\mid d,\;\mu(d)^2=1}}\lambda_d F_d\!\left(\frac{d}{q}a\right)
+ =\sum_{\substack{1\le e\le D/q\\ e\text{ odd sqf.},\,(e,q)=1}}\frac{\Phi_{q,a}(e)}{e}
+  \sum_{\substack{1\le r\le D/(qe)\\ \mu(r)^2=1,\,(r,qe)=1}}\frac{\lambda_{qer}}{r}.
+\]
+\end{corollary}
+\begin{proof}
+Writing $d=qm$ with $m\le D/q$ squarefree and $\gcd(q,m)=1$, substituting \Cref{thm:all-denom}(a), and reindexing pairs $(m,e)$ ($e\mid m$ odd) via $(e,r)=(e,m/e)$ yields the identity directly.
+\end{proof}
+
+\begin{intuitionbox}[Why $4\mid q$ annihilates the entire odd-cofactor fiber]
+Modulus $q$ with $4\mid q$ carries a hidden half-period symmetry of quadratic residues: adding $q/2$ shifts $u^2$ by $qu+(q/2)^2\equiv 0\pmod q$. Because any reduced frequency $a/q$ has odd numerator $a$, its Fourier character $e(-au/q)$ flips sign under $u\mapsto u+q/2$. Thus $q$-even symmetry meets $a$-odd antisymmetry, forcing every single odd-cofactor Farey fiber above $4\mid q$ to vanish identically. Breakthrough~15's $q=2$ fiber is recovered as the $q=2$ case of Corollary~\ref{cor:deconv}; for $q=5$, reflection splits $\Phi_{5,a}(e)$ cleanly into $-\frac{\chi_e(5)}{5}S_e(c_{5,e}(1))\in\frac{1}{5}\Z$ (independent of $a$) for $e\equiv 3\pmod 4$ and $\frac{\chi_e(5)\chi_5(a)}{\sqrt{5}}S_e(c_{5,e}(1))\in\frac{1}{\sqrt{5}}\Z$ for $e\equiv 1\pmod 4$.
+\end{intuitionbox}
+
+%======================================================================
+\section{Primitive-character prefix-sum variance and Parseval energy law}\label{sec:prefix-var}
+
+In \Cref{thm:all-denom}(a), the arithmetic modes $\Phi_{q,a}(e)$ ($e>1$) are built from character prefix sums $S_e(c):=\sum_{j=0}^{c-1}\chi_e(j)$ ($S_e(0)=0$). Computing the spectral energy carried by these modes leads to a remarkably clean exact rational identity. Recall Jordan's second totient $J_2(n)=n^2\prod_{p\mid n}(1-p^{-2})$.
+
+\begin{theorem}[Prefix-sum variance and sub-denominator Parseval law]\label{thm:prefix-var}
+\leavevmode
+\begin{enumerate}
+ \item[\textup{(a)}] For every odd squarefree integer $m>1$,
+ \[
+  \Var_{c\in\Z/m\Z}(S_m)
+  :=\frac{1}{m}\sum_{c=0}^{m-1}S_m(c)^2-\left(\frac{1}{m}\sum_{c=0}^{m-1}S_m(c)\right)^2
+  =\frac{J_2(m)}{12m}.
+ \]
+ \item[\textup{(b)}] Let $q$ be prime and $m\ge 2$ be odd squarefree with $\gcd(q,m)=1$. Then the spectral energy of $r_{mq}$ concentrated at Farey denominator $q$ satisfies the exact time-domain Parseval law
+ \begin{align*}
+  E_q(mq)
+  &:=\sum_{a=1}^{q-1}4\sin^2\!\left(\frac{\pi a}{q}\right)\bigl|F_{mq}(ma)\bigr|^2 \\
+  &=\frac{1}{m^2q}\sum_{u=0}^{q-1}\left(r_q(u)+\sum_{\substack{e\mid m\\ e>1}}\chi_e(q)\bigl(S_e(c_{q,e}(u))-S_e(c_{q,e}(u+1))\bigr)\right)^2,
+ \end{align*}
+ with $c_{q,e}(q):=c_{q,e}(0)=0$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\textbf{(a)} Because $m>1$ is odd squarefree, $\chi_m=\prod_{p\mid m}\chi_p$ is a primitive real Dirichlet character of conductor $m$, so $S_m(m)=S_m(0)=0$ and the forward difference on $\Z/m\Z$ is $S_m(c+1)-S_m(c)=\chi_m(c)$. Taking the DFT $\widehat{S}_m(k)=\sum_{c=0}^{m-1}S_m(c)e^{-2\pi ikc/m}$ for $1\le k<m$ gives
+\[
+ (e^{2\pi ik/m}-1)\widehat{S}_m(k)=\sum_{c=0}^{m-1}\chi_m(c)e^{-2\pi ikc/m}=\tau(\chi_m,-k).
+\]
+By Gauss-sum factorization for primitive characters~\cite{davenport}, $\tau(\chi_m,-k)=\chi_m(-k)\tau(\chi_m)$ with $|\tau(\chi_m)|^2=m$, so $|\widehat{S}_m(k)|^2=m\,\one_{\gcd(k,m)=1}/(4\sin^2(\pi k/m))$. Parseval's identity on $\Z/m\Z$ yields
+\[
+ \Var_{c\in\Z/m\Z}(S_m)
+ =\frac{1}{m^2}\sum_{k=1}^{m-1}|\widehat{S}_m(k)|^2
+ =\frac{1}{m}\sum_{\substack{1\le k<m\\(k,m)=1}}\frac{1}{4\sin^2(\pi k/m)}.
+\]
+Applying Parseval to the sawtooth $g(x)=x/n-(n-1)/(2n)$ on $\Z/n\Z$ gives the elementary identity $\sum_{k=1}^{n-1}(4\sin^2(\pi k/n))^{-1}=(n^2-1)/12$. Möbius inversion then isolates $\gcd(k,m)=1$:
+\[
+ \sum_{\substack{1\le k<m\\(k,m)=1}}\frac{1}{4\sin^2(\pi k/m)}
+ =\sum_{d\mid m}\mu(d)\frac{(m/d)^2-1}{12}
+ =\frac{1}{12}\sum_{d\mid m}\mu(d)\left(\frac{m}{d}\right)^2
+ =\frac{J_2(m)}{12},
+\]
+since $m>1\implies\sum_{d\mid m}\mu(d)=0$. Dividing by $m$ completes the proof.
+
+\textbf{(b)} Define $g(u):=\frac{1}{m}\bigl(f_q(u)+\sum_{e\mid m,\,e>1}\chi_e(q)S_e(c_{q,e}(u))\bigr)$ on $\Z/q\Z$. By \Cref{thm:all-denom}(a), for every $1\le a<q$ we have $F_{mq}(ma)=\frac{1}{q}\widehat{g}(a)$. The backward difference $(\Delta^-g)(u):=g(u)-g(u+1)$ has DFT $(1-e^{2\pi ia/q})\widehat{g}(a)$, whose squared modulus equals $4\sin^2(\pi a/q)|\widehat{g}(a)|^2$ (and vanishes at $a=0$). Since $q$ is prime, every $1\le a<q$ is coprime to $q$, so Parseval's identity on $\Z/q\Z$ gives $E_q(mq)=\frac{1}{q}\sum_{u=0}^{q-1}(\Delta^-g(u))^2$.
+\end{proof}
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\begin{tabular}{@{}rrrrrrrrrr@{}}
+\toprule
+$m$ & $3$ & $5$ & $7$ & $11$ & $15$ & $21$ & $35$ & $77$ & $105$ \\
+\midrule
+$J_2(m)$ & $8$ & $24$ & $48$ & $120$ & $192$ & $384$ & $1152$ & $5760$ & $9216$ \\
+$\Var(S_m)=\frac{J_2(m)}{12m}$ & $\frac{2}{9}$ & $\frac{2}{5}$ & $\frac{4}{7}$ & $\frac{10}{11}$ & $\frac{16}{15}$ & $\frac{32}{21}$ & $\frac{96}{35}$ & $\frac{480}{77}$ & $\frac{256}{35}$ \\
+\bottomrule
+\end{tabular}
+\caption{Selected exact rational values verified by \texttt{scripts/verify\_19\_farey\_kernel\_sieve.py} across all $43/43$ odd squarefree $1<m\le 105$ with zero mismatches, alongside $E_q(mq)$ Parseval agreement to $5.55\times 10^{-17}$.}\label{tab:prefix-var}
+\end{table}
+
+%======================================================================
+\section{Universal smoothed block variance, indestructible class-number floor, and Epanechnikov optimality}\label{sec:smoothed-var}
+
+Let $K\ge 1$ and $w=(w_0,\dots,w_{K-1})\in\R^K$ be an arbitrary block smoothing kernel. Define its boundary difference vector $\delta=(\delta_0,\dots,\delta_K)\in\R^{K+1}$ by $\delta_0=w_0$, $\delta_j=w_j-w_{j-1}$ ($1\le j<K$), $\delta_K=-w_{K-1}$, and its discrete moments
+\[
+ S_0=\sum_{j=0}^{K-1}w_j,\qquad
+ M_1=\sum_{j=0}^{K-1}jw_j,\qquad
+ M_2=\sum_{j=0}^{K-1}j^2w_j.
+\]
+Set $R_w(d,n):=\sum_{j=0}^{K-1}w_j r_d(n+j)$ and $\Var_w(d):=\frac{1}{d}\sum_{n=0}^{d-1}R_w(d,n)^2$.
+
+\begin{theorem}[Universal smoothed block variance and indestructible additive class-number component]\label{thm:smoothed-var}
+For every $K\ge 1$, every $w\in\R^K$, and every $d\ge 1$, Abel summation yields $R_w(d,n)=\sum_{i=0}^K\delta_i f_d(n+i)$ and
+\begin{equation}\label{eq:var-window-form}
+ \Var_w(d)=-\frac{1}{2}\sum_{i=0}^{K}\sum_{j=0}^{K}\delta_i\delta_j W_{|i-j|}(d).
+\end{equation}
+Furthermore, let $d\ge 3$ be odd squarefree with $\gcd(d,K!)=1$.
+\begin{enumerate}
+ \item[\textup{(a)}] \emph{Indestructible additive class-number component.} Whenever $d>2K^2$,
+ \[
+  \Var_w(d)-\frac{4S_0^2}{d^2}\Hsum(d)
+  =\frac{\|\delta\|_2^2(d^2-1)}{12d^2}-\frac{2S_0^2(d-1)}{d^2}
+   -\frac{1}{d^2}\sum_{0\le i\neq j\le K}\delta_i\delta_j T_{|i-j|}(d),
+ \]
+ where $T_k(d)=\sum_{n<d,\,(2kn+k^2)\bmod d<(2k^2)\bmod d}(n^2\bmod d)$ is independent of $\Hsum(d)$. In particular, every normalized kernel ($S_0=1$) carries the exact same additive modulus class-number term $+\frac{4}{d^2}\Hsum(d)$ (which cancels in $\Var_{w_1}(d)-\Var_{w_2}(d)$; note that the class-number-free remainder on the right-hand side can be negative at small $d$, so $+\frac{4S_0^2}{d^2}\Hsum(d)$ is an invariant additive component rather than a standalone lower bound on $\Var_w(d)$), while every zero-sum differencing kernel ($S_0=0$) cancels $\Hsum(d)$ identically.
+ \item[\textup{(b)}] \emph{Exact cumulant expansion.} Whenever $d>(K^2-1)^2$,
+ \[
+  \Var_w(d)=\frac{\|\delta\|_2^2}{12}
+   -\frac{1}{2d}\sum_{0\le i\neq j\le K}\delta_i\delta_j c_1(d,|i-j|)
+   +\frac{1}{d^2}\left(\frac{7}{3}S_0^2+4(S_0M_2-M_1^2)+4S_0^2\Hsum(d)\right),
+ \]
+ where $c_1(d,k)=2\alpha(d,k)-2k^2$ is the residue-sum slope proved in Lean~4, identified in Breakthrough~14's manuscript proof with $-k+\sum_{s\mid 2k\text{ sqf.},\,4k^2/s\equiv 0,3(4)}\leg{-s}{d}\Hhurw(4k^2/s)$~\cite{paper14}. For normalized nonnegative kernels $w$, $S_0M_2-M_1^2=\Var_w(J)$ is the discrete index variance (scaling as $+\Theta(K^2)$ for spread-out smoothing profiles such as Boxcar, Triangle, or Epanechnikov, and vanishing for a point mass).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Summation by parts gives $\sum_{j=0}^{K-1}w_j(f_d(n+j)-f_d(n+j+1))=\sum_{i=0}^K\delta_i f_d(n+i)$ with $D_0:=\sum_{i=0}^K\delta_i=0$. Expanding $2f_d(n+i)f_d(n+j)=f_d(n+i)^2+f_d(n+j)^2-(f_d(n+i)-f_d(n+j))^2$, summing over $n<d$ using $d$-periodicity, and dropping the zero sums $\sum_i\delta_i=\sum_j\delta_j=0$ yields~\eqref{eq:var-window-form}.
+
+For any function $g:\N\to\R$, Abel summation gives $\sum_{i=0}^K\delta_i g(i)=\sum_{j=0}^{K-1}w_j(g(j)-g(j+1))$. Evaluating on $g(i)=1,i,i^2,i^3$ yields $D_0=0$, $D_1=-S_0$, $D_2=-2M_1-S_0$, and $D_3=-3M_2-3M_1-S_0$, from which three quadratic moment identities follow immediately:
+\[
+ -\frac{1}{2}\sum_{i\neq j}\delta_i\delta_j=\frac{1}{2}\|\delta\|_2^2,\qquad
+ -\frac{1}{2}\sum_{i,j}\delta_i\delta_j(i-j)^2=S_0^2,\qquad
+ -\frac{1}{2}\sum_{i,j}\delta_i\delta_j(i-j)^4=12(S_0M_2-M_1^2)+S_0^2.
+\]
+For every $i\neq j$, the lag $k=|i-j|\in\{1,\dots,K\}$ satisfies $\gcd(k,d)=1$ (since $k\mid K!$). Under $d>2K^2$, every $k\le K$ satisfies $2k^2<d$, so Breakthrough~14's universal window-variance identity gives $W_k(d)=\frac{d^2-1}{6d^2}-\frac{2k^2(d-1)}{d^2}+\frac{2T_k(d)}{d^2}+\frac{4k^2}{d^2}\Hsum(d)$ while $W_0(d)=0$; substituting into~\eqref{eq:var-window-form} and applying the first two moment identities proves~(a). Under $d>(K^2-1)^2$, Breakthrough~14's general-lag law gives $W_k(d)=\frac{1}{6}+\frac{c_1(d,k)}{d}+\frac{k^4+6k^2}{3d^2}+\frac{4k^2}{d^2}\Hsum(d)$ for $1\le k\le K$; substituting all three moment identities yields~(b).
+\end{proof}
+
+\begin{theorem}[Discrete Epanechnikov global strict optimality]\label{thm:epan}
+For every $K\ge 1$, define the discrete Epanechnikov (parabolic) kernel
+\[
+ w_j^*:=\frac{6(j+1)(K-j)}{K(K+1)(K+2)}\qquad (0\le j\le K-1).
+\]
+Then $\sum_{j=0}^{K-1}w_j^*=1$, and for \emph{every} normalized kernel $w\in\R^K$ ($\sum_{j=0}^{K-1}w_j=1$) we have the exact completing-the-square identity
+\begin{equation}\label{eq:epan-square}
+ \frac{\|\Delta w\|_2^2}{12}
+ =\frac{1}{K(K+1)(K+2)}+\frac{\|\Delta(w-w^*)\|_2^2}{12}.
+\end{equation}
+Consequently, $\frac{1}{12}\|\Delta w\|_2^2\ge\frac{1}{K(K+1)(K+2)}$, with equality \emph{if and only if} $w=w^*$. Compared with the uniform Boxcar kernel $w^{\mathrm{Box}}_j=1/K$ ($\frac{1}{12}\|\Delta w^{\mathrm{Box}}\|_2^2=\frac{1}{6K^2}$), Epanechnikov reduces leading periodic variance by the exact factor $(K+1)(K+2)/(6K)\sim K/6$, and beats Fej\'er's triangular kernel ($\sim\frac{4}{3K^3}$) by $4/3\times$.
+\end{theorem}
+
+\begin{proof}
+With $a_{-1}=a_K=0$, discrete Green's identity gives $\sum_{i=0}^K(\Delta a)_i(\Delta b)_i=\sum_{j=0}^{K-1}b_j(2a_j-a_{j-1}-a_{j+1})$. For $u_j=(j+1)(K-j)$, we have $u_{-1}=u_K=0$ and $2u_j-u_{j-1}-u_{j+1}=2$ for all $0\le j<K$. Since $\sum_{j=0}^{K-1}u_j=\frac{1}{6}K(K+1)(K+2)$, we obtain $\sum_{j=0}^{K-1}w_j^*=1$ and $2w_j^*-w_{j-1}^*-w_{j+1}^*=\frac{12}{K(K+1)(K+2)}$ identically. Writing $h=w-w^*$ ($\sum h_j=0$), Green's identity gives $\langle\Delta w^*,\Delta h\rangle=\frac{12}{K(K+1)(K+2)}\sum_j h_j=0$ and $\|\Delta w^*\|_2^2=\frac{12}{K(K+1)(K+2)}\sum_j w_j^*=\frac{12}{K(K+1)(K+2)}$. Expanding $\|\Delta(w^*+h)\|_2^2=\|\Delta w^*\|_2^2+\|\Delta h\|_2^2$ gives~\eqref{eq:epan-square}. Finally, $\|\Delta h\|_2^2=0\iff h_0=0$ and $h_{j+1}=h_j$ for all $j\iff h=0\iff w=w^*$.
+\end{proof}
+
+%======================================================================
+\section{Deterministic single-modulus kernel inversion across Regimes I--III}\label{sec:kernel-inversion}
+
+\Cref{thm:epan} minimizes the leading periodic boundary-energy term $\frac{1}{12}\|\Delta w\|_2^2$ (as $N\to\infty$ and large $d$). On a finite dyadic Legendre window $n\in[N,2N)$, however, any sieve reaching $D\gtrsim KN$ enters a sparse single-wraparound regime in which telescoping breaks down completely and the leading-term optimal kernel \emph{inverts}.
+
+\begin{theorem}[Deterministic single-modulus kernel inversion]\label{thm:kernel-inversion}
+Fix $K\ge 1$ and any normalized nonnegative kernel $w\in\R_{\ge 0}^K$ ($\sum_{j=0}^{K-1}w_j=1$). Define the finite-window mean square $V_{\mathrm{emp}}(w;d,N):=\frac{1}{N}\sum_{n=N}^{2N-1}R_w(d,n)^2$.
+\begin{enumerate}
+ \item[\textup{(a)}] \emph{Regime~I (Periodic / Hyperuniform, fixed odd sqf.\ $d>(K^2-1)^2$ coprime to $K!$, $N\to\infty$).}
+ \[
+  \lim_{N\to\infty}V_{\mathrm{emp}}(w;d,N)=\Var_w(d)=\frac{\|\Delta w\|_2^2}{12}+O_K\!\left(\frac{1}{d}\right),
+ \]
+ uniquely minimized at leading order by discrete Epanechnikov ($\frac{1}{K(K+1)(K+2)}$).
+ \item[\textup{(b)}] \emph{Regime~III (Sparse / Diffusive, $d\ge K(4N+K-2)$).} For every $N\ge 1$, every $K\ge 1$, and every modulus $d\ge K(4N+K-2)$, every $n\in[N,2N-1]$ satisfies the exact pointwise multiple-exclusivity identity
+ \begin{equation}\label{eq:regimeIII-excl}
+  \left(\sum_{j=0}^{K-1}w_j M_d(n+j)\right)^2=\sum_{j=0}^{K-1}w_j^2 M_d(n+j),
+ \end{equation}
+ and the deterministic finite-window mean square satisfies
+ \[
+  V_{\mathrm{emp}}(w;d,N)=\frac{3N}{d}\|w\|_2^2-\frac{28N^2}{3d^2}
+   +O\!\left(\frac{K\|w\|_2^2+1}{d}+\frac{\|w\|_2^2}{N}+\frac{KN+K^2}{d^2}\right)
+ \]
+ with an absolute implied constant. Throughout $KN\ll d\ll N^2$ ($N\gg K$), the leading term $\frac{3N}{d}\|w\|_2^2$ is \emph{uniquely minimized by Boxcar} ($\|w^{\mathrm{Box}}\|_2^2=1/K$), while Epanechnikov attains $\|w^*\|_2^2=\frac{6(K^2+2K+2)}{5K(K+1)(K+2)}$ and is strictly worse for all $K\ge 3$ by the exact ratio
+ \[
+  \frac{\|w^*\|_2^2}{\|w^{\mathrm{Box}}\|_2^2}
+  =\frac{6(K^2+2K+2)}{5(K+1)(K+2)}\xrightarrow{K\to\infty}\frac{6}{5}\quad(+20\%\text{ variance},\;+9.54\%\text{ RMS}).
+ \]
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Part~(a) follows from $d$-periodicity of $R_w(d,n)$ and \Cref{thm:smoothed-var,thm:epan}. For part~(b), for any $n\in[N,2N-1]$ the union of the $K$ pairwise disjoint half-open intervals $I_{n+j}^+$ ($0\le j<K$) is $(n^2,(n+K)^2]$, whose length is $K(2n+K)\le K(4N+K-2)\le d$. Hence at most one multiple of $d$ lies in $(n^2,(n+K)^2]$, so $M_d(n+j)\in\{0,1\}$ and $M_d(n+i)M_d(n+j)=0$ for $i\neq j$, proving~\eqref{eq:regimeIII-excl}.
+
+Writing $R_w(d,n)=\sum_{j=0}^{K-1}w_j M_d(n+j)-\mu_{w,d}(n)$ with $\mu_{w,d}(n)=\frac{2n+2M_1+1}{d}$, expanding $R_w(d,n)^2$ and averaging over $n=N,\dots,2N-1$ gives three terms:
+\begin{enumerate}
+ \item For each $j$, $\sum_{n=N}^{2N-1}M_d(n+j)$ counts multiples of $d$ in $((N+j)^2,(2N+j)^2]$, which equals $\frac{3N^2+2jN}{d}+O(1)$. Weighting by $w_j^2$ and dividing by $N$ gives $\frac{3N}{d}\|w\|_2^2+O\bigl(\frac{K\|w\|_2^2}{d}+\frac{\|w\|_2^2}{N}\bigr)$.
+ \item Setting $A_j(t):=\sum_{n=N}^{t}M_d(n+j)=\frac{(t+1+j)^2-(N+j)^2}{d}+O(1)$ and summing by parts against $\mu_{w,d}(n)$ (increment $2/d$) yields $\sum_{n=N}^{2N-1}\mu_{w,d}(n)M_d(n+j)=\frac{28N^3}{3d^2}+O\bigl(\frac{KN^2}{d^2}+\frac{N+K}{d}\bigr)$. Weighting by $-2w_j$ ($\sum w_j=1$, $w_j\ge 0$) and dividing by $N$ gives $-\frac{56N^2}{3d^2}+O\bigl(\frac{KN}{d^2}+\frac{1}{d}+\frac{K}{Nd}\bigr)$. Note that $\frac{K}{Nd}\le\frac{1}{d}$ for $K\le N$, while for $K>N$ the hypothesis $d\ge K^2$ and Cauchy--Schwarz $\|w\|_2^2\ge 1/K$ give $\frac{K}{Nd}\le\frac{1}{NK}\le\frac{\|w\|_2^2}{N}$.
+ \item Direct summation gives $\frac{1}{N}\sum_{n=N}^{2N-1}\mu_{w,d}(n)^2=\frac{28N^2}{3d^2}+O\bigl(\frac{KN+K^2}{d^2}\bigr)$.
+\end{enumerate}
+Summing (1)--(3) proves the asymptotic. Completing the square $\|w\|_2^2=\frac{1}{K}+\sum_j(w_j-1/K)^2$ gives strict Boxcar optimality, and Faulhaber summation gives $30\sum_{j=0}^{K-1}((j+1)(K-j))^2=K(K+1)(K+2)(K^2+2K+2)$, yielding the exact Epanechnikov norm and $6/5$ limit.
+\end{proof}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Latex,font=\small,scale=0.92,transform shape]
+  % Coordinate frame: x from 0 to 12.6 representing log_D scale; y from 0 to 4.4 representing RMS(Epan)/RMS(Box)
+  % Shaded regime bands
+  \fill[IntuitionBg] (0.0,0.0) rectangle (3.2,4.35);
+  \fill[SoftBg]      (3.2,0.0) rectangle (7.4,4.35);
+  \fill[LeanBg]      (7.4,0.0) rectangle (11.2,4.35);
+  \fill[NavyBlue!7]  (11.2,0.0) rectangle (12.6,4.35);
+
+  % Vertical regime dividers
+  \draw[dashed,MutedGray!80,line width=0.5pt] (3.2,0.0) -- (3.2,4.35);
+  \draw[dashed,WarmGold,line width=0.9pt]     (7.4,0.0) -- (7.4,4.35);
+  \draw[dashed,NavyBlue!70,line width=0.6pt]  (11.2,0.0) -- (11.2,4.35);
+
+  % Axes
+  \draw[->,thick,NavyBlue] (0.0,0.0) -- (12.9,0.0) node[right,font=\footnotesize] {$D$ (log scale)};
+  \draw[->,thick,NavyBlue] (0.0,0.0) -- (0.0,4.55) node[above,font=\footnotesize] {$\mathrm{RMS}(\mathrm{Epan}_K)/\mathrm{RMS}(\mathrm{Box}_K)$};
+
+  % Reference line y = 1 (placed at y = 2.60) and y = sqrt(6/5) = 1.0954 (placed at y = 3.25)
+  \draw[dotted,thick,MutedGray] (0.0,2.60) -- (12.6,2.60);
+  \node[left,font=\footnotesize,color=MutedGray] at (0.0,2.60) {$1.00$};
+  \draw[dotted,WarmGold!90!black] (7.4,3.25) -- (11.6,3.25);
+  \node[left,font=\footnotesize,color=WarmGold!85!black] at (0.0,3.25) {$\sqrt{6/5}$};
+  \node[left,font=\footnotesize,color=TealAccent] at (0.0,0.85) {$0.25$};
+
+  % X-axis ticks
+  \foreach \x/\lbl in {1.5/{$D\ll N$}, 3.2/{$D=N$}, 5.5/{$D\sim 16N$}, 7.4/{$D_{\mathrm{cross}}$}, 9.4/{$KN\ll D\ll N^2$}, 11.2/{$D=N^2$}, 12.5/{$4N^2$}}{
+    \draw[NavyBlue] (\x,0) -- (\x,-0.10);
+    \node[below,font=\scriptsize,color=NavyBlue] at (\x,-0.10) {\lbl};
+  }
+
+  % Curve of RMS(Epan)/RMS(Box) matching Table 1 (N=1000, K=30):
+  % (0.6, 0.60->1.70), (3.2, 0.41->1.22), (5.5, 0.25->0.85), (6.7, 0.42->1.25),
+  % crossing (7.4, 1.00->2.60), (8.2, 1.13->3.40), (10.0, 1.10->3.28), (11.2, 1.085->3.20), (12.5, 1.00->2.60)
+  \draw[very thick,NavyBlue,smooth]
+    plot coordinates {(0.4,1.72) (1.8,1.52) (3.2,1.22) (4.4,1.15) (5.5,0.85) (6.6,1.28) (7.4,2.60) (8.2,3.40) (9.6,3.28) (11.2,3.20) (12.5,2.60)};
+
+  % Highlight crossover dot
+  \fill[WarmGold!90!black] (7.4,2.60) circle (2.8pt);
+  \draw[<-,thick,WarmGold!85!black] (7.52,2.50) -- (8.35,1.80)
+    node[right,align=left,font=\scriptsize,fill=white,draw=WarmGold!70,rounded corners=2pt,inner sep=3pt]
+    {\textbf{Kernel Inversion Wall}\\$D_{\mathrm{cross}}\approx 3.8KN$};
+
+  % Highlight stopband dip
+  \fill[TealAccent] (5.5,0.85) circle (2.4pt);
+  \node[above,font=\scriptsize,color=TealAccent,align=center] at (5.5,1.02) {Stopband dip\\($4\times$ Epan win)};
+
+  % Regime top labels
+  \node[align=center,font=\scriptsize\bfseries,color=TealAccent] at (1.6,3.95)
+    {Regime I\\[-1pt]{\normalfont Hyperuniform}\\[-1pt]{\normalfont Epan wins ($\sqrt{6/K}$)}};
+  \node[align=center,font=\scriptsize\bfseries,color=NavyBlue] at (5.3,3.95)
+    {Regime II\\[-1pt]{\normalfont Mesoscopic stopband}\\[-1pt]{\normalfont Epan dominates}};
+  \node[align=center,font=\scriptsize\bfseries,color=WarmGold!85!black] at (9.3,3.95)
+    {Regime III\\[-1pt]{\normalfont Diffusive / Sparse}\\[-1pt]{\normalfont Boxcar wins ($\sqrt{6/5}$)}};
+  \node[align=center,font=\scriptsize\bfseries,color=NavyBlue!85!black] at (11.9,3.95)
+    {Super-\\[-1pt]Leg.};
+\end{tikzpicture}
+\caption{Three-regime Kernel Inversion phase diagram of $\mathrm{RMS}(\mathrm{Epan}_K)/\mathrm{RMS}(\mathrm{Box}_K)$ across sieve level $D$ (calibrated to \Cref{thm:kernel-inversion} and the $N=1000,K=30$ Möbius sweep in Table~\ref{tab:mobius-phase}). Below $D_{\mathrm{cross}}\approx 3.8KN$, endpoint telescoping and stopband attenuation give Epanechnikov up to a $4\times$ RMS advantage; beyond $D_{\mathrm{cross}}$ (with the single-modulus exclusivity threshold of \Cref{thm:kernel-inversion}(b) entered at $d\ge K(4N+K-2)=120{,}840$), diffusive single-hit noise replaces telescoping and flat Boxcar uniquely minimizes the leading single-modulus variance term $\frac{3N}{d}\|w\|_2^2$, beating Epanechnikov by $\sqrt{6/5}$ in RMS.}\label{fig:phase-diagram}
+\end{figure}
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\begin{tabular}{@{}rrrrrrr@{}}
+\toprule
+$K$ & $\frac{1}{12}\|\Delta w^*\|_2^2$ & $\frac{1}{12}\|\Delta w^{\mathrm{Box}}\|_2^2$ & Reg.~I $\frac{V_{\mathrm{Ep}}}{V_{\mathrm{Box}}}$ & Reg.~III $\frac{V_{\mathrm{Ep}}}{V_{\mathrm{Box}}}$ & Asympt.\ $\frac{6(K^2+2K+2)}{5(K+1)(K+2)}$ & Max 2-term err. \\
+\midrule
+$4$  & $0.008333$ & $0.010417$ & $0.7316$ & $1.0424$ & $1.0400$ & $0.15\%$ \\
+$8$  & $0.001389$ & $0.002604$ & $0.4139$ & $1.1063$ & $1.0933$ & $0.41\%$ \\
+$12$ & $0.000458$ & $0.001157$ & $0.3878$ & $1.1486$ & $1.1209$ & $0.65\%$ \\
+$20$ & $0.000108$ & $0.000417$ & $0.3919$ & $1.2160$ & $1.1481$ & $1.18\%$ \\
+\bottomrule
+\end{tabular}
+\caption{Exact replay from \texttt{scripts/verify\_19\_farey\_kernel\_sieve.py}: small-modulus periodic window ($d=251\ll N=2000$, which satisfies the strict cumulant cutoff $d>(K^2-1)^2$ of \Cref{thm:kernel-inversion}(a) at $K=4$ and already exhibits strong Epanechnikov dominance for $K=8,12,20$) vs.\ Regime~III ($d=200{,}003$, $N=1000$). At $K=20$, subtracting the shared second term $-\frac{28N^2}{3d^2}$ elevates the empirical ratio $1.2160$ slightly above the joint-regime ($KN\ll d\ll N^2$) leading-term ratio $1.1481$, matching the full 2-term prediction of \Cref{thm:kernel-inversion}(b) to $1.18\%$.}\label{tab:inversion}
+\end{table}
+
+%======================================================================
+\section{Principal Jordan-totient Gram kernel, Möbius limit, and Selberg \texorpdfstring{$\Lambda^2$}{Lambda-squared} factorization}\label{sec:prin-gram}
+
+Define the principal multiplicative Gram kernel $\Sigma_D^{\mathrm{prin}}(d_1,d_2):=\frac{\gcd(d_1,d_2)^2-1}{6d_1d_2}$ for $1\le d_1,d_2\le D$, and its quadratic form $\mathcal{V}_{\mathrm{prin}}(\lambda;D):=\sum_{1\le d_1,d_2\le D}\lambda_{d_1}\lambda_{d_2}\Sigma_D^{\mathrm{prin}}(d_1,d_2)$.
+
+\begin{theorem}[Jordan-totient Gram kernel, Möbius limit, and Selberg $3^\omega$ factorization]\label{thm:prin-gram}
+\leavevmode
+\begin{enumerate}
+ \item[\textup{(a)}] \emph{Spectral sum-of-squares and PSD.} $\Sigma_D^{\mathrm{prin}}(d_1,d_2)=0$ whenever $\gcd(d_1,d_2)=1$, $\Sigma_D^{\mathrm{prin}}(d,d)=\frac{1}{6}(1-d^{-2})$, and for every $D\ge 1$ and arbitrary weights $\lambda_1,\dots,\lambda_D\in\R$,
+ \[
+  \mathcal{V}_{\mathrm{prin}}(\lambda;D)
+  =\frac{1}{6}\sum_{k=2}^{D}J_2(k)\left(\sum_{\substack{1\le d\le D\\ k\mid d}}\frac{\lambda_d}{d}\right)^2\ge 0.
+ \]
+ \item[\textup{(b)}] \emph{Unconditional analytic limit for Möbius weights.} For $\lambda_d=\mu(d)$,
+ \begin{align*}
+  \lim_{D\to\infty}\frac{\mathcal{V}_{\mathrm{prin}}(\mu;D)}{D}
+  =c_\mu^{\mathrm{prin}}
+  :=\frac{C_0}{6}\sum_{M=1}^{\infty}\frac{1}{M(M+1)}
+    &\sum_{m_1,m_2\le M}\frac{\mu(m_1)\mu(m_2)}{m_1m_2} \\
+    &\times\prod_{p\mid\lcm(m_1,m_2)}\frac{p^3}{p^3+p^2-1}
+  \approx 0.055187,
+ \end{align*}
+ where $C_0=\prod_p(1-p^{-2}-p^{-3}+p^{-4})=\frac{6}{\pi^2}\prod_p\bigl(1-\frac{p^{-3}}{1+p^{-1}}\bigr)\approx 0.535896$. Relative to the diagonal sum $\frac{1}{6}\sum_{d\le D}\mu(d)^2(1-d^{-2})\sim D/\pi^2\approx 0.101321D$, off-diagonal covariance cancels $45.53\%$ of the variance ($c_\mu^{\mathrm{prin}}\pi^2\approx 0.54466$).
+ \item[\textup{(c)}] \emph{Exact Selberg $\Lambda^2$ $3^\omega$-factorization.} Let $\lambda_d^{\mathrm{Sel}}=\sum_{\lcm(a,b)=d}\beta_a\beta_b$ with $\beta_a$ supported on squarefree $a\le z$, and set $y_r:=\mu(r)\sum_{r\mid a\le z}\beta_a/a$. For every squarefree $k\ge 2$,
+ \[
+  \sum_{k\mid d}\frac{\lambda_d^{\mathrm{Sel}}}{d}
+  =\sum_{r\le z}\phi(r)\,\mu\!\left(\frac{k}{\gcd(k,r)}\right)
+   \sum_{uvw=k/\gcd(k,r)}y_{ruw}\,y_{rvw},
+ \]
+ where $(u,v,w)$ runs over all $3^{\omega(k/\gcd(k,r))}$ ordered pairwise-coprime factorizations of $k'=k/\gcd(k,r)$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\textbf{(a)} Partitioning $\{0,\dots,g-1\}^2$ by $d=\gcd(a,b,g)$ yields $\sum_{q\mid g}J_2(q)=g^2$ with $J_2(1)=1$, so $g^2-1=\sum_{q\mid g,\,q\ge 2}J_2(q)$. Applying this to $g=\gcd(d_1,d_2)$ and interchanging summation over $k$ and $(d_1,d_2)$ produces the exact sum of squares.
+
+\textbf{(b)} Writing $d=km$ with squarefree $k\ge 2$ and $\gcd(m,k)=1$ gives
+\[
+ \mathcal{V}_{\mathrm{prin}}(\mu;D)
+ =\frac{1}{6}\sum_{k=2}^{D}\mu(k)^2\frac{J_2(k)}{k^2}\left(\sum_{\substack{m\le D/k\\(m,k)=1}}\frac{\mu(m)}{m}\right)^2.
+\]
+For any fixed $M_0\ge 1$, the low-$k$ range $k\le D/M_0$ obeys $|\sum_{m\le D/k,(m,k)=1}\mu(m)/m|\le 1+\log(D/k)$, contributing at most $O\bigl(\frac{D}{M_0}(1+\log M_0)^2\bigr)$, which vanishes after dividing by $D$ as $M_0\to\infty$ (without requiring the Prime Number Theorem). On each hyperbolic shell $k\in(D/(M+1),D/M]$ ($1\le M\le M_0$), $\lfloor D/k\rfloor=M$ is constant. Expanding the square isolates $\sum_{k\le X}h_L(k)$ for $L=\lcm(m_1,m_2)$ and the multiplicative function $h_L(k)=\mu(k)^2(J_2(k)/k^2)\one_{\gcd(k,L)=1}$. Writing $h_L=1*g_L$ gives $\sum_{n=1}^\infty|g_L(n)|/n<\infty$ and elementary Dirichlet convolution yields $\sum_{k\le X}h_L(k)=X\cdot C_0\prod_{p\mid L}\frac{p^3}{p^3+p^2-1}+O_L(\sqrt{X})$. Differencing $X=D/M$ and $X=D/(M+1)$ supplies $\frac{D}{M(M+1)}$; letting $D\to\infty$ and then $M_0\to\infty$ proves~(b).
+
+\textbf{(c)} Expanding $\frac{1}{\lcm(a,b)}=\frac{\gcd(a,b)}{ab}=\frac{1}{ab}\sum_{r\mid a,\,r\mid b}\phi(r)$ gives
+\[
+ \sum_{k\mid d}\frac{\lambda_d^{\mathrm{Sel}}}{d}
+ =\sum_{r\le z}\phi(r)\sum_{\substack{r\mid a,\;r\mid b\\ k'\mid\lcm(a,b)}}\frac{\beta_a}{a}\frac{\beta_b}{b},
+ \qquad k':=\frac{k}{\gcd(k,r)},
+\]
+since $r\mid a,b$ implies $\gcd(k,r)\mid\lcm(a,b)$. Because $k'$ is squarefree and coprime to $r$, multiplying $\one_{p\mid\lcm(a,b)}=\one_{p\mid a}+\one_{p\mid b}-\one_{p\mid a,\,p\mid b}$ over all $p\mid k'$ gives $\one_{k'\mid\lcm(a,b)}=\sum_{uvw=k'}(-1)^{\omega(w)}\one_{uw\mid a}\one_{vw\mid b}$. Pairwise coprimality merges $r\mid a,uw\mid a$ into $ruw\mid a$ (and $rvw\mid b$), factoring the inner sum into $\mu(ruw)y_{ruw}\cdot\mu(rvw)y_{rvw}$. On every nonzero term ($r$ squarefree), $\mu(ruw)\mu(rvw)(-1)^{\omega(w)}=\mu(r)^2\mu(w)^2\mu(uvw)=\mu(k')$.
+\end{proof}
+
+%======================================================================
+\section{Exact Charnes--Cooper convex-QP equivalence for Farey-spectral lower sieves}\label{sec:charnes-cooper}
+
+Fix a finite sifting modulus $P\ge 1$ (e.g.\ $P=\prod_{p\le z}p$), a sieve level $D\ge 2$, and active divisor support $\mathcal{M}=\{d\mid P:2\le d\le D\}$. A weight vector $\lambda$ supported on $\{1\}\cup\mathcal{M}$ lies in the lower-bound sieve cone $\mathcal{L}_{\mathrm{low}}(P,D)$ if $\lambda(1)=1$ and $\sum_{d\mid g}\lambda(d)\le 0$ for every $1<g\mid P$, with main-term density $G(\lambda)=\sum_{d\mid P}\lambda(d)/d$. Let $Q(\lambda)$ be any $2$-homogeneous positive-semidefinite quadratic variance functional (such as the block-weighted Farey Gram form $\lambda^\top\Sigma_{D,w}\lambda=\|W_w^{1/2}F_D\lambda\|_2^2$ or $\mathcal{V}_{\mathrm{prin}}(\lambda;D)$).
+
+\begin{theorem}[Charnes--Cooper convex-QP bijection and strict feasibility]\label{thm:charnes-cooper}
+Let $P\ge 1$ and $D\ge 2$. Define the homogenized feasible polyhedron $\mathcal{P}_{\mathrm{QP}}(P,D)$ of vectors $x$ supported on $\{1\}\cup\mathcal{M}$ (with $x_0:=x(1)$) satisfying
+\[
+ \sum_{d\mid P}\frac{x(d)}{d}=1,\qquad \sum_{d\mid g}x(d)\le 0\quad(\forall\,1<g\mid P).
+\]
+Then:
+\begin{enumerate}
+ \item[\textup{(a)}] \emph{Automatic strict feasibility.} Every $x\in\mathcal{P}_{\mathrm{QP}}(P,D)$ satisfies
+ \[
+  x(1)\ge\prod_{p\mid P}\left(1-\frac{1}{p}\right)^{-1},
+ \]
+ which is $\ge 1$ for all $P\ge 1$ and strictly $>1$ whenever $P\ge 2$. Thus $x(1)=0$ is impossible without adding artificial bounds.
+ \item[\textup{(b)}] \emph{Exact bijection and positive-variance global optimality equivalence.} The Charnes--Cooper map~\cite{charnes-cooper} $\lambda\mapsto x=\lambda/G(\lambda)$ (inverse $x\mapsto\lambda=x/x(1)$) is a bijection between $\{\lambda\in\mathcal{L}_{\mathrm{low}}(P,D):G(\lambda)>0\}$ and $\mathcal{P}_{\mathrm{QP}}(P,D)$ that preserves positivity of $Q$ and satisfies $(G(\lambda)/\sqrt{Q(\lambda)})^2=Q(x)^{-1}$ whenever $Q(\lambda)>0$. Hence maximizing the non-convex fractional $\SNR(\lambda)=G(\lambda)/\sqrt{Q(\lambda)}$ over positive-variance lower-bound sieves $\{\lambda\in\mathcal{L}_{\mathrm{low}}(P,D):G(\lambda)>0,\,Q(\lambda)>0\}$ is \emph{globally equivalent} to minimizing $Q(x)$ over the positive-variance feasible set $\{x\in\mathcal{P}_{\mathrm{QP}}(P,D):Q(x)>0\}$ (and whenever $Q$ is strictly positive on $\mathcal{P}_{\mathrm{QP}}(P,D)$, to the unconstrained convex quadratic program $\min_{x\in\mathcal{P}_{\mathrm{QP}}(P,D)}Q(x)$; if $\mathcal{P}_{\mathrm{QP}}(P,D)$ contains both a zero-variance point $Q(x_0)=0$ and a positive-variance point $Q(x_1)>0$, convex combinations $(1-t)x_0+tx_1$ make positive-variance SNR unbounded above as $t\downarrow 0$, whereas if $Q\equiv 0$ on $\mathcal{P}_{\mathrm{QP}}(P,D)$ the positive-variance SNR domain is empty).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Set $s_g:=\sum_{d\mid g}x(d)$ for every $g\mid P$, so $s_1=x(1)$ and $s_g\le 0$ for all $1<g\mid P$. By Möbius inversion, $x(d)=\sum_{g\mid d}\mu(d/g)s_g$ for every $d\mid P$. Substituting into $1=\sum_{d\mid P}x(d)/d$ and reindexing $d=gh$ ($g\mid P$, $h\mid P/g$) yields
+\[
+ 1=\sum_{g\mid P}\frac{s_g}{g}\sum_{h\mid(P/g)}\frac{\mu(h)}{h}
+  =\sum_{g\mid P}\frac{s_g}{g}\prod_{p\mid(P/g)}\left(1-\frac{1}{p}\right).
+\]
+Every product $\prod_{p\mid(P/g)}(1-1/p)$ is strictly positive, while $s_g\le 0$ for all $g>1$. Dropping the $g>1$ terms gives $1\le x(1)\prod_{p\mid P}(1-1/p)$, proving~(a). Because $x(1)\ge 1>0$ throughout $\mathcal{P}_{\mathrm{QP}}(P,D)$, the mutually inverse scalings $\lambda\mapsto\lambda/G(\lambda)$ and $x\mapsto x/x(1)$ preserve support and nonpositivity of divisor sums and satisfy $Q(\lambda/G(\lambda))=Q(\lambda)/G(\lambda)^2$, proving~(b).
+\end{proof}
+
+%======================================================================
+\section{Conditional analytic bridges: energy siphoning and sieve transfer}\label{sec:bridges}
+
+We now present two \emph{conditional} analytic reductions that connect our unconditional theorems to the large-$D$ covariance structure and finite-window Legendre interval bounds.
+
+\subsection{Bridge B1: Euler-product Gauss-sum energy siphoning and covariance conservation}\label{bridge:siphoning}
+
+Direct numerical diagonalization at $D=1800$ reveals a striking contrast: keeping only the principal $e=1$ mode of \Cref{thm:all-denom}(a) yields $\mathcal{V}_{e=1}(\mu;D)/\mathcal{V}(\mu;D)=0.8525$ (a $14.8\%$ shortfall at $D=1800$), whereas the Jordan-totient kernel of \Cref{thm:prin-gram} yields $\mathcal{V}_{\mathrm{prin}}(\mu;D)/\mathcal{V}(\mu;D)=1.0097$ (within $1\%$ at $D=1800$).
+
+\medskip\noindent\textbf{Hypothesis (H-Eq).} \emph{For fixed squarefree $m$ as prime $q\to\infty$, for every factorization $m=m_1m_2$ with $q':=m_1q$ and every odd divisor $e\mid m_2$ ($e>1$), the cutoff $c_{q',e}(u)$ is equidistributed on $\Z/e\Z$ with discrepancy $O_m(q^{-1/2})$ (so $\Var_u(S_e(c_{q',e}(u)))=\frac{J_2(e)}{12e}+O_m(q^{-1/2})$); the same-mode adjacent covariance satisfies $\Cov_u(S_e(c_{q',e}(u)),S_e(c_{q',e}(u+1)))=O_m(q^{-1/2})$; every individual discrepancy coupling satisfies $\Cov_u(S_e(c_{q',e}(u)),r_{q'}(u+\delta))=O_m(q^{-1/2})$ for $\delta\in\{0,\pm 1\}$; and for distinct odd divisors $e\neq f$ of $m_2$ ($e,f>1$) and $\delta\in\{0,\pm 1\}$, the cross-mode covariance satisfies $\Cov_u(S_e(c_{q',e}(u)),S_f(c_{q',f}(u+\delta)))=O_m(q^{-1/2})$.}
+
+Under \textbf{(H-Eq)}, \Cref{thm:prefix-var}(a)--(b) immediately yields three sharp asymptotic laws:
+\begin{enumerate}
+ \item \emph{Gauss-sum energy siphoning at denominator $q$.} For odd squarefree $m$,
+ \[
+  E_q(mq)=\frac{1}{m^2}\left(\frac{1}{6}+\sum_{\substack{e\mid m\\e>1}}2\cdot\frac{J_2(e)}{12e}\right)+O_m(q^{-1/2})
+  =\frac{1}{6}\prod_{p\mid m}\left(\frac{1}{p}+\frac{1}{p^2}-\frac{1}{p^3}\right)+O_m(q^{-1/2}).
+ \]
+ For odd prime $m=p$, the arithmetic $e=p$ mode siphons $(p^2-1)/(6p^3)$---a full factor of $p$ larger than the $e=1$ mode $1/(6p^2)$.
+ \item \emph{Euler-product primitive energy.} Combining the odd siphoning factors with the exact dyadic factor $1/4$ at $p=2$ ($S_2\equiv 0$) yields for every divisor $m_1\mid m$:
+ \[
+  E_{m_1q}(mq)=\frac{1}{6}\prod_{p\mid m_1}f_{\mathrm{prim}}(p)\prod_{p\mid(m/m_1)}f_{\mathrm{siph}}(p)+O_m(q^{-1/2}),
+ \]
+ with $f_{\mathrm{prim}}(2)=\frac{3}{4}$, $f_{\mathrm{siph}}(2)=\frac{1}{4}$, $f_{\mathrm{prim}}(p)=(1-p^{-1})(1-p^{-2})$, and $f_{\mathrm{siph}}(p)=p^{-1}+p^{-2}-p^{-3}$ ($p$ odd). At $q=2003,m=30$, all $8$ divisors $m_1\mid 30$ match this Euler product within $3.1\%$ (e.g.\ $E_{30q}=0.05595$ vs.\ $0.05689$), and heuristically extending the fixed-$m$ Euler product uniformly across all squarefree $d\le D$ predicts $\frac{1}{D}\sum_{d\le D}\mu(d)^2E_{\mathrm{prim}}(d)\to\frac{11}{96}\prod_{p\ge 3}(1-p^{-1})(1+p^{-1}f_{\mathrm{prim}}(p))\approx 0.076212$, matching $0.075582$ observed at $D=1800$ to $0.8\%$.
+ \item \emph{Exact off-diagonal covariance conservation.} For $d_1=er_1q,d_2=er_2q$ with squarefree $er_1r_2$ coprime to $q$ ($e$ fixed odd prime, $q\to\infty$), \textbf{(H-Eq)} renders non-shared modes orthogonal while the shared $(q,e)$ mode contributes $\frac{1}{r_1r_2}E_q^{e=e}(eq)=\frac{1}{6r_1r_2}(e^{-1}-e^{-3})$. Summing the three surviving contributions gives
+ \begin{align*}
+  \Cov_0(er_1q,er_2q)
+  &=\frac{1}{6r_1r_2}\Bigl[\underbrace{\bigl(1-e^{-1}-e^{-2}+e^{-3}\bigr)}_{E_{\mathrm{prim}}(eq)}+\underbrace{\bigl(e^{-1}-e^{-3}\bigr)}_{E_q^{e=e}(eq)}+\underbrace{e^{-2}}_{E_q^{e=1}(eq)}\Bigr]+O(q^{-1/2}) \\
+  &=\frac{1}{6r_1r_2}+O(q^{-1/2}).
+ \end{align*}
+ The siphoned energy $-e^{-1}+e^{-3}$ removed from $E_{\mathrm{prim}}(eq)$ and the $+e^{-1}-e^{-3}$ injected into $E_q^{e=e}$ cancel identically, conserving $\Sigma_D^{\mathrm{prin}}$! At $q=100{,}003$, the $e=1$ case ($r_1=1,r_2=3$) gives $\Cov_0(q,3q)=0.055908$ vs.\ $\frac{1}{18}=0.055556$ ($\mathrm{diff}=+3.5\times 10^{-4}$).
+\end{enumerate}
+
+\subsection{Bridge B2: Finite-window transfer and the two-stage sieve barrier}\label{bridge:transfer}
+
+For any lower-bound sieve $\lambda\in\mathcal{L}_{\mathrm{low}}(P(z),D)$ ($G(\lambda)>0$) and normalized nonnegative kernel $w\in\R_{\ge 0}^K$, the $w$-averaged rough count satisfies $\sum_{j=0}^{K-1}w_j S(I_{n+j}^+,z)\ge G(\lambda)(2n+2M_1+1)+R_w(\lambda;n)$. Chebyshev's inequality on $n\in[N,2N)$ bounds the exceptional block fraction (where the lower bound falls below $G(\lambda)N$) by $V_{\mathrm{emp}}(w,\lambda;N)/(G(\lambda)^2N^2)$.
+
+In \textbf{Regime~I ($D\ll N$)}, empirical checks confirm $V_{\mathrm{emp}}(w,\lambda;N)/\mathcal{V}_w(\lambda;D)\in[0.96,1.06]$, so \Cref{thm:charnes-cooper}'s \texttt{QP-EpanK} weights directly slash exceptional-interval bounds by $(\SNR_{\mathrm{QP}}/\SNR_{L^1})^2\approx 5.1\times$ for almost-prime sifting ($z\ll (KN)^{1/2-\epsilon}$). For genuine primes across the dyadic union $\bigcup_{n=N}^{2N-K}(n^2,(n+K)^2]=(N^2,(2N)^2]$, however, eliminating every composite prime square $p^2$ requires a uniform sifting limit $z\ge p_{\max}(2N)=(1-o(1))2N$ (the largest prime $\le 2N$, and on each individual block up to the largest prime $\le n+K$). In the asymptotic linear-sieve regime ($z\to\infty$), a positive lower-sieve main term ($f(s)>0$) requires $s=\log D/\log z>2$, forcing $D>z^2=(4-o(1))N^2>N^2$, so the entire band of large active moduli $KN\ll d\ll N^2$ (as well as $d>N^2$) lies past the single-modulus exclusivity threshold $K(4N+K-2)$ of \textbf{Regime~III}. While \Cref{thm:kernel-inversion}(b) is a single-modulus theorem establishing $\frac{3N}{d}\|w\|_2^2$ dominance for $KN\ll d\ll N^2$ (leaving cross-modulus sieve correlations and $d\gtrsim N^2$ outside its scope), it gives the structural mechanism behind the empirical crossover at $D\gtrsim 3.8KN$ (Section~\ref{sec:mobius-phase}): once individual moduli exceed $K(4N+K-2)$, $O(K^{-3})$ Epanechnikov telescoping collapses to $O(K^{-1})$ independent-hit averaging, so keeping all active moduli below the exclusivity threshold up to $D\sim N^2$ would require $K\asymp N$ (spanning $\Theta(N^2)$ integers).
+
+%======================================================================
+\section{Battle-tested empirical discoveries and sharp conjectures}\label{sec:empirical}
+
+\subsection{Three-regime Super-Legendre phase diagram for Möbius}\label{sec:mobius-phase}
+
+Evaluating $R_w(\mu_{\le D};n)$ exactly over the $N-K+1$ fully contained $K$-blocks starting at $n\in[N,2N-K]$ (so every constituent interval $I_{n+j}^+$ lies inside $(N^2,4N^2]$) across $D\in[0.1N,4N^2]$ via divisor-sieve duality reveals three sharply separated scaling regimes (Tables~\ref{tab:mobius-phase}--\ref{tab:dcross}).
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}rrrrrrrrl@{}}
+\toprule
+$D$ & $D/N$ & $\frac{\log D}{\log N}$ & $K=1$ RMS & $V/N$ & $\mathrm{Box}_{30}$ & $\mathrm{Epan}_{30}$ & $\frac{\mathrm{Epan}}{\mathrm{Box}}$ & Regime \\
+\midrule
+$100$           & $0.10$ & $0.667$ & $2.410$  & $0.0058$ & $0.0847$ & $0.0508$ & $0.600$ & I (Periodic / Hyperunif.) \\
+$1{,}000$       & $1.00$ & $1.000$ & $7.541$  & $0.0569$ & $0.2494$ & $0.1023$ & $0.410$ & I $\to$ II ($D=N$) \\
+$4{,}000$       & $4.00$ & $1.201$ & $13.812$ & $0.1908$ & $0.4843$ & $0.2193$ & $0.453$ & II (Mesoscopic) \\
+$16{,}000$      & $16.0$ & $1.401$ & $31.742$ & $1.0076$ & $1.0412$ & $0.2601$ & $0.250$ & II (Stopband: $4\times$ win) \\
+$64{,}000$      & $64.0$ & $1.602$ & $33.729$ & $1.1376$ & $1.9114$ & $0.7942$ & $0.416$ & II $\to$ III \\
+$128{,}000$     & $128$  & $1.702$ & $36.828$ & $1.3563$ & $2.7041$ & $3.0658$ & $\mathbf{1.134}$ & III (Kernel Inversion) \\
+$512{,}000$     & $512$  & $1.903$ & $36.692$ & $1.3463$ & $6.4174$ & $7.1030$ & $1.107$ & III (Plateau) \\
+$1{,}024{,}000$ & $1024$ & $2.003$ & $39.748$ & $1.5799$ & $7.8920$ & $8.5595$ & $\mathbf{1.085}$ & III (Mertens, $\approx\sqrt{6/5}$) \\
+$4{,}000{,}000$ & $4000$ & $2.201$ & $0.139$  & $0.00002$ & $0.1383$ & $0.1383$ & $1.000$ & Collapse ($\sum_{d\mid m}\mu=0$) \\
+\bottomrule
+\end{tabular}
+\caption{Complete Möbius phase diagram at $N=1000,K=30$ spanning $D=0.1N$ to $4N^2$: $K=1$ RMS and $V/N$ average over $n\in[N,2N)$, while $\mathrm{Box}_{30}$ and $\mathrm{Epan}_{30}$ report block RMS over the $N-K+1=971$ fully contained blocks $n\in[N,2N-K]$ inside $(N^2,4N^2]$.}\label{tab:mobius-phase}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\begin{tabular}{@{}rrrrrrr@{}}
+\toprule
+$N$ & $K$ & $V(D=N)/N$ & $V(D=32N)/N$ & $V(D=N^2)/N$ & $D_{\mathrm{cross}}$ (Epan=Box) & $D_{\mathrm{cross}}/(KN)$ \\
+\midrule
+$500$  & $15$ & $0.0495$ & $1.2075$ & $1.5540$ & $28{,}863$  & $3.85$ \\
+$500$  & $30$ & $0.0495$ & $1.2075$ & $1.5540$ & $49{,}728$  & $3.32$ \\
+$500$  & $60$ & $0.0495$ & $1.2075$ & $1.5540$ & $96{,}670$  & $3.22$ \\
+$1000$ & $15$ & $0.0569$ & $1.1369$ & $1.5762$ & $60{,}168$  & $4.01$ \\
+$1000$ & $30$ & $0.0569$ & $1.1369$ & $1.5762$ & $107{,}487$ & $3.58$ \\
+$1000$ & $60$ & $0.0569$ & $1.1369$ & $1.5762$ & $272{,}079$ & $4.53$ \\
+$2000$ & $15$ & $0.0574$ & $1.1638$ & $1.5770$ & $133{,}890$ & $4.46$ \\
+$2000$ & $30$ & $0.0574$ & $1.1638$ & $1.5770$ & $225{,}716$ & $3.76$ \\
+$2000$ & $60$ & $0.0574$ & $1.1638$ & $1.5770$ & $476{,}867$ & $3.97$ \\
+\bottomrule
+\end{tabular}
+\caption{Multi-$(N,K)$ stability of the Mertens saturation plateau $V(D=N^2)/N\approx 1.58$ and crossover scaling $D_{\mathrm{cross}}(N,K)\approx (3.8\pm 0.5)KN$ across a $16\times$ range of $KN$. Each $D_{\mathrm{cross}}$ is the first upward crossing ($\mathrm{RMS}(\mathrm{Epan}_K)/\mathrm{RMS}(\mathrm{Box}_K)$ crossing from $<1$ to $\ge 1$ over the $N-K+1$ fully contained blocks in $[N,2N)$) on the geometric checkpoint grid $D_j=\lfloor 0.5N\cdot 1.25^j\rfloor\cup\{N,32N,N^2\}$, located by log-linear interpolation $\exp\bigl(\log D_-+\frac{1-r_-}{r_+-r_-}\log(D_+/D_-)\bigr)$ between bracketing checkpoints.}\label{tab:dcross}
+\end{table}
+
+At $D=N^2$, for integers $m\in(N^2,2N^2]$ every proper divisor satisfies $d\le m/2\le N^2$, so the raw truncated Möbius sum $\sum_{d\mid m,\,d\le N^2}\mu(d)$ equals $-\mu(m)$ identically; summing over $m\in I_n^+\subset(N^2,2N^2]$ (i.e.\ $N\le n$ with $n+1\le\sqrt{2}N$) gives the negative short-interval Mertens increment $-(M((n+1)^2)-M(n^2))$, and the sieve remainder $R(\mu_{\le N^2};n)$ equals this raw sum minus the density subtraction $(2n+1)\sum_{d\le N^2}\mu(d)/d$ (which must be retained, while for larger $n$ with $n+1>\sqrt{2}N$, integers $m\in(2N^2,4N^2]$ can also have proper divisors $m/2,m/3>N^2$). This provides the heuristic scale for the observed plateau $V(D=N^2)/N\approx 1.577$ relative to the random squarefree baseline $\frac{18}{\pi^2}\approx 1.824$. In Mesoscopic Regime~II ($4N<d\ll 3KN$), wraparound frequencies $\omega\approx 3N/d\in(1/K,1/2)$ fall inside the Epanechnikov stopband ($|W_{\mathrm{Ep}}(\omega)|^2\propto(K\omega)^{-4}$), driving $\mathrm{Epan}_K$ $4\times$ below $\mathrm{Box}_K$ before crossing into Regime~III at $D_{\mathrm{cross}}\approx 3.8KN$.
+
+\begin{conjecture}[Three-regime Möbius scaling and crossover]\label{conj:mobius-phase}
+As $N\to\infty$ with $1\ll K\ll N$: \textup{(i)}~$V_{\mathrm{emp}}(\mu_{\le D};N)/N\sim c_\mu^{\mathrm{prin}}(D/N)$ whenever $D\to\infty$ with $D/N\to 0$; \textup{(ii)}~$V_{\mathrm{emp}}(\mu_{\le N^2};N)/N\to c_{\mathrm{Mert}}\in(1.5,1.85)$; and \textup{(iii)}~$D_{\mathrm{cross}}(N,K)\sim\kappa_{\mathrm{inv}}KN$ with $\kappa_{\mathrm{inv}}\approx 3.8$.
+\end{conjecture}
+
+\subsection{Selberg \texorpdfstring{$\Lambda^2$}{Lambda-squared} periodic scaling and \texorpdfstring{$-0.84$}{-0.84} prime-composite anti-correlation}\label{sec:selberg}
+
+Evaluating \Cref{thm:prin-gram} on classical Selberg $\Lambda^2$ weights up to $z=800$ ($D=640{,}000$) refutes small-$z$ $O(z)$ illusions (caused by $\frac{d}{dz}(z/\log^4z)=0$ at $z=e^4\approx 54.6$) and reveals a $4.5\times$ off-diagonal cancellation ($\mathcal{V}_{J_2}/\mathrm{Diag}\approx 0.223$, Table~\ref{tab:selberg-per}). On real Legendre intervals up to $N=8000$ ($X_1=2.56\times 10^8$) at full sifting level $z=2N$, decomposing $S_{\mathrm{Sel}}(2N;n)=\pi(I_n^+)+C_{\mathrm{Sel}}(n)$ and subtracting each cell's deterministic local trend defines the \emph{detrended residuals}
+\begin{align*}
+ \widetilde{S}_{\mathrm{Sel}}(z;n)&:=S_{\mathrm{Sel}}(z;n)-\mathrm{Main}_{\mathrm{Sel}}(z;n),\qquad
+ \widetilde{\pi}(n):=\pi(I_n^+)-\operatorname{li}((n+1)^2)+\operatorname{li}(n^2),\\
+ \widetilde{C}_{\mathrm{Sel}}(z;n)&:=\widetilde{S}_{\mathrm{Sel}}(z;n)-\widetilde{\pi}(n),
+\end{align*}
+where $\mathrm{Main}_{\mathrm{Sel}}(z;n)=(2n+1)G_{\mathrm{Sel}}(z)$. (Without detrending, the raw counts drift by $\Theta(N/\log N)$ across $n\in[N,2N)$, inflating raw variances to $\Theta(N^2/\log^2N)$ and forcing positive raw correlation.) Evaluating these detrended residuals exposes hyper-quiet saturation ($11\times$ sub-Poisson, Fano $\approx 0.090$, $\mathrm{RMS}/\mathrm{Main}=0.64\%$ at $N=8000$) driven by a stable $-0.84$ anti-correlation between prime residuals $\widetilde{\pi}$ and $\Lambda^2$-weighted composite residuals $\widetilde{C}_{\mathrm{Sel}}$ (Table~\ref{tab:selberg-super})---a direct quantitative diagnostic of the sieve parity problem on Legendre intervals, calibrated against Montgomery--Soundararajan's detrended prime Fano prediction $\approx 0.36$~\cite{montgomery-sound}.
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\begin{tabular}{@{}rrrrrrrrr@{}}
+\toprule
+$z$ & $D=z^2$ & $G_{\mathrm{Sel}}$ & $\|\lambda^{\mathrm{Sel}}\|_1$ & $\mathrm{Diag}_{J_2}$ & $\mathcal{V}_{J_2}$ & $\mathcal{V}_{J_2}/\mathrm{Diag}$ & $\frac{\|\lambda\|_1\log^2z}{D}$ & $\frac{\mathcal{V}_{J_2}\log^3z}{D}$ \\
+\midrule
+$50$  & $2{,}500$   & $0.1907$ & $104.1$    & $8.765$   & $2.073$   & $0.2365$ & $0.637$ & $0.0496$ \\
+$100$ & $10{,}000$  & $0.1692$ & $308.2$    & $22.449$  & $5.151$   & $0.2295$ & $0.654$ & $0.0503$ \\
+$250$ & $62{,}500$  & $0.1459$ & $1{,}454$  & $88.995$  & $20.010$  & $0.2248$ & $0.709$ & $0.0539$ \\
+$400$ & $160{,}000$ & $0.1367$ & $3{,}219$  & $179.127$ & $40.161$  & $0.2242$ & $0.722$ & $0.0540$ \\
+$600$ & $360{,}000$ & $0.1294$ & $6{,}540$  & $342.831$ & $76.617$  & $0.2235$ & $0.743$ & $0.0557$ \\
+$800$ & $640{,}000$ & $0.1247$ & $10{,}831$ & $542.909$ & $120.926$ & $\mathbf{0.2227}$ & $0.756$ & $\mathbf{0.0564}$ \\
+\bottomrule
+\end{tabular}
+\caption{Periodic Jordan-totient variance of Selberg $\Lambda^2$ weights through $z=800$ ($D=640{,}000$): $4.5\times$ off-diagonal cancellation and $\mathcal{V}_{J_2}\asymp z^2/(\log z)^3$ (matching exact Farey variance at $z=50$ to $1.9\%$).}\label{tab:selberg-per}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\begin{tabular}{@{}rrrrrrrrrr@{}}
+\toprule
+$N$ & $z$ & $\overline{\mathrm{Main}}_{\mathrm{Sel}}$ & $\overline{\pi(I_n)}$ & $\Var(\widetilde{S}_{\mathrm{Sel}})$ & $\Var(\widetilde{\pi})$ & $\Var(\widetilde{C}_{\mathrm{Sel}})$ & $\Corr(\widetilde{\pi},\widetilde{C}_{\mathrm{Sel}})$ & Fano & $\frac{V_{\mathrm{Sel}}\log N}{N}$ \\
+\midrule
+$500$  & $1{,}000$  & $182.0$   & $112.9$ & $16.88$  & $40.46$  & $9.27$  & $\mathbf{-0.8481}$ & $0.0927$ & $0.2098$ \\
+$1000$ & $2{,}000$  & $335.9$   & $204.6$ & $30.34$  & $75.51$  & $18.84$ & $\mathbf{-0.8486}$ & $0.0903$ & $0.2096$ \\
+$2000$ & $4{,}000$  & $623.3$   & $374.0$ & $52.56$  & $129.82$ & $34.92$ & $\mathbf{-0.8331}$ & $0.0843$ & $0.1997$ \\
+$4000$ & $8{,}000$  & $1162.8$  & $688.5$ & $103.15$ & $262.63$ & $74.79$ & $\mathbf{-0.8358}$ & $0.0887$ & $0.2139$ \\
+$8000$ & $16{,}000$ & $2179.3$  & ---     & $197.21$ & ---      & ---     & ---                & $\mathbf{0.0905}$ & $\mathbf{0.2215}$ \\
+\bottomrule
+\end{tabular}
+\caption{Super-Legendre finite-window saturation of the detrended residuals $\widetilde{S}_{\mathrm{Sel}}(2N;n)=\widetilde{\pi}(n)+\widetilde{C}_{\mathrm{Sel}}(2N;n)$ over $n\in[N,2N)$ up to $N=8000$ ($X_1=2.56\times 10^8$). Empirical detrended prime Fano $\Var(\widetilde{\pi})/\overline{\pi}\in[0.347,0.381]$ calibrates cleanly against Montgomery--Soundararajan ($\approx 0.36$).}\label{tab:selberg-super}
+\end{table}
+
+\begin{conjecture}[Selberg $\Lambda^2$ periodic scaling and Super-Legendre residual saturation]\label{conj:selberg}
+\leavevmode
+\begin{enumerate}
+ \item[\textup{(i)}] $\mathcal{V}(\lambda^{\mathrm{Sel}}(z);z^2)\sim\mathcal{V}_{\mathrm{prin}}(\lambda^{\mathrm{Sel}}(z);z^2)\asymp z^2/(\log z)^3$ with $\mathcal{V}/\mathrm{Diag}\to\rho_{\mathrm{Sel}}\approx 0.22$.
+ \item[\textup{(ii)}] For fixed $c\ge 1$, the detrended residuals satisfy $\Var_{n\in[N,2N)}(\widetilde{S}_{\mathrm{Sel}}(cN;n))\sim\kappa(c)N/\log N$ with $\kappa(2)\approx 0.22<\frac{3}{4}$, and $\lim_{N\to\infty}\Corr_{n\in[N,2N)}(\widetilde{\pi}(n),\widetilde{C}_{\mathrm{Sel}}(2N;n))\in(-0.9,-0.75)$.
+\end{enumerate}
+\end{conjecture}
+
+\subsection{Discovery D3: Block-optimal Farey Gram-QP spectral notching}\label{sec:qp-discovery}
+
+Solving \Cref{thm:charnes-cooper}'s exact convex QP (via CLARABEL) for lower-bound sieves on $P(z)$ at $s=\log D/\log z\approx 2.1$--$2.3$ uncovers dramatic real-window variance reductions over the classical $L^1$-SNR-optimal baseline (defined by maximizing $G(\lambda)/\|\lambda\|_1$ over $\mathcal{L}_{\mathrm{low}}(P,D)$, equivalently $\min_{x\in\mathcal{P}_{\mathrm{QP}}(P,D)}\|x\|_1$, Table~\ref{tab:qp-notch}). Whereas the $L^1$-SNR-optimal sieves on $P(17),D=400$ and $P(19),D=500$ are sparse integer truncations leaving $>76\%$ of their Epanechnikov-filtered energy in the folded low-frequency passband $\min(\omega,1-\omega)<1/K$ ($\omega=a/q$), \texttt{QP-Epan30} activates every available smooth divisor with fractional weights (prominently primorial-aligned multiples such as $d=210,70,105,35,330$) to engineer destructive interference across $\min(\omega,1-\omega)<1/K$, slashing density-normalized passband variance $\Var_{\min(\omega,1-\omega)<1/K}/G^2$ by $8.5\times$ ($8.05\times$ raw passband variance) and achieving $2.27\times$ higher empirical SNR ($5.1\times$ lower density-normalized variance $\Var/G^2$, $4.86\times$ lower raw empirical variance, and $1.9\times$ smaller worst-case error) on real Legendre intervals $n\in[2000,4000)$ at $P(17),D=400$.
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3.6pt}
+\begin{tabular}{@{}llrrrrrrr@{}}
+\toprule
+Instance ($K=30$) & Sieve & $G$ & $\|\lambda\|_1$ & $K=1$ & $\mathrm{Box}_{30}$ & $\mathrm{Epan}_{30}$ & $\|\omega\|_{\mathbb{T}}<\frac{1}{K}$ & Emp.\ $N=2000$ \\
+\midrule
+$P(13),D=250$ & $L^1$-opt          & $0.1351$ & $16.00$ & $0.1285$ & $5.270$ & $11.317$ & ---     & $11.25$ ($1.006$) \\
+$P(13),D=250$ & \texttt{QP-Epan30} & $0.1358$ & $21.90$ & $0.1387$ & $5.465$ & $\mathbf{20.044}$ & ---     & $\mathbf{19.82}$ ($1.011$) \\
+$P(17),D=400$ & $L^1$-opt          & $0.1337$ & $22.00$ & $0.1142$ & $4.335$ & $6.980$  & $77.6\%$ & $6.91$ ($1.011$) \\
+$P(17),D=400$ & \texttt{QP-K=1}    & $0.1487$ & $31.41$ & $\mathbf{0.1509}$ & $5.109$ & $12.380$ & $65.8\%$ & --- \\
+$P(17),D=400$ & \texttt{QP-Epan30} & $0.1375$ & $32.45$ & $0.1300$ & $4.522$ & $\mathbf{15.540}$ & $\mathbf{45.2\%}$ & $\mathbf{15.67}$ ($0.992$) \\
+$P(19),D=500$ & $L^1$-opt          & $0.1172$ & $26.00$ & $0.0936$ & $3.342$ & $6.373$  & $76.2\%$ & --- \\
+$P(19),D=500$ & \texttt{QP-Epan30} & $0.1312$ & $40.84$ & $0.1129$ & $3.890$ & $\mathbf{12.606}$ & $\mathbf{54.8\%}$ & --- \\
+\bottomrule
+\end{tabular}
+\caption{Global convex-QP spectral notching via \Cref{thm:charnes-cooper} vs.\ the classical $L^1$-SNR-optimal baseline ($L^1$-opt $:=\arg\max_{\lambda\in\mathcal{L}_{\mathrm{low}}(P,D)} G(\lambda)/\|\lambda\|_1$, equivalently $\arg\min_{x\in\mathcal{P}_{\mathrm{QP}}}\|x\|_1$). Columns $K=1$, $\mathrm{Box}_{30}$, and $\mathrm{Epan}_{30}$ report periodic SNR; $\|\omega\|_{\mathbb{T}}<\frac{1}{K}$ denotes the folded low-frequency passband share ($\min(\omega,1-\omega)<1/K$) of Epanechnikov variance; the rightmost column reports empirical $\mathrm{Epan}_{30}$ SNR on $n\in[2000,4000)$ with the empirical/theoretical RMS ratio ($\mathrm{RMS}_{\mathrm{emp}}/\mathrm{RMS}_{\mathrm{th}}=\mathrm{SNR}_{\mathrm{th}}/\mathrm{SNR}_{\mathrm{emp}}$) in parentheses.}\label{tab:qp-notch}
+\end{table}
+
+\paragraph{Open analytic targets.} Two sharp problems stand out from this work: (1)~proving Hypothesis~\textbf{(H-Eq)} together with a uniform-in-cofactor error bound controlling growing cofactors $m$ (via Weil--Kloosterman bounds on the adjacent-step character correlations $\frac{1}{q}\sum_{u<q}S_e(c_{q,e}(u))S_e(c_{q,e}(u+1))$), which would upgrade Bridge~\ref{bridge:siphoning} from fixed-$m$ asymptotics to an unconditional proof of $\lim_{D\to\infty}\mathcal{V}(\mu;D)/D=c_\mu^{\mathrm{prin}}$; and (2)~deriving closed-form pair-correlation integrals for the Super-Legendre constants $\kappa(2)\approx 0.22$ and $\Corr(\widetilde{\pi},\widetilde{C}_{\mathrm{Sel}})\approx -0.84$ of Conjecture~\ref{conj:selberg}.
+
+%======================================================================
+\section{Computational replay and Lean 4 formal verification ledger}\label{sec:ledger}
+
+All proved theorems in this paper are independently verified by the pure-stdlib Python~3.9+ script \texttt{scripts/verify\_19\_farey\_kernel\_sieve.py} (run without \texttt{-O}):
+\begin{itemize}
+ \item Theorem~\ref{thm:all-denom} \& Corollary~\ref{cor:deconv}: $217$ $(q,m,a)$ triples across $q\in\{2,3,4,5,6,8,12\}$ (odd/even squarefree and non-squarefree odd $4\mid q$), max factorization/deconvolution error $1.24\times 10^{-16}$, max $4\mid q$ residual $1.57\times 10^{-16}$.
+ \item \Cref{thm:prefix-var}: $43/43$ exact rational matches for $\Var(S_m)=J_2(m)/(12m)$ ($1<m\le 105$ odd sqf.) and $13$ prime/odd-sqf.\ Parseval checks for $E_q(mq)$ (max error $5.55\times 10^{-17}$).
+ \item \Cref{thm:smoothed-var}: $185$ pre-wraparound and $84$ full-cumulant exact rational checks across $7$ kernels (Boxcar, Triangle, Epanechnikov, asymmetric, scaled, and zero-sum differencing), $0$ mismatches.
+ \item \Cref{thm:epan,thm:kernel-inversion}: exact rational optimality and $6(K^2+2K+2)/(5(K+1)(K+2))$ inversion ratios for $K\in\{4,8,12,20\}$, plus empirical Regime~I vs.\ Regime~III verification (pointwise exclusivity exact; 2-term error $0.15\%$--$1.18\%$).
+ \item \Cref{thm:prin-gram,thm:charnes-cooper}: exact rational PSD of $\Sigma_D^{\mathrm{prin}}$, $c_\mu^{\mathrm{prin}}$ convergence ($0.055229$ at $D=10{,}000$; analytic series at $M\le 40$: $0.055176$ with $C_0\approx 0.535896$), $444/444$ exact rational Selberg $3^\omega$ checks, and exact Charnes--Cooper lower-bound verification at $P=30,210$.
+\end{itemize}
+
+\newpage
+\begin{leanbox}[Lean 4 Formal Verification Ledger (\texttt{LegendreConjecture.FareyKernelInversionSieve})]
+{\small
+{\raggedright Compiled with Lean~4.36.0 and Mathlib~v4.36.0 under \texttt{-DrelaxedAutoImplicit=false} and \texttt{-Dweak.linter.mathlibStandardSet=true}: \textbf{zero errors, zero warnings, zero \texttt{sorry}, zero \texttt{native\_decide}, zero custom axioms}. Every one of the \textbf{51 public theorems} (23 public definitions) depends solely on \texttt{[propext, Classical.choice, Quot.sound]}.\par}
+
+\smallskip\noindent\textbf{Section 1: All-denominator factorization, real-valuedness, $4\mid q$ vanishing, and deconvolution (8)}
+
+\noindent\begin{tabular}{@{}l@{\hspace{1.2em}}l@{}}
+\leanname{dftFracSq\_four\_dvd\_eq\_zero} & \leanname{quadFracFourier\_four\_dvd\_eq\_zero}\\
+\leanname{fareyCharMode\_four\_dvd\_eq\_zero} & \leanname{quadFracFourier\_crt\_fiber}\\
+\leanname{quadFracFourier\_odd\_squarefree\_factorization} & \leanname{quadFracFourier\_even\_squarefree\_factorization}\\
+\leanname{fareyCharMode\_im\_eq\_zero} & \leanname{fareyModeAmp\_dirichlet\_deconvolution}
+\end{tabular}
+
+\smallskip\noindent\textbf{Section 2: Smoothed block variance, Abel summation, indestructible floor, and cumulants (8)}
+
+\noindent\begin{tabular}{@{}l@{\hspace{1.2em}}l@{}}
+\leanname{sum\_kernelDiff\_mul} & \leanname{smoothedDisc\_eq\_abel}\\
+\leanname{sum\_kernelDiff\_eq\_zero} & \leanname{smoothedVar\_eq\_windowVar\_form}\\
+\leanname{smoothedVar\_prewrap\_classNumber\_floor} & \leanname{smoothedVar\_sub\_normalized\_classNumber\_free}\\
+\leanname{smoothedVar\_zero\_mass\_classNumber\_free} & \leanname{smoothedVar\_cumulant\_expansion}
+\end{tabular}
+
+\smallskip\noindent\textbf{Section 3: Epanechnikov optimality, Boxcar optimality, $6/5$ inversion ratio, and Regime-III exclusivity (16)}
+
+\noindent\begin{tabular}{@{}l@{\hspace{1.2em}}l@{}}
+\leanname{kernelMass\_epanWeight} & \leanname{kernelMass\_boxcarWeight}\\
+\leanname{boundaryEnergy\_decompose\_epan} & \leanname{boundaryEnergy\_epanWeight}\\
+\leanname{boundaryEnergy\_ge\_epan} & \leanname{boundaryEnergy\_eq\_epan\_iff}\\
+\leanname{boundaryEnergy\_boxcarWeight} & \leanname{boundaryEnergy\_boxcar\_div\_epan}\\
+\leanname{kernelL2Sq\_decompose\_boxcar} & \leanname{kernelL2Sq\_boxcarWeight}\\
+\leanname{kernelL2Sq\_ge\_boxcar} & \leanname{kernelL2Sq\_eq\_boxcar\_iff}\\
+\leanname{kernelL2Sq\_epanWeight} & \leanname{kernelL2Sq\_epan\_div\_boxcar}\\
+\leanname{kernelL2Sq\_inversion\_bounds} & \leanname{regimeIII\_multiples\_sq\_eq}
+\end{tabular}
+
+\smallskip\noindent\textbf{Section 4: Jordan's second totient $J_2$ and principal Gram kernel $\Sigma_D^{\mathrm{prin}}$ PSD (12)}
+
+\noindent\begin{tabular}{@{}l@{\hspace{1.2em}}l@{}}
+\leanname{jordanTotient2\_zero} & \leanname{jordanTotient2\_one}\\
+\leanname{sum\_divisors\_jordanTotient2} & \leanname{jordanTotient2\_eq\_sum\_moebius}\\
+\leanname{jordanTotient2\_mul\_coprime} & \leanname{jordanTotient2\_prime\_pow}\\
+\leanname{jordanTotient2\_euler\_product} & \leanname{prinGram\_coprime\_eq\_zero}\\
+\leanname{prinGram\_diag} & \leanname{prinGram\_eq\_sum\_jordanTotient2}\\
+\leanname{prinGram\_quadratic\_eq\_sum\_sq} & \leanname{prinGram\_posSemidef}
+\end{tabular}
+
+\smallskip\noindent\textbf{Section 5: Charnes--Cooper convex-QP bijection and automatic strict feasibility (7)}
+
+\noindent\begin{tabular}{@{}l@{\hspace{1.2em}}l@{}}
+\leanname{sum\_divisors\_moebius\_div} & \leanname{homogQP\_x0\_lower\_bound}\\
+\leanname{homogQP\_x0\_ge\_one} & \leanname{homogQP\_x0\_gt\_one}\\
+\leanname{charnesCooper\_snr\_sq\_inv} & \leanname{charnesCooper\_opt\_iff}\\
+\leanname{gramQuad\_isQuadHomog2} &
+\end{tabular}
+
+\smallskip\noindent
+\emph{Manuscript-only proved analytic theorems:} The Hurwitz class-number identification of $c_1(d,k)$ in Theorem~\ref{thm:smoothed-var}(b) (proved in Breakthrough~14; Lean verifies the cumulant expansion using the residue sum \leanname{lagAlpha}), Theorem~\ref{thm:prefix-var} ($\Var(S_m)=J_2(m)/(12m)$ and $E_q(mq)$ Parseval law), the 2-term finite-window asymptotic error bound of Theorem~\ref{thm:kernel-inversion}(b), Theorem~\ref{thm:prin-gram}(b) (unconditional $c_\mu^{\mathrm{prin}}$ limit), and Theorem~\ref{thm:prin-gram}(c) (Selberg $\Lambda^2$ $3^\omega$ factorization) are proved unconditionally in the manuscript and independently verified in Python; Bridges~\ref{bridge:siphoning}--\ref{bridge:transfer} are conditional reductions; Conjectures~\ref{conj:mobius-phase} and~\ref{conj:selberg} and Section~\ref{sec:qp-discovery} are empirical discoveries and conjectures.
+}
+\end{leanbox}
+
+\newpage
+\begin{thebibliography}{9}
+\bibitem{paper01}
+Legendre Conjecture Research Series,
+\emph{Exact Class-Number Variance, Lag-1 Covariance, and Class-I Hyperuniformity of the Legendre Sieve},
+Breakthrough~01.
+
+\bibitem{paper14}
+Legendre Conjecture Research Series,
+\emph{Hurwitz Class-Number Reciprocity, Universal All-Lag Invariance, and the Even-Moment Quadratic Bernoulli--Dedekind Hierarchy of the Legendre Sieve},
+Breakthrough~14.
+
+\bibitem{paper15}
+Legendre Conjecture Research Series,
+\emph{Bilinear Composite-Modulus Covariance, Prime-Power Class-Number Tower, and Orthogonal Spectral Diagonalization of the Legendre Sieve},
+Breakthrough~15.
+
+\bibitem{charnes-cooper}
+A. Charnes and W. W. Cooper,
+\emph{Programming with linear fractional functionals},
+Naval Research Logistics Quarterly \textbf{9} (1962), 181--186.
+
+\bibitem{davenport}
+H. Davenport,
+\emph{Multiplicative Number Theory}, 3rd ed., revised by H. L. Montgomery,
+Graduate Texts in Mathematics, vol.~74, Springer-Verlag, New York, 2000.
+
+\bibitem{friedlander-iwaniec}
+J. Friedlander and H. Iwaniec,
+\emph{Opera de Cribro},
+AMS Colloquium Publications, vol.~57, American Mathematical Society, Providence, RI, 2010.
+
+\bibitem{montgomery-sound}
+H. L. Montgomery and K. Soundararajan,
+\emph{Primes in short intervals},
+Communications in Mathematical Physics \textbf{252} (2004), 589--617.
+\end{thebibliography}
+
+\end{document}
