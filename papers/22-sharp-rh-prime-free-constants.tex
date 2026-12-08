@@ -1,0 +1,1083 @@
+\documentclass[11pt]{article}
+\usepackage{legendre-paper}
+\papernumber{22}
+\runningtitle{Prime-free constants and zero-cutoff certificates}
+\leanmodule{SharpRHPrimeFreeConstants}
+\reproscript{Paper 22 verifier}
+\hypersetup{pdftitle={Sharp RH Prime-Free Legendre Constants}}
+\newcommand{\dd}{\,\mathrm{d}}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\sinc}{\operatorname{sinc}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\M}{\mathcal M}
+\newcommand{\NA}{\mathrm{NA}}
+\newcommand{\RH}{\mathrm{RH}}
+\newcommand{\LP}{\mathcal L}
+
+\begin{document}
+\makebreakthroughtitle{Sharp RH Prime-Free Legendre Constants}
+  {Atomic bounds, odd-$\Omega$ concentration, and zero-cutoff certificates}
+  {On the Riemann hypothesis, a quadratic Fourier window gives at most
+   $(1.18522+o(1))(\log N)^2$ prime-free Legendre intervals with $N\le n<2N$.
+   An elementary Fej\'er test bounds every atom of the limiting form factor strictly
+   below one between $1$ and $3/2$. Negative zeta moments give short-interval
+   concentration for odd-$\Omega$ weights. We also obtain a six-power logarithmic
+   saving for square-anchored semiprime exceptions and give exact constraints on
+   layer weights that certify the presence of primes.}
+
+\begin{keyresult}[Prime-free intervals on RH]
+Write $E(J;h)=\{x\in J:\pi(x+h(x))=\pi(x)\}$, using a constant $h$ where
+indicated. The bounds for $E([X,2X];2\sqrt X)$ and
+$E([X,2X];2\sqrt{x})$ have leading coefficients $0.26339$ and $0.18624$
+against $\sqrt X(\log X)^2$. The numerical certificate and the
+dyadic packing step give the following bounds for all three coefficients.
+\[
+ \begin{array}{lrr}
+ \toprule
+ \text{Quantity} &\text{Certified upper bound}&\text{Stated coefficient}\\
+ \midrule
+ \text{Fixed width, Lebesgue measure}&0.26334308&0.26339\\
+ \text{Variable width, Lebesgue measure}&0.18621168&0.18624\\
+ \text{Legendre intervals, count}&1.18504384&1.18522\\
+ \bottomrule
+ \end{array}
+\]
+\end{keyresult}
+
+\section{The quadratic sunrise bound}\label{sec:sunrise}
+
+Use $\widehat f(v)=\int_{\R} f(u)e^{-2\pi iuv}\dd u$.
+Let $F_T$ be Montgomery's nonnegative form factor
+\[
+ F_T(\alpha)=\frac{2\pi}{T\log T}
+ \sum_{0<\gamma,\gamma'\le T} T^{i\alpha(\gamma-\gamma')}
+ \frac{4}{4+(\gamma-\gamma')^2}.
+\]
+All zeros in sums are counted with multiplicity. For $b>1$ put
+\[
+ \M(b)=\lim_{\epsilon\downarrow0}\limsup_{T\to\infty}
+                \int_{b-\epsilon}^{b+\epsilon}F_T(\alpha)\dd\alpha.
+\]
+The short-band bound of \cite[(2.27)]{cccm} gives $\M(b)\le1$.
+For a real even window $F$ define $R_F(v)=\sup_{y\ge v}|F(y)|^2$
+for $v\ge0$ and $\LP(F)=4\int_0^\infty R_F(v)\dd v/F(0)^2$.
+
+\begin{theorem}[Sunrise estimate]
+Assume RH. Suppose $F$ is real, even and Schwartz, $F(0)>0$, and
+$\operatorname{supp}\widehat F\subseteq[-1,1]$. For any fixed $b>1$ and
+$0<c<C$, take $J\subseteq[cT^b,CT^b]$. Then
+\[
+ |E(J;x/T)|\le (\LP(F)\M(b)+o(1))T(\log T)^2.
+\]
+The same bound holds with the quadratic window
+$\widehat F_a(v)=(1-av^2)\one_{[-1,1]}(v)$, $a=173/500$.
+\end{theorem}
+
+\begin{proof}
+Put $2\kappa=\log(1+1/T)$, $\Delta=\kappa/(2\pi)$ and
+$A=xe^\kappa$. Apply Guinand--Weil \cite[Lemma 6]{cms} to
+$\Delta F(\Delta z)A^{iz}$. Its Fourier support lies in the translate
+of $[-\Delta,\Delta]$ by $\log A/(2\pi)$. Consequently the prime
+terms come from $[Ae^{-\kappa},Ae^\kappa]$ and both endpoints have
+zero weight. On $E(J;x/T)$ the contribution of proper prime powers
+is $O_F(\log^2 x\,(1+x/(T\sqrt{x}))/\sqrt{x})$. Indeed, for each
+exponent $j\ge2$ consecutive integer $j$th powers in the window
+are separated by at least a constant times $\sqrt{x}$, and there are
+$O(\log x)$ exponents. The ratio of this error to $\sqrt{x}/T$ is
+$O((T/x+x^{-1/2})\log^2x)=o(1)$.
+
+The gamma term is $O_F(\Delta A^{-1/2})$. To see this, insert the
+digamma integral at $1/4+it/2$. The constant part pairs to zero by
+Fourier support. The remaining cosine transform samples
+$e^{-v/4}/(1-e^{-v})$ on $|v/2-\log A|\le\kappa$.
+The same support kills the constant $\log\pi$ term. The pole
+contribution has positive sign in the zero sum. Uniformly on the
+prime-free set it gives
+\[
+ Z(A):=\sum_\gamma \Delta F(\Delta\gamma)A^{i\gamma}
+     =+\Delta\sqrt A\,F(0)+o(\Delta\sqrt A).
+\]
+Here evenness and analyticity give $F(\pm i\Delta/2)=F(0)+O_F(\Delta^2)$
+and the other pole term has size $O_F(\Delta/\sqrt A)$.
+Squaring and integrating against $\dd A/A$ gives
+$(1-o(1))\Delta^2F(0)^2|E|$ as a lower bound for the localized
+$L^2$ norm. The change $A=xe^\kappa$ contributes $1+o(1)$.
+
+Choose a Schwartz $g$ with $|\widehat g|\le1$,
+$\widehat g=1$ on $[b-\epsilon,b+\epsilon]$, and support in
+$[b-2\epsilon,b+2\epsilon]$. For fixed $\epsilon$ this covers the whole
+range $cT^b\le x\le CT^b$. Plancherel in $\log A$ gives
+\[
+ \frac{(\log T)^2}{2\pi}\int_{\R}
+    \left|\sum_\gamma \Delta F(\Delta\gamma)
+                      g((t-\gamma)\log T/(2\pi))\right|^2\dd t.
+\]
+Freeze $F(\Delta\gamma)$ at $F(\Delta t)$. For every fixed $j$, the mean
+value theorem bounds the summand of the error by a constant times
+\[
+ \Delta^2(1+\Delta |t|)^{-j}
+       |t-\gamma|(1+|t-\gamma|)^j|g((t-\gamma)\log T/(2\pi))|.
+\]
+Summing by unit height bands using the zero count gives an error
+$O_{F,g,j}(\Delta^2(1+\Delta|t|)^{-j}\log(2+|t|))$. Its squared norm
+is $O(\Delta^3\log^2 T)$, and the frozen norm is
+$O(\Delta^{1/2}\log T)$ by the same count. Including the
+Plancherel factor, the error is $O(\Delta^2\log^4 T)=o(\Delta\log^2 T)$.
+
+Combine the positive and negative halves of the integral into the
+nonnegative density $f(t,T)$ of \cite[\S3.3]{cccm}. For
+$T(\log T)^{-3}\le U\le T(\log T)^3$ its cumulative integral is
+\[
+ \int_0^U f(t,T)\dd t=2U\int_0^\infty F_U(v)|\widehat g(v)|^2\dd v+o(U).
+\]
+This identity is uniform in the indicated range. The density is
+$O_g(\log^2(2+t))$. Apply integration by parts with $R_F(\Delta t)$.
+At the lower cutoff the trivial count contributes
+$O(T/\log T)$ before the factor $\Delta^2$.
+Past the upper cutoff the Schwartz tail contributes $o(T)$.
+On the remaining range the cumulative integral is bounded by
+$2U(\limsup_V\int_{b-2\epsilon}^{b+2\epsilon}F_V+o(1))$.
+The integral of $R_F(\Delta t)$ is
+$\Delta^{-1}\int_0^\infty R_F$. Dividing by $\Delta^2 F(0)^2$
+and using $\Delta^{-1}\sim4\pi T$ gives the asserted normalization.
+Take $T\to\infty$ before $\epsilon\downarrow0$.
+
+For the quadratic window use a smooth nonnegative even bump $B_\delta$
+of mass one supported in $[-\delta,\delta]$. Convolve it with
+$(1-\delta)^{-1}\widehat F_a(v/(1-\delta))$.
+This has smooth compact support in $[-1,1]$, with inverse
+$F_a((1-\delta)u)\check B_\delta(u)$, so it is admissible and its value
+at zero is $F_a(0)$. Since $|\check B_\delta|\le1$, its sunrise ratio
+is at most $\LP(F_a)/(1-\delta)$. Let $\delta\downarrow0$ after taking
+the large-$T$ limit. The transformed quadratic window itself has
+a jump at each endpoint.
+\end{proof}
+
+\paragraph{Plancherel floor.}
+For a real Fourier window $g=\widehat F\in L^1\cap L^2$, put
+$S=F(0)-A\int_{|v|>1}g_+(v)\dd v$ with $A\ge1$.
+If $S>0$, then $S\le\int_{-1}^1g$ and Cauchy--Schwarz gives
+$S^2\le2\int_{-1}^1g^2\le 2\|F\|_2^2$. The equality profile of the
+last ratio is a constant multiple of the indicator window.
+Its inverse is a sinc and equality in $L^1\cap L^2$ is an infimum
+approached by smooth windows. This applies also to the sign-constrained
+case $g\le0$ off $[-1,1]$ with $S=F(0)$.
+For the quadratic window, direct integration gives
+\[
+ F_a(0)=2(1-a/3),\qquad
+ \frac{2\|F_a\|_2^2}{F_a(0)^2}=1+\frac{4a^2}{45(1-a/3)^2}.
+\]
+
+\paragraph{Interval certificate.}
+For $u\ne0$, writing $q=2\pi u$,
+\[
+ F_a(u)=\frac{2(1-a)\sin q}{q}
+         -\frac{4a\cos q}{q^2}+\frac{4a\sin q}{q^3}.
+\]
+The verifier brackets $\pi$ by Machin's identity and alternating
+Taylor sums. It propagates integer fixed-point sine and cosine
+bounds on the dyadic grid. On each cell $[l,r]$, the linear interpolant
+has error at most $(r-l)^2\sup|F_a''|/8$. The integral representation gives
+$|F_a''|<27$, and integration by parts using monotonicity of
+$v^2(1-av^2)$ on $[0,1]$ gives $|F_a''(u)|<26/u$.
+The upper envelope uses reverse maxima of cell bounds. The lower
+envelope uses reverse maxima of right endpoints. A squared
+$u^{-1}+O(u^{-2})$ majorant with explicit coefficients bounds the
+tail beyond $2048$. The directed enclosures are
+\[
+ 1.05321886\le\LP(F_{173/500})\le1.05337231
+ <1.05340<1.07351<1.07355847\le\LP(F_0).
+\]
+The indicator upper endpoint is $1.07375028$.
+
+\paragraph{Three transfers.}
+For $x\in[X,2X]$ use $T=\sqrt X$ for the fixed-width bound and
+$T=\sqrt{X/2}$ for the variable-width bound. In each case $x/T\le h(x)$.
+For $N\le n<2N$, take $T=3N/2$ and pack
+$[n^2,n^2+4N/3)$ into $[N^2,4N^2]$. At its right endpoint,
+\[
+ (n^2+4N/3)(1+2/(3N))=n^2+2n+8/9+
+                  2(n-N)(n-2N)/(3N)<(n+1)^2.
+\]
+The packed intervals are disjoint, and the entire anchor range is covered
+by the same logarithmic localization with $b=2$. Divide its measure
+bound by $4N/3$. The three multipliers of the sunrise coefficient are
+$1/4$, $1/(4\sqrt2)$ and $9/8$. The verifier applies each factor to the
+unrounded rational upper endpoint before directed decimal rounding.
+
+\begin{figure}[tbp]
+\centering
+\begin{tikzpicture}[x=2.04cm,y=1.85cm, font=\footnotesize]
+  \draw[->,MutedGray] (-1.25,0)--(1.37,0) node[right] {$v$};
+  \draw[->,MutedGray] (0,-.08)--(0,1.22) node[above] {$\widehat{F}(v)$};
+  \draw[WarmGold,thick,dashed] (-1.2,0)--(-1,0)--(-1,1)--(1,1)--(1,0)--(1.2,0);
+  \draw[TealAccent,very thick,domain=-1:1,samples=60] plot (\x,{1-.346*\x*\x});
+  \draw[TealAccent,very thick] (-1,0)--(-1,.654) (1,0)--(1,.654);
+  \node[below] at (-1,0) {$-1$};
+  \node[below] at (1,0) {$1$};
+  \draw[WarmGold,thick,dashed] (-1.24,-.34)--(-.93,-.34);
+  \node[right,MutedGray] at (-.93,-.34) {Indicator};
+  \draw[TealAccent,very thick] (.05,-.34)--(.35,-.34);
+  \node[right,MutedGray] at (.35,-.34) {Quadratic};
+\end{tikzpicture}
+\hfill
+\begin{tikzpicture}[x=10.4cm,y=28cm, font=\footnotesize]
+  \draw[->,MutedGray] (-.015,0)--(.55,0) node[right] {$\alpha_0$};
+  \draw[->,MutedGray] (0,-.003)--(0,.079);
+  \draw[WarmGold,dashed,thick] (0,.067)--(.5,.067);
+  \draw[TealAccent,very thick,domain=0:.1071429,samples=35]
+    plot (\x,{.067-.5*\x+2.83333333*\x*\x});
+  \draw[TealAccent,very thick,domain=.1071429:.5,samples=55]
+    plot (\x,{.067-(3/22)*(.5-\x)*(.5-\x)});
+  \node[left] at (0,.067) {$1$};
+  \node[left] at (0,.017) {$0.95$};
+  \draw[MutedGray] (-.006,.017)--(0,.017);
+  \node[below] at (0,0) {$1$};
+  \node[below] at (.5,0) {$3/2$};
+  \node[align=center,MutedGray] at (.27,.026) {Double-cosine\\upper bound};
+\end{tikzpicture}
+\caption{The compact Fourier windows and the elementary atomic bound.
+The quadratic edge is smoothed before applying the explicit formula.}
+\label{fig:windows}
+\end{figure}
+
+\section{Atoms of the form factor}\label{sec:atoms}
+
+Let $\Lambda_\eta(v)=(1-|v|/\eta)_+$ and
+$\sinc(u)=\sin(\pi u)/(\pi u)$, extended continuously at zero.
+On RH, for an even nonnegative integrable $K$ with continuous
+$\widehat K$ and $\widehat K\le0$ on $|v|\ge1$, the positive zero-pair
+sum and Montgomery's theorem on $[-1,1]$ give
+\[
+ -2\widehat K(b)\M(b)
+ \le \widehat K(0)+\int_{-1}^1 \widehat K(v)|v|\dd v
+ \qquad(b>1,\ \widehat K(b)<0).
+\]
+For compactly supported $\widehat K$ this follows by evaluating the finite
+pair sum first, bounding mass on a band around $b$ by the minimum of
+$-\widehat K$ there and then narrowing the band. Evenness accounts for
+the factor two.
+
+\begin{theorem}[Strict bound throughout the open range]
+For $b=1+\epsilon$ with $0<\epsilon<1/2$ put
+$\eta=\min(\epsilon,3(1/2-\epsilon)/11)$ and $\beta=\epsilon+\eta$.
+On RH,
+\[
+ \M(b)\le1-\eta(1/2-\epsilon)+\frac{11}{6}\eta^2<1.
+\]
+The single-cosine bound gives $\limsup_{b\downarrow1}\M(b)\le7/8$.
+\end{theorem}
+\begin{proof}
+Use
+\[
+ K(u)=\eta\sinc^2(\eta u)(1+\cos(2\pi\beta u))(1-\cos(2\pi b u)).
+\]
+Writing $\Lambda_\eta(v\pm c)$ for the sum of the two translates,
+its Fourier transform is
+\[
+ \Lambda_\eta(v)+\tfrac12\Lambda_\eta(v\pm\beta)
+ -\tfrac12\Lambda_\eta(v\pm b)
+ -\tfrac14\Lambda_\eta(v\pm(b-\beta))
+ -\tfrac14\Lambda_\eta(v\pm(b+\beta)).
+\]
+The positive hats lie in $[-1,1]$ and the central negative hats have
+support outside or at the boundary. The inner negative hats have
+centers at $\pm(1-\eta)$ and lie inside $[-1,1]$. The outer hats are
+outside. Thus $\widehat K(0)=1$, $\widehat K(b)=-1/2$, and the weighted
+integral is $\eta^2/3+\eta\beta-\eta(1-\eta)/2$.
+The gap from one is at least $\eta(1/2-\epsilon)/2>0$.
+This curve is plotted in \cref{fig:windows}.
+
+For the single cosine, use just $1-\cos(2\pi b u)$ and half-width $d$.
+The overlap length at each boundary is $d-\epsilon>0$. Integration of
+the ramp against $|v|$ gives the bound
+$1+d^2/3-(d-\epsilon)^2(3-d+\epsilon)/(6d)$. At $d=1/2$ its limit is $7/8$.
+\end{proof}
+
+\begin{intuitionbox}[What the atomic bound controls]
+The prime-free measure bound contains the product of the sunrise ratio
+and the atomic bound. The product obtained from the double-cosine curve
+tends to $\LP(F_a)>1$ as $b\uparrow3/2$. A sub-one prime-free coefficient
+follows in a range near $1$ using the single-cosine limit.
+Floating-point Hermite linear programs, for example the suggested
+value $0.84715$ at $b=1.001$, are heuristic explorations without a
+global sign certificate.
+\end{intuitionbox}
+
+\section{Qualitative no-atom sufficiency and measure models}
+
+\begin{theorem}[No atom at two]
+Assume RH and $\NA(2)$, meaning $\M(2)=0$. Then at $h=2\sqrt X$,
+\[
+ \int_X^{2X}|\psi(x+h)-\psi(x)-h|^2\dd x=o(Xh\log^2X).
+\]
+In particular $|E([X,2X];h)|=o(\sqrt X\log^2X)$.
+\end{theorem}
+\begin{proof}
+Set $Q=X/h$ and
+\[
+ F^+(e^u,U)=\frac{U\log U}{2\pi}F_U(u/\log U).
+\]
+This is the convolution of $|\sum_{0<\gamma\le U}e^{i\gamma u}|^2$
+with $e^{-2|u|}$, since the
+latter kernel has transform $4/(4+t^2)$ in angular frequency.
+Each value of the convolution is at most a constant times its own
+average on $[u-1,u+1]$ by the triangle inequality for the kernel's
+exponent. For $u=\log X$ and $Q\le U\le KQ$ with $K$ fixed,
+that average is $o(U\log^2 U)$ by $\NA(2)$, uniformly in $U$.
+The trivial estimate at all larger heights is $O(U\log^2 U)$
+by the unit-interval zero counts and Lorentzian decay.
+
+Split the RH explicit formula at $Q$ before taking the difference
+of the two endpoints. For the low-zero primitive
+$\sum_{|\gamma|\le Q}x^\rho/\rho$ the differentiated sum is
+$x^{-1/2}\sum_{|\gamma|\le Q}x^{i\gamma}$.
+Its squared integral over $[X,3X]$ is $O(F^+(X,Q))$ by the kernel
+on the bounded logarithmic interval around $\log X$.
+The difference has norm at most $h$ times the derivative norm.
+For a high dyad $U<|\gamma|\le2U$, partial summation of the $1/\rho$
+factor bounds the primitive norm by
+$O(XU^{-1}\sup_{U\le V\le2U}F^+(X,V)^{1/2})$.
+The translated endpoint stays in $[X,3X]$, so the same estimate
+with a factor two bounds the difference. Apply the small estimate
+up to a fixed dyadic multiple $KQ$, then sum the trivial tail. In
+units of $(Xh)^{1/2}\log X$, the tail has norm $O(K^{-1/2})$ in the
+large-$X$ limit. The explicit formula is valid off its countable
+jump set, with the trivial-zero and constant terms bounded on the
+interval. Let $K\to\infty$ after $X\to\infty$. On a prime-free
+interval the proper powers contribute $O(\log^2 X)=o(h)$, so
+Chebyshev proves the measure claim.
+\end{proof}
+
+For $p\ge2$, define the positive measure
+\[
+ F_p=\sum_{m\in\Z}\delta_{pm}
+                 +\min(\operatorname{dist}(\alpha,p\Z),1)\dd\alpha.
+\]
+It agrees with $\delta_0+|\alpha|\dd\alpha$ on $[-1,1]$.
+To compute the transform, write the density as one minus the periodized
+unit triangle. Poisson summation gives the positive measure
+\[
+ \widehat F_p=\delta_0+\frac1p\sum_{k\in\Z\setminus\{0\}}
+                 \bigl(1-\sinc^2(k/p)\bigr)\delta_{k/p}.
+\]
+Each nonzero weight is strictly positive by $|\sin v|<|v|$.
+The dual has unit mass at zero and no support in $(0,1/p)$, while
+$F_p(\{p\})=1$. The corresponding scale $X^{1-1/p}$ is at least
+$\sqrt X$ for $p\ge2$.
+
+For any $b>0$, start with
+$F_{\rm GUE}=\delta_0+\min(|\alpha|,1)\dd\alpha$ and add
+$c(\delta_b+\delta_{-b})$. Its dual density is
+$1-\sinc^2(u)+2c\cos(2\pi b u)$ with the original unit atom at zero.
+On the set where the cosine is negative, $|u|\ge1/(4b)$, so the first
+two terms have a positive infimum by continuity, strict sinc decay
+off zero and the limit at infinity. Hence sufficiently small $c>0$
+gives a positive-definite positive measure. For $b>1$ it has the same
+Montgomery data. For $b=2$ Lean verifies $c=1/64$. The density equals one on
+$|\alpha|>1$ and the two added atoms remain visible to tests that
+sample their locations. These examples obstruct deductions from
+linear pair-measure tests and quadratic expressions in that data
+alone. Realizability by actual zeta zeros, higher correlations and
+necessity of $\NA(2)$ are separate questions.
+
+\section{Fractional moments and \texorpdfstring{odd-$\Omega$}{odd-Omega} concentration}
+
+For $T\ge10$, $p>0$, set $L_T=\log T$ and
+\[
+ M_p(a,T)=T^{-1}\int_T^{2T}
+       \left|\frac{\zeta'}{\zeta}(1/2+a/L_T+it)\right|^p\dd t.
+\]
+\begin{theorem}[Moment scales on RH]\label{thm:moments}
+Uniformly for $0\le a\le1$ and $0<p<1$,
+$M_p(a,T)\ll L_T^p/(1-p)$.
+For $T^{-1}L_T^3\le a\le1$,
+\[
+ M_1(a,T)\ll L_T\log(e/a),\qquad
+ M_p(a,T)\ll_p a^{1-p}\log(e/a)^{2-p}L_T^p\quad(1<p<2).
+\]
+For each fixed $p>0$ and $C>0$,
+$M_p(a,T)^{1/p}\gg_{p,C} L_T/\max(1,a)$ for $0\le a\le C L_T$.
+\end{theorem}
+\begin{proof}
+Use Ge's local zero expansion \cite[Proposition 2.1]{ge}
+with $c=1/2$ and $N=\lfloor T/\log T\rfloor$. The remainder has
+averaged $L^2$ norm $O(L_T)$ by Montgomery--Vaughan applied to the
+two polynomials in the expansion, whose squared coefficient sums
+are $O(L_T^2)$. Enlarge the ordinate window of the
+local sum to $|t-\gamma|<1/(2L_T)$ in the absolute majorant.
+For $p<1$ subadditivity reduces integration to
+$2\int_0^{1/(2L_T)}u^{-p}\dd u$ per zero.
+For $p=1$ the integral is $2\operatorname{arsinh}(1/(2a))$.
+For $1<p<2$, interpolate with
+$M_2(a,T)\ll a^{-1} L_T^2$ from \cite[Theorem 5]{cccm}.
+Use $p_0=1-1/\log(e/a)$ for $a<1/2$.
+The interpolation weight of $p_0$ is
+$(2-p)/(2-p_0)$, so the extra power
+$a^{-(2-p)(1-p_0)/(2-p_0)}$ is bounded.
+For $a\ge1/2$ use monotonicity of the normalized norms.
+
+For the lower bound near $a=0$, the real part from the completed
+zeta product is
+$-\tfrac12\log(t/(2\pi))+O(1)+\sum_\gamma d/(d^2+(t-\gamma)^2)$
+with $d=a/L_T$. Remove the neighborhoods
+$|t-\gamma|<\delta/L_T$, of total measure $O(\delta T)$.
+The integrated positive sum on the complement is $O(TL_T a/\delta)$,
+by integrating $d/(t-\gamma)^2$ for the ordinates near the dyad
+and using the unit-interval count for the rest. Fix $\delta$ small
+and then $a_0>0$ small. The negative real part has magnitude
+$\gg L_T$ on a subset of positive proportion for $a\le a_0$.
+On a fixed compact subinterval of $(0,\infty)$, the second moment
+lower bound in \cite[Theorem 5]{cccm} and the fourth moment upper
+bound from \cite{rodgers} give the result by interpolation.
+Uniformity of the fourth bound follows by comparing log derivatives
+with the fixed shift $1/L_T$ using the completed product. The
+difference divided by $L_T$ is bounded by a constant times
+$\sum_\gamma(1+L_T^2(t-\gamma)^2)^{-1}$.
+
+For larger $a$, use the smoothed Selberg formula with
+$Y=T^\nu$ for fixed $0<\nu<1/10$ and coefficients $\Lambda_Y$ as in
+\cref{sec:semiprimes}. In normalized $L^4$ the nontrivial-zero error
+is $O(e^{-\nu a}L_T)$, by the same zero-count kernel. The other
+residues are $o(1)$ uniformly in the stated range.
+The prime part of the polynomial has $L^2$ norm
+$\asymp_C L_T/a$ by the prime number theorem and Montgomery--Vaughan,
+and its fourth moment is $O_C((L_T/a)^4)$ by the diagonal of its
+square. The proper powers have absolute sum $O_C(L_T/a)$
+and their frequencies are disjoint from the prime part in the
+$L^2$ diagonal. Thus the whole polynomial has a lower $L^2$ and an
+upper $L^4$ bound at that scale. Fix a sufficiently large $a$
+threshold to absorb the exponential error. Interpolation yields the
+lower bound for $p<2$, and norm monotonicity gives $p\ge2$.
+\end{proof}
+
+At Legendre scale a vertical shift $W/\log X$ contributes the factor
+$e^W$ to the Perron envelope. The corresponding normalized moment in
+\cref{thm:moments} is at least a constant times
+$\log Q/\max(1,W)$, where $Q=X/h\asymp\sqrt X$, in the range of
+that theorem. At a fixed shift the fourth moment also shows that
+discarding the region $|\zeta'/\zeta|>M\log Q$ for sufficiently large
+fixed $M$ leaves a second moment of order $(\log Q)^2$.
+For $1<p\le2$, write $p'=p/(p-1)$. Applying inverse Hausdorff--Young
+to the fixed-ratio Mellin increment gives the envelope
+$X^{1-p'/2}Q^{p'-1}(\log Q)^{p'}$ for the measure of failures of
+Chebyshev at a fixed relative threshold. The Mellin multiplier is
+bounded by $\min(Q^{-1},|t|^{-1})$ in that estimate, with the
+$L^p$ bound at shift $1/\log Q$ on the central dyads. At
+$Q\asymp\sqrt X$ the exponent of $X$ is $1/2$ and the minimum
+logarithmic exponent is $2$ at $p'=2$. These are restrictions on
+absolute-value estimates of this form.
+
+\subsection{The negative-power contribution}
+
+For $0<s<1$, define
+\[
+ a_s^{\mathrm{odd}}(n)=\frac{s^{\Omega(n)}-(-s)^{\Omega(n)}}2,
+ \qquad D_z(w)=\prod_p(1-zp^{-w})^{-1}.
+\]
+The weight is $s$ on primes and zero on every even layer, including
+semiprimes. Put $\lambda_s=s(1+s)/2$ and $\mu_s=s(1-s)/2$.
+After matching the linear and quadratic terms of the Euler logarithm,
+\[
+ D_{-s}(w)=\zeta(w)^{-s}\zeta(2w)^{\lambda_s}H_{-s}(w),
+ \qquad D_s(w)=\zeta(w)^s\zeta(2w)^{-\mu_s}H_s(w).
+\]
+The $H$ factors are bounded on $\Re w\ge1/2$ by absolute convergence
+of the cubic remainders. There are branch points at $w=1$ for both
+fractional powers, including the positive vanishing exponent
+of $D_{-s}$. On RH use the horizontal slit ending at $1$.
+For a Dirichlet series $D$ write $\mathcal A_D(x;h)$ for the
+increment of its slit main term, using the line
+$\sigma=1/2+1/\log X$ on a dyad or $X=x$ pointwise. Explicitly its
+density is
+\[
+ \rho_D(y)=\frac1{2\pi i}\int_\sigma^1
+                  (D(v-i0)-D(v+i0)) y^{v-1}\dd v .
+\]
+If $D(w)=(w-1)^{-z}J_z(w)$ near $1$, the change of variable
+$(1-v)\log y$ and the gamma reflection formula give
+$J_z(1)(\log y)^{z-1}/\Gamma(z)+O_z((\log y)^{z-2})$.
+The portion a fixed distance from $1$ is polynomially small.
+Thus $\M_s^{\mathrm{odd}}=(\mathcal A_{D_s}-\mathcal A_{D_{-s}})/2
+\asymp_s h(\log x)^{s-1}$, with leading multiplier
+$J_s(1)/(2\Gamma(s))>0$.
+
+\begin{theorem}[Odd-layer concentration on RH]
+Fix $s\in(0,1)$ and $\varepsilon>0$. For sufficiently large $x$ and
+\[
+ C_{s,\varepsilon}\sqrt x(\log x)^{(1-s/2)^2}
+       (\log\log x)^{\lambda_s}\le h\le x/2,
+\]
+the odd-layer sum differs from $\M_s^{\mathrm{odd}}(x;h)$ by at most
+$\varepsilon\M_s^{\mathrm{odd}}(x;h)$.
+For $0<s<1/2$ and $h=2\sqrt X$, the set of starts in $[X,2X]$
+that fail the same relative tolerance has measure
+\[
+ \ll_{s,\varepsilon}\sqrt X(\log X)^{2-2s+s^2}
+                                  (\log\log X)^{s(1+s)} .
+\]
+\end{theorem}
+\begin{proof}
+Here are the height estimates used in shifting the Mellin integrals.
+Set $a=1/\log X$ and, for $1\le |t|\le X^{1/10}$, let
+$V=|t|+3$ and $d=1/\log V\ge a$.
+Compare the completed zeta product at $a$ and $d$. Stirling's formula
+and RH give the difference of the logarithmic moduli, up to $O(1)$,
+as
+\[
+ \tfrac12\sum_\gamma
+           \log\frac{d^2+(t-\gamma)^2}{a^2+(t-\gamma)^2}.
+\]
+Littlewood's RH bound for the reciprocal at shift $d$ is
+$\exp(O(\log V/\log\log(V+3)))$; it also follows from the
+pointwise estimate in \cite[\S8]{bfh}.
+Inside distance $d$ every term in the sum is $O(1+\log(d/a))$.
+The RH estimate for $S(t)$ gives a zero count
+$O(1+\log V/\log\log(V+3))$ there. From $d$ out to one, sum
+the bound $O(d^2/(t-\gamma)^2)$ on dyadic shells, using the same RH
+error in the zero count and main term $O(r\log V)$ in a shell of
+radius $r$. Beyond distance one the unit-interval count suffices.
+The resulting bound is $o(\log X)$ uniformly: for
+$\log V\le\sqrt{\log X}$ use the crude
+$O(\sqrt{\log X}\log\log X)$, and above this cutoff use
+$y(1+\log(1/y))=O(1)$ with $y=\log V/\log X$.
+This yields $|\zeta(1/2+a+it)|^{-1}\le X^{o(1)}$.
+At bounded heights the same loss also covers zeros of finite
+multiplicity. Near $t=0$ the additional factor for $D_{-s}$ is
+$O_s(|2a+2it|^{-\lambda_s})$, integrable to the first power for
+$s<1$ and the second power for $s<1/2$.
+
+On $X^{1/10}\le T\le X^2$ we have $a\log T\asymp1$.
+Bui--Florea--Heycock \cite[Theorem 1.1]{bfh} applies with $k=s/2$ for
+the first norm and $k=s$ for the second. For $r=1,2$ in these ranges,
+\[
+ \int_T^{2T}|D_{-s}(\sigma+it)|^r\dd t
+ \ll_s T(\log X)^{(rs/2)^2}(\log\log X)^{r\lambda_s}.
+\]
+Here the RH bound $|\zeta(2\sigma+2it)|\ll\log\log T$ was used.
+For $D_s$ the same estimate with $\mu_s$ in place of $\lambda_s$
+follows from Harper's positive moments \cite{harper} and the
+reciprocal bound at $2\sigma$. The positive moment bound transfers
+from the critical line by the subharmonic Poisson majorant in a
+strip after removing the pole. The right edge is bounded and the
+Poisson kernels have exponentially decreasing tails.
+Above $X^2$, the RH pointwise bounds at $a\gg1/\log|t|$ give
+$|D_{\pm s}(\sigma+it)|\ll_{s,\delta}(1+|t|)^\delta$ for fixed
+$\delta>0$.
+
+For the pointwise estimate, sandwich the interval by smooth envelopes
+with transitions of width $\theta h$ for fixed small $\theta>0$.
+The odd weights are nonnegative. Put $Q=x/h$. On $\Re w=\sigma$
+the kernels are bounded by $O_{\theta,A}(h x^{\sigma-1}
+(1+|t|/Q)^{-A})$ by integration by parts.
+Summing the core dyads gives vertical error
+$O_{s,\theta}(\sqrt x(\log x)^{s^2/4}(\log\log x)^{\lambda_s})$.
+The low strip contributes at most $O(hx^{-1/2} x^{1/10+o(1)})$.
+The high tail is negligible with $A=4$ on the stated width range.
+The slit density varies by $O_s(\theta h(\log x)^{s-1})$ between
+the two envelopes. Choose $\theta$ and then $C_{s,\varepsilon}$.
+
+For the mean square use the following additive-width Plancherel
+estimate for the vertical remainder $E_D(x;h)$:
+\begin{equation}\label{eq:mellin}
+ \frac1X\int_X^{4X}|E_D(x;h)|^2\dd x
+ \ll \frac{h^2}{X}\int_{|t|\le Q}|D(\sigma+it)|^2\dd t+
+                 X\int_{|t|>Q}|D(\sigma+it)|^2\frac{\dd t}{t^2}.
+\end{equation}
+This holds for $1\le h\le X/2$ and $X^{\sigma-1/2}\asymp1$.
+Indeed, the low-height inverse Mellin primitive has derivative
+$\int_{|t|\le Q}D(\sigma+it)x^{\sigma+it-1}\dd t/(2\pi)$.
+Bound its difference by integrating the derivative for shifts
+between $0$ and $h$, then use Plancherel in $\log x$.
+On the high part use the primitive with factor $1/(\sigma+it)$
+and bound the two endpoints separately by Plancherel.
+This gives \eqref{eq:mellin} directly for fixed additive widths.
+For infinite Dirichlet series the contour shift can first be done
+on the integrated primitive with denominator $w(w+1)$, then
+differentiated in distributions. The square integrability in
+\eqref{eq:mellin} identifies the result almost everywhere.
+There is an identical estimate for centered compactly supported
+measures by Mellin inversion.
+
+At $h=2\sqrt X$ the low strip is negligible, the core dyads give
+$O_s(h(\log X)^{s^2}(\log\log X)^{2\lambda_s})$, and the tail past
+$X^2$ is negligible. Divide by the square of the main term
+to obtain the exceptional measure. As fixed $s$ approaches the
+endpoints $1$ and $1/2$ of the two regimes, the logarithmic exponents
+approach $1/4$ and $5/4$, respectively.
+\end{proof}
+
+\section{Square-anchored semiprimes}\label{sec:semiprimes}
+
+For $x\asymp X$, put
+\[
+ S_*(x;h)=\sum_{\substack{x<pq\le x+h\\ x^{1/6}<p<q}}\log p,
+ \qquad
+ \mathcal M_*(x;h)=h\int_{x^{1/6}}^{\sqrt x}\frac{\dd v}{v\log(x/v)}
+                   =h\log(5/3).
+\]
+At $x=n^2$, $h=2n+1$ this gives the weight of Paper 17
+\cite{paper17}. The open or closed upper endpoint gives the same
+weight, since a square cannot be a product of distinct primes.
+
+\begin{theorem}[Six-power logarithmic saving]
+Assume RH. For fixed $\varepsilon>0$ and fixed $0<c<C$, uniformly
+for $c\sqrt X\le h\le C\sqrt X$,
+\[
+ |\{x\in[X,4X]:|S_*(x;h)-\mathcal M_*(x;h)|>\varepsilon h\}|
+       \ll_{\varepsilon,c,C}\sqrt X(\log X)^2 .
+\]
+The number of $N\le n<2N$ for which
+$|S_*(n^2;2n+1)-\mathcal M_*(n^2;2n+1)|>\varepsilon n$
+is $O_\varepsilon((\log N)^2)$.
+\end{theorem}
+
+\begin{proof}
+Partition $[X,4X]$ into $O_\varepsilon(1)$ blocks
+$[Z,(1+\delta)Z]$ with a small fixed $\delta$.
+Freeze the smaller factor range at $(Z^{1/6},\sqrt Z]$.
+For the lower boundary strip, Brun--Titchmarsh for the cofactor
+interval, of length $\asymp h/p$, gives weighted contribution
+$O(\delta h)+o(h)$ after the prime number theorem for the smaller
+factors. At the upper boundary, $\sqrt Z<p\le\sqrt{(1+\delta)Z+h}$,
+there are $O(h/p+1)=O(1)$ possible integers in the cofactor interval.
+The prime number theorem again gives $O(\delta h)+o(h)$.
+For the frozen range $q>p$ holds automatically. Insert a smooth
+cofactor cutoff $W_Q$, equal to one on $[\sqrt Z,2Z^{5/6}]$ and supported
+in $[\sqrt Z/2,4Z^{5/6}]$, with two fixed log-scale transitions.
+Always include $W_Q$ in both the discrete and continuous cofactor
+measures. Their difference has Mellin transform
+\[
+ B(w)=\sum_q W_Q(q)q^{-w}-\int W_Q(u)u^{-w}\frac{\dd u}{\log u}.
+\]
+The centered rectangular transform factors as $P(w)B(w)$,
+where $P(w)=\sum_{Z^{1/6}<p\le\sqrt Z}(\log p)p^{-w}$.
+The continuous cofactor main term is
+$\sum_p(\log p)\int_{x/p}^{(x+h)/p}\dd u/\log u$.
+Partial summation using the RH bound for $\vartheta(v)-v$ replaces
+the prime sum by the frozen integral with error
+$O(h X^{-1/12}\log X)$, in addition to the uniform Taylor
+error $O(h^2/(X\log X))$. The frozen integral differs from
+$\mathcal M_*$ by $O(\delta h)$. These replacements are pointwise.
+
+\emph{Selberg kernel.}
+Write $Y=X^{1/100}$, $w=\sigma+it$, and
+$K_Y(z)=(Y^{2z}-Y^z)/(z^2\log Y)$. For the usual weight
+$\Lambda_Y$ equal to $\Lambda$ up to $Y$ and tapered linearly in
+$\log n$ to zero at $Y^2$, contour shifting gives
+\[
+ -\frac{\zeta'}{\zeta}(w)=\sum_{n\le Y^2}\Lambda_Y(n)n^{-w}
+       -K_Y(1-w)+\sum_\rho K_Y(\rho-w)+\sum_{j\ge1}K_Y(-2j-w).
+\]
+The minus sign in front of the pole term follows from moving the
+residue of $-\zeta'/\zeta$ at $1$ to the other side.
+For $X^{1/10}\le T\le 4X^{10}$ and $t\in[T,2T]$, integrate this
+identity horizontally from $\sigma$ to $2$.
+Both $(\sigma-1/2)\log T$ and $\log Y/\log T$ lie in fixed compact
+subintervals of $(0,\infty)$. Each integrated zero term is bounded
+by a constant times
+$(1+\log^2 T(t-\gamma)^2)^{-1}$: use the smaller of
+$2/((\sigma-1/2)\log Y)$ and $2/((t-\gamma)^2\log^2Y)$.
+The pole and trivial zeros contribute $O(1)$ in this range.
+Rodgers' zero-count kernel moments \cite[Theorem 1.1]{rodgers}
+give a bounded normalized $L^4$ error. For the derivative on the
+same range compare with $1/2+1/\log T$, where
+\cite[Theorem 1.3]{rodgers} has a fixed normalized shift. The
+completed-product difference is at most $O(\log T)$ times the
+same zero kernel, giving a normalized $L^4$ bound $O(\log X)$.
+The portion of the log-zeta polynomial on $Y<n\le Y^2$ has
+bounded normalized $L^4$, by Montgomery--Vaughan on its square
+of length $Y^4\ll X^{1/10}$ and $\sum_{Y<p\le Y^2}p^{-1}=O(1)$.
+Proper powers in the log polynomial have bounded second and fourth
+moments by the same diagonal estimate. Thus we may subtract the
+sharp polynomial $\sum_{n\le Y}\Lambda(n)n^{-w}/\log n$.
+
+\emph{Frequency projection and slit.}
+Write $\widetilde W(v)=\int W(u)u^{v-1}\dd u$.
+Mellin inversion and a horizontal slit shift from $\Re v=2$
+to $\Re v=0$ express the prime-power logarithmic polynomial with
+weight $W_Q$ as the multiplier of $\log\zeta(\sigma+it)$ with
+symbol $m(\xi)=W_Q(e^{-\xi})$, plus the slit contribution
+\[
+ \int W_Q(u)\bigl(u^{-w}-u^{-1-it}\bigr)\frac{\dd u}{\log u}.
+\]
+The term $u^{-w}$ cancels the continuous cofactor. The second
+term is $O(1)$ including at $t=0$, by integration of
+$1/(u\log u)$ over the support. Proper prime powers are $O(1)$
+in absolute sum there by Mertens' estimate for the squares and
+absolute convergence for higher powers. The short polynomial
+at $n\le Y$ is killed by the multiplier.
+
+A smooth step centered at $a$ has symbol
+$\int\phi(v)\one_{\xi>a+v}\dd v$ with $\phi$ a fixed smooth
+transition density of mass one. Its operator is the average
+$\int\phi(v)M_{a+v}P_+M_{-a-v}\dd v$, where $P_+$ is the Riesz
+projection and $M_b$ the frequency modulation. Each step is
+uniformly bounded on $L^4$ by M. Riesz. Taking their difference
+gives the cofactor projection, uniformly in the location of the
+steps. On a dyad restrict the input to an enlarged dyad first.
+The discarded convolution tail has arbitrarily rapid power decay
+in $T$, since $\widetilde W(iv)=O_A(|v|^{-A})$ for $|v|\ge1$
+from the fixed log-scale transitions. On the core heights this
+proves the normalized $L^4$ bound $O(1)$ for $B$.
+
+For later use the crude estimate on $|t|\le T$ is
+$\|B(\sigma+i\cdot)\|_{L^4([-T,T])}\ll
+ (1+T)^{1/4}\log^{O(1)}(T+3)$ uniformly in $\sigma$ near $1/2$.
+Use the same multiplier on $\log\zeta$ without subtracting
+the short polynomial. The usual local product formula writes
+$\log\zeta$ on a unit interval as a smooth term of size
+$\log^{O(1)}(T+3)$ plus $O(\log(T+3))$ zero logarithms
+with bounded local $L^4$ norms, uniformly down to the line.
+At $t=0$ the two values along the continuation have a bounded jump.
+This estimate follows also by integrating the Selberg kernel
+as in \cref{sec:cutoff}. The complementary tails of the multiplier
+are summable by integration by parts and the same crude bounds.
+
+\emph{Smaller-factor polynomial.}
+Smooth its two endpoints on fixed log-width $O(\delta)$.
+The changed strips cost $O(\delta h)+o(h)$ pointwise by
+Brun--Titchmarsh at the lower end and the integer count at the
+upper end, as in the rectangularization. The continuous main term
+changes by $O(\delta h)$. Apply the same multiplier to
+$-\zeta'/\zeta$ for the smoothed polynomial, subtracting the pole.
+The proper powers here are $O(\log X)$ in absolute sum, by
+$\sum_{p\le X^{1/4}}\log p/p=O(\log X)$ and convergence for higher
+powers. On the core heights the centered polynomial has normalized
+$L^4$ norm $O_\delta(\log X)$. At heights below $X^{1/10}$ the
+crude bound is $\log^{O(1)}X$ in normalized $L^4$, from the RH
+local derivative bound at distance $1/\log X$ and the projection.
+The smooth pole term has size
+$O_{A,\delta}(X^{1/4}(1+|t|)^{-A})$ by integration by parts.
+Combined with the crude cofactor bound on dyads, its product with
+$B$ has total squared integral $O_\delta(\sqrt X)$.
+
+\emph{Variance and anchors.}
+Cauchy--Schwarz bounds the centered product by $O(V\log^2 X)$
+in squared integral per core height interval of size $V$. Heights below $X^{1/10}$ cost
+$X^{1/10}\log^{O(1)}X=o(\sqrt X)$ in the squared integral.
+Beyond $X^{10}$ the finite polynomials and compactly supported
+continuous terms have a crude pointwise product bound $O(X^2)$
+by absolute summation. The $t^{-2}$ tail in \eqref{eq:mellin} is
+then negligible. With $Q=X/h\asymp\sqrt X$, that estimate gives
+normalized variance $O(h\log^2 X)$ for the rectangular error.
+Choose $\delta$ small against the tolerance and apply Chebyshev.
+
+For the square transfer take $X=N^2$ and anchor blocks of length
+at most $\delta' N$ with $\delta'$ small against $\varepsilon$.
+For each block choose fixed widths $h_-$ and $h_+$ that bracket
+every $2n+1$ there with a margin of at least $\delta' N$.
+For an upper exception use starts just before $n^2$ and width
+$h_+$, so the original cell lies inside. For a lower exception
+use starts just after $n^2$ and width $h_-$, so the new interval
+lies inside the cell. The lower $p$ cutoff is monotone in the start, preserving both
+inequalities. The main terms differ by
+$O(\delta' N)$ since the density is $\log(5/3)$.
+Thus each bad anchor produces a set of starts of length
+$\gg_\varepsilon N$ in a fixed-width exceptional set.
+For $n=N$ the upper bracket can start at $n^2$ itself or that
+single anchor can be counted directly. All other sets lie in
+$[N^2,4N^2]$ and are disjoint after shortening to a common
+length. Sum the estimates for the finitely many widths.
+\end{proof}
+
+\section{Zero-cutoff certificates}\label{sec:cutoff}
+
+A coefficient $W$ with $W(1)=1$ and $W(k)\le0$ for $k\ge2$
+gives $L_W(S)=\sum_{n\in S}W(\Omega(n))\le\pi(S)$ for
+finite $S\subset\{2,3,\ldots\}$. Set $g_w(z)=(D_z(w)-1)/z$,
+continued analytically at zero. The two-point certificate uses the value
+at zero of the interpolant at $a,b>0$, and the derivative certificate
+uses $g_w(r)-rg'_w(r)$. The geometric certificate interpolates at
+$r,rq,\ldots,rq^{2m-1}$, with fixed $q>1$. The monomial interpolation
+remainder at zero has nonnegative sign, since both the $2m$th
+derivative and the product of the $2m$ signed distances are
+nonnegative. This gives the sign condition. The confluent certificate
+takes the Taylor interpolant of order $2m-1$ at $r$ and evaluates it at zero.
+
+\begin{theorem}[Confluent suppression]
+For $m\ge1$ and $0\le r\le1/2$,
+\[
+ 0\le\pi(S)-L_m^{\mathrm{conf}}(S;r)\le \frac{|S|}{2}(2r)^{2m}.
+\]
+\end{theorem}
+\begin{proof}
+Its layer weight is
+$W_m(k)=r^{k-1}\prod_{j=1}^{2m-1}(j+1-k)/j$.
+It is one for $k=1$, zero for $2\le k\le2m$, and equals
+$-r^{k-1}\binom{k-2}{2m-1}$ for $k\ge2m+1$.
+Use $\binom{k-2}{2m-1}\le2^{k-2}$ and $2r\le1$, then sum over $S$.
+\end{proof}
+
+\subsection{Difference-cancellation and the variance scale}
+
+\begin{theorem}[Localized variance on RH]\label{thm:certvariance}
+Put $L=\log\log X$. Scale the nodes of any of the four certificate
+families above by $1/L$, with $m$ and $q$ fixed. The resulting
+$L_W(x;h)=L_W((x,x+h]\cap\N)$ satisfies, for $1\le h\le X/2$,
+\[
+ X^{-1}\int_X^{2X}|L_W(x;h)-\mathcal A_W(x;h)|^2\dd x\ll h .
+\]
+Here $\mathcal A_W$ is the slit main term. Its leading coefficient
+against $h/\log X$ can be made arbitrarily close to one by choosing
+small fixed scaled nodes. For fixed $\varepsilon>0$ this gives
+$O_\varepsilon((X/h)(\log X)^2)$ for the measure where the prime
+count falls below $(1-\varepsilon)h/\log X$.
+\end{theorem}
+\begin{proof}
+Write the combined series as $P(w)+R(w)$, where $P(w)=\sum_p p^{-w}$
+and $g_w(0)=P(w)$. Interpolation kills the next $2m-1$ Taylor terms,
+with $m=1$ in the two-point and derivative cases. Taylor's integral
+remainder bounds $|R|$ by $O(r_*^{2m})\sup_{0\le u\le r_*}
+|D_u^{(2m+1)}|$, where $r_*$ is the largest node and derivatives here
+are in the layer parameter. In the confluent case the remainder is
+$-\int_0^r u^{2m-1}g_w^{(2m)}(u)\dd u/(2m-1)!$.
+Differentiating the Euler logarithm at small real $z$ shows that
+derivatives of order at least three are uniformly bounded on the
+vertical line, while the first two are bounded by
+$O(1+|P(w)|+|P(2w)|)$. The $d$th derivative is therefore bounded by
+\[
+ O_d\bigl((1+|P(w)|^d+|P(2w)|^d)(1+|\zeta(w)|^{r_*})\bigr)
+ \qquad(16\le|\Im w|\le 8X^{10}).
+\]
+Here $r_*\asymp 1/L$ absorbs the factor from $\zeta(2w)$ by Littlewood.
+On $\sigma=1/2+1/(2\log X)$, Hölder and the classical second moment
+of $\zeta$ give a bounded normalized $L^4$ norm for the last factor.
+
+For the other factors take $Y=U^{\nu_d}$ in the integrated Selberg
+formula of \cref{sec:semiprimes}, with $\nu_d>0$ so small that the
+required powers of $Y^2$ have length less than $U^{1/2}$.
+For $|t-\gamma|\ge1/\log U$, the integrated zero term is bounded
+by $O_d((|t-\gamma|\log U)^{-2})$ even if the integration starts
+at $\Re w=1/2$. For smaller distances the numerator difference
+in $K_Y$ vanishes to first order. Its integral is
+$O_d(1+\log^+(1/(|t-\gamma|\log U)))$.
+On cells of length $1/\log U$, let $n_j$ count zeros in the
+cell and its two neighbors. For any fixed power $k\ge1$ the
+$k$th power of a local sum of these logarithms is bounded by
+$n_j^{k-1}$ times the sum of the $k$th powers.
+Their integrals are $O_k(1/\log U)$ per zero, uniformly in the
+horizontal shift. By Rodgers' kernel moments and a lower bound
+for that kernel on adjacent cells, $\sum_j n_j^k/\log U\ll_k U$.
+The far terms also have bounded averaged moments by the kernel.
+Thus the log-zeta approximation by the short polynomial holds
+with normalized $L^k$ error $O_k(1)$ uniformly to the critical line.
+Montgomery--Vaughan on powers of the polynomial bounds the prime
+part by $O_k(\sqrt{1+\log\log U})$ in normalized $L^k$.
+Proper powers have bounded moments: in the diagonal of an integer
+power of that polynomial each nonzero single-prime exponent is
+at least two, with coefficients bounded by a fixed power of the
+exponent, so the resulting Euler product converges.
+At $2w$ apply the same approximation at height $2U$, where the
+prime polynomial has bounded moments by $\sum_p p^{-2}<\infty$.
+Since $P(w)=\log\zeta(w)-\tfrac12\log\zeta(2w)+O(1)$, it follows that
+\[
+ \int_U^{2U}|R(\sigma+it)|^2\dd t
+       \ll U r_*^{4m}(1+\log\log U)^{2m+1}\ll U
+ \qquad(16\le U\le 4X^{10}).
+\]
+On bounded height ranges the finite zero logarithms are locally
+integrable to every fixed power, including the logarithm at $2w=1$.
+The positive real layer powers near the finitely many zeros of
+$\zeta(w)$ are bounded there.
+
+Insert a smooth cutoff $W_X(u)=w_0(u/X)$ in physical space, with
+$w_0=1$ on $[1,3]$ and support in $[1/2,4]$. Mellin inversion and
+the slit shift split its polynomial into the localized slit
+and vertical terms. The inverse of the slit recovers $\mathcal A_W$
+on the relevant windows by Fubini.
+In the vertical term retain the phases of the log-zeta approximation.
+On each dyad $U\le X^{10}$ take both short-polynomial lengths below
+$X/2$ by decreasing $\nu_d$, including the frequencies $n^2$
+from $\log\zeta(2w)$. The cutoff multiplier annihilates each
+polynomial, since it multiplies $n^{-it}$ by $w_0(n/X)$.
+The convolution on an enlarged dyad has squared norm $O(U)$ by
+Minkowski, using the bounded $L^1$ norm of the Schwartz Mellin
+kernel and the remainder estimates. For the convolution tail,
+partition input heights dyadically, using the same $O(V)$ norm
+bounds for the remainders at heights $V\le4X^{10}$. Outside the
+enlarged output dyad, the chosen short polynomial is bounded
+by a fixed power of $U$. Its contribution and that of the dyadic
+short polynomials at input height $V$ are summable against the
+arbitrarily rapid decay of the Mellin kernel. Above $4X^{10}$
+the RH polynomial-growth bound suffices with a fixed sufficiently
+large decay exponent. On $|t|\le16$ this argument uses local
+logarithmic integrability on the finite strip.
+Finally, past $X^{10}$ the localized vertical term equals the
+finite polynomial minus the smooth slit transform.
+The polynomial has absolute bound $O(X)$ because the
+certificate layer weights are uniformly bounded, and the slit
+transform decays by integration by parts.
+Summing \eqref{eq:mellin} proves the variance bound.
+
+The small-parameter slit expansion, uniformly for $z$ in a disk of
+radius $O(1/L)$, has density $ze^{zL}/\log X$ times $1+O(1/L)$ after
+division by $z$ at zero. This follows from analyticity of $J_z(1)$,
+$J_0(1)=1$, and $1/\Gamma(z)=z+O(z^2)$ in the slit expansion.
+Cauchy's formula permits differentiation with respect to the scaled
+parameter. Thus the leading efficiency is the interpolant of $e^v$
+at zero on the fixed scaled nodes, with confluent interpolation
+where applicable. It tends to one as all the scaled nodes go to zero.
+For example it is $(b_0 e^{a_0}-a_0 e^{b_0})/(b_0-a_0)$ for two
+scaled nodes $a_0,b_0$, and $(1-r_0)e^{r_0}$ for the derivative.
+Apply Chebyshev and $L_W\le\pi$.
+\end{proof}
+
+At Legendre scale this gives $O_\varepsilon(\sqrt X\log^2 X)$
+for deficient starts. It also gives $O_\varepsilon(\log^2 N)$
+for deficient square anchors with a fixed lower relative tolerance:
+use the inside bracket of \cref{sec:semiprimes} and positivity of
+the prime count, with $\delta'$ chosen against the tolerance.
+
+\paragraph{Modulus correlations.}
+For each fixed $\alpha\in\R$ and $U\le X^2$ with $U\to\infty$,
+\[
+ \liminf\frac{1}{U\log\log U}\int_U^{2U}
+    |\log\zeta(\sigma+it)\log\zeta(\sigma+i(t+\alpha))|\dd t
+ \ge \pi/4,\qquad
+ \sigma=1/2+1/(2\log X).
+\]
+Here $(\sigma-1/2)\log U\le1$, so apply Bourgade's joint Gaussian
+limit \cite[Theorem 1.1]{bourgade} on $[0,U]$ and $[0,2U]$ and
+subtract to obtain convergence in law on $[U,2U]$. A fixed nonzero
+shift gives independent standard circular complex Gaussians.
+At shift zero the variables coincide. Each Gaussian has mean
+modulus $\sqrt\pi/2$ and mean squared modulus one.
+Truncation of the nonnegative product and weak convergence give
+the lower limit. This bound concerns the unprojected moduli.
+A lower bound for them alone gives no lower bound for a projected
+variance.
+
+\subsection{Total variation, covariance, and parity}
+
+\begin{theorem}[Total-variation constraints]
+Let $L>0$, $\eta\ge0$, and let $\mu$ be a compactly supported complex
+measure on the closed right half-plane. Put
+$W(k)=\Re\int z^k\dd\mu(z)$ and
+$\mathcal E=\Re\int ze^{Lz}\dd\mu(z)$. If $W(1)=1$, $W(k)\le0$ for
+$k\ge2$, and $\mathcal E\ge\eta$, then
+\[
+ \|\mu\|_{\TV}\ge (2+\eta)L/6.
+\]
+For a real signed measure supported on the positive half-line, the
+weaker sign assumptions $W(2j+2)\le0$ for all $j\ge0$ imply
+$\|\mu\|_{\TV}\ge e\eta L$ when $\mathcal E\ge\eta$.
+If its support is in $[s_{\min},\infty)$ and $s_{\min}L\ge1$,
+the latter bound strengthens to $\eta e^{s_{\min}L}/s_{\min}$.
+At $L=\log\log X$ the exponential is $(\log X)^{s_{\min}}$.
+\end{theorem}
+\begin{proof}
+The dual series
+\[
+ \tfrac23 Lz+\tfrac13 Lze^{Lz}-(1-e^{-Lz})=
+ \sum_{k\ge2}\frac{L^k}{(k-1)!}
+           \left(\tfrac13-\frac{(-1)^{k-1}}k\right)z^k
+\]
+has nonnegative coefficients. Integrate and take real parts.
+Since $|1-e^{-Lz}|\le2$ on the right half-plane,
+$(2+\eta)L/3\le2\|\mu\|_{\TV}$.
+On the positive real axis, the even-power series of
+$s(e^{Ls}-e^{-Ls})$ has positive coefficients.
+It gives $\eta\le\int se^{-Ls}\dd\mu(s)$.
+The maximum of $se^{-Ls}$ on $(0,\infty)$ is $1/(eL)$, and
+its maximum on $[s_{\min},\infty)$ when $s_{\min}L\ge1$ is
+$s_{\min}e^{-s_{\min}L}$. Compact support justifies termwise
+integration. The proof also applies with absolute exponential
+integrability $\int (1+|z|)e^{L|z|}\dd|\mu|<\infty$.
+The Lean results apply to finite sums.
+\end{proof}
+
+For counts $C_k$ with positive means $\mu_k$, let $Z_k=C_k/\mu_k$.
+Take $L_W=C_1-\sum_{k\ge2} a_k C_k$ with finitely many $a_k\ge0$
+and $\mu_L=\mathbb E L_W>0$. Put $p_k=a_k\mu_k/\mu_L$.
+Then $L_W/\mu_L=Z_1+\sum p_k(Z_1-Z_k)$, and
+\begin{align*}
+ \frac{\Var(L_W)}{\mu_L^2}
+ &=\Var(Z_1)+2\sum_{k\ge2}p_k\bigl(\Var(Z_1)-\Cov(Z_1,Z_k)\bigr)\\
+ &\qquad+\Var\!\left(\sum_{k\ge2}p_k(Z_1-Z_k)\right).
+\end{align*}
+If all the covariance gaps are nonnegative, pure primes minimize
+relative variance. If all the gaps are strictly positive, pure
+primes uniquely minimize it. In the weak case equality can occur
+when the active gaps are zero and the last variance vanishes.
+The same identity with one term shows that a general subtraction
+$C_1-B$ can strictly improve the ratio only if
+$\Cov(Z_1,B/\mathbb E B)>\Var(Z_1)$ (assuming both means in the
+identity are positive). These conclusions use conditions on the
+actual layer counts. Neither a total-variation bound nor a
+measure model supplies those conditions.
+
+For the Haar unitary model, write
+$[u^N]\det(1-uV)^b=\sum_{k=1}^N b^k C_k^{\rm RMT}$ with
+$V\in U(M)$. At $N=2M$ its prime covariance polynomial
+(using Hermitian covariance) is
+\[
+ P_M(b)=\frac{b}{N^2}\sum_{r=0}^{M-1}
+         \prod_{j=1}^{N-1-r}(1-b/j)\prod_{i=1}^{r}(1+b/i).
+\]
+In the Schur expansion the trace in $C_1^{\rm RMT}$
+selects hooks by the full-cycle character. The specialization of
+the conjugate Schur polynomial at $1^b$ gives the displayed products
+by the hook-content formula. The Haar means of the degree-$N$
+terms vanish by scalar invariance. Replacing $b$ by $-b$ reflects
+$r$ to $N-1-r$, hence the odd part is half the sum over all hooks.
+Writing each product as
+$(-1)^{N-1}\binom{b-1}{N-1-r}\binom{-b-1}{r}$, Chu--Vandermonde
+gives the full sum $(-1)^{N-1}\binom{-2}{N-1}=N$.
+Therefore $P_M(b)-P_M(-b)=b/(2M)$ and every covariance
+$\Cov_{U(N/2)}(C_1^{\rm RMT},C_{2m+1}^{\rm RMT})$ with $m\ge1$
+vanishes, at each even $N$.
+
+\section{Reproducibility and proof scope}
+
+\begin{leanbox}[Kernel checks and analytic inputs]
+The Lean 4.36 module contains 40 public theorems. They cover the odd-layer weights and exponent
+inequalities, the real-integral Plancherel floor and quadratic
+identities, the dyadic packing step, the Fej\'er kernel signs and
+overlaps, the pointwise Fourier positivity in the two measure
+examples, the finite total-variation inequalities, confluent
+suppression, the variance identity and monotonicity, and the
+finite covariance polynomial identity. The analytic estimates
+on zeta, Poisson summation in the measure models and identification
+of the Haar covariance polynomial are manuscript arguments.
+\end{leanbox}
+\noindent
+Run the module build and numerical replay from the repository root.
+\begin{verbatim}
+lake build LegendreConjecture.SharpRHPrimeFreeConstants
+python3 scripts/verify_22_sharp_rh_constants.py
+\end{verbatim}
+The replay checks the directed enclosure, atomic inequalities
+and finite identities. The audit of all 50 public declarations found only
+\texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}.
+
+\begin{thebibliography}{10}
+\bibitem{bfh} H. M. Bui, A. Florea and A. Heycock,
+  \emph{Small values of the Riemann zeta-function near the critical line},
+  \href{https://arxiv.org/abs/2610.27591}{arXiv:2610.27591}.
+\bibitem{bourgade} P. Bourgade, \emph{Mesoscopic fluctuations of the zeta zeros},
+  Probab. Theory Relat. Fields 148 (2010), 479--500.
+  \href{https://arxiv.org/abs/0902.1757}{arXiv:0902.1757}.
+\bibitem{cccm} E. Carneiro, V. Chandee, A. Chirre and M. B. Milinovich,
+  \emph{On Montgomery's pair correlation conjecture: a tale of three integrals},
+  J. Reine Angew. Math. 786 (2022), 205--243.
+  \href{https://arxiv.org/abs/2108.09258}{arXiv:2108.09258}.
+\bibitem{cms} E. Carneiro, M. B. Milinovich and K. Soundararajan,
+  \emph{Fourier optimization and prime gaps}, Comment. Math. Helv.
+  94 (2019), 533--568. \href{https://arxiv.org/abs/1708.04122}{arXiv:1708.04122}.
+\bibitem{ge} F. Ge, \emph{Mean values of the logarithmic derivative of the
+  Riemann zeta-function near the critical line},
+  \href{https://arxiv.org/abs/2211.08571}{arXiv:2211.08571}.
+\bibitem{harper} A. J. Harper, \emph{Sharp conditional bounds for moments
+  of the Riemann zeta function},
+  \href{https://arxiv.org/abs/1305.4618}{arXiv:1305.4618}.
+\bibitem{paper17} Legendre Conjecture Research Series, Paper 17,
+  \emph{Square-Anchored Semiprime Collapse}.
+\bibitem{rodgers} B. Rodgers, \emph{Tail bounds for counts of zeros and
+  eigenvalues, and an application to ratios}, Comment. Math. Helv.
+  92 (2017), 179--214. \href{https://arxiv.org/abs/1502.05658}{arXiv:1502.05658}.
+\end{thebibliography}
+
+\end{document}

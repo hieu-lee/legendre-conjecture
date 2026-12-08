@@ -1,0 +1,830 @@
+\documentclass[11pt]{article}
+\usepackage{legendre-paper}
+\papernumber{21}
+\runningtitle{Square-root prime gaps}
+\hypersetup{pdftitle={Square-root prime gaps and consecutive Legendre intervals}}
+\newcommand{\dd}{\,\mathrm{d}}
+\newcommand{\saving}{\mathrel{\ll_S}}
+\newcommand{\lossfine}{0.9704582910635021}
+\newcommand{\losscoarse}{0.9523137755915692}
+\DeclareMathOperator{\meas}{meas}
+
+\begin{document}
+\begin{center}
+  {\small\bfseries\color{TealAccent} PRIME STRUCTURE IN LEGENDRE INTERVALS
+   \enspace\textbullet\enspace PAPER 21\par}
+  \vspace{0.65em}
+  {\LARGE\bfseries\color{NavyBlue} Square-Root Prime Gaps and Consecutive
+    Legendre Intervals\par}
+  \vspace{0.5em}
+  {\large A multi-factor Harman sieve with an outward-rounded loss ledger\par}
+\end{center}
+
+\begin{abstract}
+We give a Harman sieve reduction for the mass of gaps of length at least
+\(\sqrt X\) between consecutive primes. Guth--Maynard and Chen--Gupta--Li bounds
+apply to subsets of the polynomial factors, and a continuous Huxley argument
+covers the small level sets. The initial sieve terms admit a direct treatment at
+the new parameters, including primes up to \(2\sqrt X\). A finite computation
+bounds the positive terms discarded by the sieve. We give the resulting
+exponent transfer to bad square intervals and contiguous runs of nonempty
+square intervals. The certified exponents are
+\(549/1000\) for the gap mass, \(49/500\) for the number of bad
+indices, and \(451/500\) for the longest contiguous run, with
+arbitrarily small exponent slack.
+\end{abstract}
+
+\section{Gap mass and consecutive runs}
+Write \(p^+\) for the next prime after \(p\), and set
+\[
+ G(X)=\sum_{\substack{X\le p\le2X\\p^+-p\ge\sqrt X}}(p^+-p),\qquad
+ E(X)=\{y\in[X,2X]:(y,y+\sqrt X]\cap\mathbb P=\varnothing\}.
+\]
+Let \(B(N)\) count \(N\le n<2N\) with no prime in \((n^2,(n+1)^2)\).
+Let \(K(N)\) denote the longest contiguous run of the other indices in
+\([N,2N)\). We use \(X\) for the dyadic scale and \(y\) for a moving left endpoint.
+
+\begin{theorem}\label{thm:criterion}
+For \(\alpha=549/1000\) or \(11/20\), and every
+\(\varepsilon>0\),
+\[
+ G(X)+\meas E(X)\ll_\varepsilon X^{\alpha+\varepsilon},\qquad
+ B(N)\ll_\varepsilon N^{2\alpha-1+\varepsilon},\qquad
+ K(N)\gg_\varepsilon N^{2-2\alpha-\varepsilon}.
+\]
+The run in the last bound lies wholly in \([N,2N)\).
+\end{theorem}
+
+\begin{keyresult}[Exponents and reproducible loss bounds]
+\centering
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+\(\alpha\) & Bad indices & Run length & Upper loss\\
+\midrule
+\(549/1000\) & \(0.098\) & \(0.902\) & \(\lossfine\)\\
+\(11/20\) & \(0.100\) & \(0.900\) & \(\losscoarse\)\\
+\bottomrule
+\end{tabular}
+\end{keyresult}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1.09cm,y=0.73cm,font=\small]
+  \draw[MutedGray!30] (0,-0.1) -- (10.4,-0.1);
+  \node[anchor=west,color=MutedGray] at (0,0.35) {Result};
+  \node[anchor=west,color=MutedGray] at (4.1,0.35) {Gap mass};
+  \node[anchor=west,color=MutedGray] at (7.4,0.35) {Nonempty run};
+  \foreach \y/\authorname/\gap/\run/\leftbar/\rightbar in {
+    0.9/Matom\"aki/{2/3}/{2/3}/1.667/0.667,
+    1.8/Heath-Brown/0.600/0.800/1.000/2.000,
+    2.7/J\"arviniemi/0.570/0.860/0.700/2.600,
+    3.6/{Ray (preprint)}/0.5575/0.885/0.575/2.850,
+    4.5/{Paper 21}/0.549/0.902/0.490/3.020
+  } {
+    \node[anchor=west] at (0,-\y) {\authorname};
+    \draw[NavyBlue!28,line width=5pt,line cap=round]
+      (4.17,-\y-0.21) -- +(\leftbar,0);
+    \draw[TealAccent!40,line width=5pt,line cap=round]
+      (7.47,-\y-0.21) -- +(\rightbar,0);
+    \node[anchor=west] at (4.1,-\y+0.12) {\(\gap\)};
+    \node[anchor=west] at (7.4,-\y+0.12) {\(\run\)};
+  }
+  \node[anchor=west,color=MutedGray,font=\footnotesize] at (4.1,-5.03)
+    {Baseline \(0.50\)};
+  \node[anchor=west,color=MutedGray,font=\footnotesize] at (7.4,-5.03)
+    {Baseline \(0.60\)};
+\end{tikzpicture}
+\caption{The exponents in the square-root exceptional-set problem and the
+corresponding consecutive-run exponents. The Matom\"aki, Heath-Brown and
+J\"arviniemi bounds come from \cite{mat,hbv,jar}. Ray's preprint
+reports the intermediate exponent \(0.5575\) \cite{ray}. The last
+row uses the \(549/1000\) parameter in \cref{thm:criterion}.}
+\label{fig:progress}
+\end{figure}
+
+\section{The comparison intervals and cleaned products}
+Fix arbitrarily small \(\nu>0\), and put
+\[
+ \delta_0=\frac{X^{-1/2}}{(\log\log X)^2},\quad
+ \delta_1=e^{-\sqrt{\log X}},\quad
+ H'=\frac{\sqrt X}{(\log\log X)^4},\quad
+ S=\exp((\log\log X)^{17}),\quad R=X^{\rho+\nu}.
+\]
+Take \(T=X^{1/2}S^2\), \(T_0=\exp(\sqrt{\log X}/3)\), and \(L_\zeta=X^{1/4}\).
+For an integer \(m\) in the comparison range, let
+\[
+ \mathcal A(m)=(mH',mH'(1+\delta_0)]\cap\N,\qquad
+ \mathcal B(m)=(mH',mH'(1+\delta_1)]\cap\N.
+\]
+Write \(\mathcal D_d=\{u:du\in\mathcal D\}\) and
+\(S(\mathcal D,z)=\#\{u\in\mathcal D:P^-(u)\ge z\}\), with
+\(P^-(1)=+\infty\). We say a sum transfers if its \(\mathcal A\) evaluation
+equals \(\delta_0/\delta_1\) times its \(\mathcal B\) evaluation up to
+\(o(\delta_0 X/\log X)\), outside \(O(R)\) anchors. In analytic estimates
+\(U\saving V\) means \(U\ll VS^{-c}\) for some constant \(c>0\).
+
+We use J\"arviniemi's Proposition 2.1 and the cleaning in
+\cite[Sections 3--4]{jar}. For any of the sums below these reduce transfer
+to
+\begin{equation}\label{eq:dir}
+ \int_{T_1}^{2T_1}|F(it)M(it)|\dd t \saving RX
+ \qquad(T_0\le T_1\le2T_1\le T),
+\end{equation}
+where \(M\) is the sparse polynomial supported on distinct anchors with
+coefficients of modulus one. Cleaning precedes the large-value analysis.
+The narrow bad-divisor bands, the close small-prime pairs, and the proper
+powers are dealt with by J\"arviniemi's Lemmas 4.3--4.5. Use the same
+parameters \(z_1=\exp(\log X/(\log\log X)^5)\) and
+\(z_2=\exp(\log X/(\log\log X)^3)\).
+The cleanup lengths include the power cutoffs used in Proposition 6.1(i).
+At the lower end include the first power cutoff below \(z_1\). This adds one
+admissible cutoff and preserves the stated cardinality of the cleanup set.
+Apply the reduction with \(R'=X^{\rho+\nu/2}\) and take the union over
+\(S^{o(1)}\) choices of polynomials. This gives \(O(R)\) exceptions, and
+any fixed power budget in the proof of \eqref{eq:dir} can be made smaller
+than \(\nu/2\).
+
+By Information 4.15, there are \(O(\log X/\log z_1)\) primitive
+factors. Their dyadic support contains an integer of size \(\asymp X\)
+whenever the block contributes. If their lengths are \(N_j\), then
+\begin{equation}\label{eq:product}
+ X S^{-o(1)}\le\prod_jN_j\le X S^{o(1)}.
+\end{equation}
+The multiplicative error is at most \(2^{O(\log X/\log z_1)}\) times
+a fixed constant. When factors are grouped and the resulting polynomial
+is cut into dyadic pieces, its support spans the product of those same
+dyadic widths. Across any partition the sum of their logarithmic widths
+is still \(O(\log X/\log z_1)\). Consequently \eqref{eq:product} stays
+valid, including for the product of lengths used after choosing a sparse
+mean-value partner. Powers up to 80 and the dyadic decompositions needed
+to apply large-value estimates increase the number of choices by
+\(S^{o(1)}\).
+
+Each factor other than a long irregular zeta sum has rough support and
+coefficients bounded by a fixed power of \(\log X\) at the primitive level.
+This includes an undecomposed prime sum longer than \(L_\zeta\).
+For a product of length \(X^{O(1)}\) or any fixed power of such a product,
+the divisor-counting argument of \cite[Lemma 5.3(ii)]{jar} gives
+\[
+  \max_n|b_n|\le
+  \exp\bigl(O((\log\log X)^{16})\bigr)=S^{o(1)}.
+\]
+Indeed there are \(O(\log X/\log z_1)\) factors and the number of
+allocations of the prime factors of a rough integer is bounded by the
+corresponding power of its divisor count. Constant factors from the
+identity can be omitted. For every remaining primitive factor the
+pointwise Vinogradov--Korobov bound in \cite[Lemma 5.2]{jar} saves
+\(\exp(-c(\log X)^{1/5})\). This bound holds for long ordinary prime
+sums as well. If a grouped factor contains at least one such primitive
+factor, it has the same saving up to \(S^{o(1)}\).
+
+We use the long-zeta reduction of \cite[Lemma 5.4]{jar} for the long
+\(\xi_0\) and \(\xi_0\log\) factors with \(Z\ge T_1z_2\).
+With two or more zeta factors, the proof of \cite[Lemma 5.9]{jar}
+applies at either new \(\rho\). Its term containing \(\sqrt R\) is
+\(\ll X^{1+\epsilon}\sqrt R\) after the \(S\)-losses are absorbed, and
+the term containing \(R^{3/4}\) in the three-zeta case has the same
+positive power margin. The other terms use
+\(Z\ge X^{1/4+\eta}\), where \(\eta=\exp(- (\log\log\log X)^2)\)
+comes from the cleanup. In the case of one zeta factor, only the
+non-zeta factors are eligible for the sparse mean-value partner.
+
+\section{Large values and the continuous time cover}
+\label{sec:levels}
+
+Write \(a=\log N/\log X\), \(\tau=1/2\) and
+\(w=\log(N/V)/\log X\). A level set with a \(1\)-separated
+sample of cardinality \(X^t\) has an upper bound on \(t\) from each
+applicable row of the following table. Take the maximum within a row.
+Finite level-set decompositions only change the bounds by \(o(1)\).
+The Huxley and mean-value rows have the stronger error
+\(o(\log S)/\log X\) after retaining the exact factor \(T\) in
+off-diagonal terms.
+\begin{center}
+\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Estimate & Exponents\\
+\midrule
+Mean value & \(2w,\ \tau+2w-a\)\\
+Huxley & \(2w,\ \tau+6w-2a\)\\
+Jutila \(k=3\) & \(2w,\ \tau+16w/3-2a,\ \tau+24w-6a\)\\
+Guth--Maynard 1.1 & \(2w,\ 4w-2a/5,\ \tau+4w-8a/5\)\\
+Chen--Gupta--Li 1.1 & \(2w,\ \tau/2+4w-a,\ \tau+4w-8a/5\)\\
+Guth--Maynard 12.1 &
+\(2w,\ \tau/2+4w-a,\ 9\tau/5-14a/5+(12a-6\tau)w/a\)\\
+\bottomrule
+\end{tabular}
+\end{center}
+The last two rows require \(a\ge2\tau/3\) and \(5\tau/6\le a\le\tau\),
+respectively. The last row also requires \(w/a\le3/10\). Classical mean
+value handles \(N>T_1\) when applying Proposition 12.1 at the local
+height. For the other cases, the terms are nondecreasing in the local
+height exponent throughout their specified ranges. The term
+\(T N^2 V^{-4}\) at \(q=q_1=1\) in Chen--Gupta--Li is dominated by
+\(T N^{12/5}V^{-4}\). The source formulas are
+\cite[Theorem 1.1, Proposition 12.1 and Section 12]{gm},
+\cite[Theorem 1.1]{cgl}, and \cite[Lemma 5.10]{jar}.
+For example, at \(a=5/12\) and \(w=a/4\), the Guth--Maynard and
+Chen--Gupta--Li maxima are \(1/4\), whereas the Huxley maximum is
+\(7/24\). The coefficient bound in \cref{eq:product} and the following
+paragraph allows rescaling to 1-bounded coefficients in the newer results.
+
+For the zeta factor, write its length exponent as \(z\) and its
+deficit as \(w_Z\). The separate estimates are
+\begin{equation}\label{eq:zeta}
+ w_Z\ge\max\left(0,\ \frac{z}{2}+\frac{t-\tau}{4},\ 
+           \frac{z}{2}+\frac{t-2\tau}{12},\ 
+           \frac{z}{2}-\frac{13\tau}{84}\right)
+\end{equation}
+up to the corresponding errors. The fourth moment, with an \(S^{o(1)}\)
+loss, is \cite[Lemma 5.7]{jar}. For the twelfth moment, the short-zeta
+Perron representation in \cite[Lemmas 5.5--5.6]{jar} writes the ordinary
+sum of length \(Q\) as \(O(Q^{1/2})\) plus a convolution of
+\(Q^{1/2}|\zeta(1/2+i\cdot)|\) with \((1+|u|)^{-1}\) on
+\(|u|\le T_1/2\), up to a harmless subpower loss for
+\(Q\le T_1z_2\). The mass of this kernel is logarithmic. Summing its
+translates over the separated points gives another logarithmic factor.
+H\"older and \cite{twelfth} bound the sum of twelfth powers by
+\(Q^6T_1^2 X^{o(1)}\). Expanding \(\xi_0\) as in J\"arviniemi
+costs at most \(z_2^{O(1)}=X^{o(1)}\). Partial summation handles the
+logarithmic weight, and the proper-power weight has pointwise bound
+\(Z^{1/2}X^{o(1)}\). Inserting Bourgain's pointwise zeta bound
+\cite{bourgain} into the same representation gives the fourth entry
+of \eqref{eq:zeta}. Thus in \(u_Z=2w_Z-z\) the nontrivial bounds are
+\((t-\tau)/2,(t-2\tau)/6,-13\tau/42\), independently of \(z\).
+
+\begin{intuitionbox}[Choosing a partner on each level set]
+Large-value bounds give lower bounds for the sum of deficits over any
+group of factors. We can combine different partitions for the direct
+and sparse bounds. The choice of the sparse partner uses the levels on
+one set at a time.
+\end{intuitionbox}
+
+For a precise version, partition the times into simultaneous dyadic
+levels on up to six grouped factors. Times where a factor is below
+\(X^{-2}\) contribute negligibly by \eqref{eq:product}. Choose one
+time from every occupied unit interval and keep the larger parity
+class. The selected times are 1-separated and their number is at
+least half the measure of the level set. For a subset of non-zeta
+factors, apply the large-value rows to its product and powers
+\(1\le k\le80\). If the power spans several dyadic pieces, at each
+sample point one piece attains its share of the lower bound. Keep
+the largest class of points with the same piece. This costs a factor
+\(S^{o(1)}\) in cardinality and threshold, and the piece's length
+differs from the product length by at most \(S^{o(1)}\). The power
+has length exponent \(ka\) and deficit \(kw\). If a term of a row is \(c_0+c_1ka+c_2kw\), its inequality
+gives
+\[
+ w\ge\frac{t-c_0-c_1ka}{c_2k},\qquad
+ 2w-a\ge\frac{2(t-c_0)}{c_2k}-(1+2c_1/c_2)a .
+\]
+The minimum over a row is valid, because some term attains the
+maximum. In the affine rows, \(c_1\le0\) and \(1+2c_1/c_2\ge0\),
+so the two right sides take their minima at opposite endpoints.
+For Proposition 12.1, write the third deficit bound as
+\[
+ a\left(\frac7{30}+\frac{t-2\tau/5}{12ka-6\tau}\right).
+\]
+The parenthesis takes its minimum at the upper endpoint when
+\(t\ge2\tau/5\), and at the lower endpoint otherwise. Also cap
+the parenthesis at \(3/10\), to retain validity beyond the row's
+deficit range. The parenthesis is positive on the range used here.
+In the coupled bound use the upper endpoint for \(a\) if the first
+formula applies, since \(2\min(\cdot,3/10)-1<0\). In the second
+case use the lower endpoint in \(2w\) and the upper endpoint in
+\(-a\). The other two terms of that row have the same affine
+inversion as above.
+
+The checker computes partition maxima of these lower bounds,
+separately for \(\sum w\) and \(\sum(2w-a)\). Split off the member
+containing the first index, then maximize over that member and the
+best partition of its complement. The zeta factor, when present,
+contributes separately. A direct estimate uses \(|M|\le R\) and
+succeeds with a fixed margin when \(\sum w>t\). For a non-zeta
+partner \(B\) and the complementary product \(C\), apply
+Cauchy--Schwarz on the level set and Heath-Brown's sparse mean-value
+theorem \cite[Proposition 1]{hbv}. The terms of its bound use
+\(B^2R^2\) and \(BRT(BT)^\epsilon\), respectively, since
+\(R<T^{1/3}\). With \(w_C\) and \(a_C\) the total complementary
+deficit and length exponent, the resulting two tests are
+\begin{equation}\label{eq:pair}
+ t < 2w_C,\qquad t < \tfrac12+\rho+2w_C-a_C.
+\end{equation}
+Here the factor \(S^{o(1)}\) in \(BC=X S^{o(1)}\) is retained
+before taking exponents. Both tests must hold for the chosen partner.
+The factor \((BT)^\epsilon\) consumes arbitrarily little of the
+fixed margin. Maximize the direct test and the minima of the two
+tests for each partner. Every lower bound in the resulting expression
+is monotone in \(t\), including the exact infimum over a box for the
+mixed term. Each implementation candidate is monotone as well. A numerical lower enclosure at a
+cell's left endpoint can therefore be compared with its
+right endpoint plus a fixed margin. For \(t=1/2+o(1)\), use the
+endpoint's fixed margin. The checks concern real continuum cells.
+
+\subsection{Tiny sets of separated times}
+
+For \(t\le t_* = 1/200+O(2^{-60})\), use the Huxley row alone on
+non-zeta groups. If \(ka\ge1/4+t_*\), then the off-diagonal term
+satisfying \(t-e\le1/2-2ka+6kw\) gives
+\(6kw\ge3(t-e)\) for every \(e\ge0\). The diagonal term gives the
+same result. Thus
+\[
+ |\mathcal U|\le S^{o(1)} X^{2kw}.
+\]
+The implementation uses a strict buffer in the condition on \(ka\).
+It absorbs the \(2\log S/\log X\) in the height and the differences
+between true dyadic lengths and the limiting lengths. In particular,
+the off-diagonal term's resulting error can be taken to be no larger
+than the diagonal term's \(o(\log S)/\log X\).
+Using \eqref{eq:product}, apply the inequality in physical size units
+\(N_j/|F_j|\), with the regrouping errors bounded by \(S^{o(1)}\).
+
+Among its two strategies the checker allows a direct total Huxley
+slope larger than one, or a complementary slope larger than one half
+if \(a_B>1/2-\rho\). The second test of \eqref{eq:pair} then follows
+from the first using the fixed partner length margin. The same slopes
+at equality suffice if some unused factor gives the pointwise
+Vinogradov--Korobov saving. A zeta sum contributes slope \(1/4\)
+with the extra saving \(X^{\eta/2} S^{-o(1)}\) by the fourth moment
+and the cleanup. For \(|\mathcal U|\le\exp(c(\log X)^{1/5}/4)\)
+the direct estimate already wins by the primitive pointwise bound.
+Above that threshold, a strictly greater slope saves more than a
+fixed power of \(S\). In the equality cases the unused-factor or
+zeta savings exceed any fixed power of \(S\). This proves the
+tiny-set tests with the original scale in \eqref{eq:dir}.
+
+We also use two structural tests. The first is the proof of
+\cite[Proposition 6.1(i)]{jar}, with
+\(A,B>X^{1/2-\rho+\epsilon_0}\) and a nonconstant third group.
+That part of the proof uses Huxley, clean separation of the power
+cutoffs and the pointwise saving on the third group. The condition
+\(AC\ll H'R\) follows from \eqref{eq:product}. Its weighted average
+of the Huxley and moment estimates gives the first test of
+\eqref{eq:pair} with an \(S\)-saving. Explicitly, choosing
+\(T^{2/(2k+1)}<C<T^{2/(2k-1)}\), the two terms in that proof are
+controlled by
+\[
+ T^{(k-1)/k}\saving A^{(2k-1)/(2k)},\qquad
+ T\saving A^{(2k-1)/(2k)}C ,
+\]
+where \(A\ge B\) and \(ABC\ge XS^{-o(1)}\). Substitution shows
+these using the upper and lower clean separation on \(C\).
+The proof uses the pointwise saving when the diagonal dominates.
+The second structural test is the proof of
+\cite[Proposition 6.1(iii)]{jar}. It applies with a zeta group of
+length \(A\), \(B<X^{1/2-\epsilon_0}\), and
+\(C<X^{1/4+\rho-\epsilon_0}\). The fourth moment and the second
+moment on \(C^2\) bound the level-set measure by
+\[
+ S^{o(1)}\left(\frac{T^{1/2}}{A}+\frac{T}{AC}\right)
+              (A^{1-\sigma_A}C^{1-\sigma_C})^2.
+\]
+The factors \(T^{1/2}/A\) and \(T/(AC)\) save powers of \(S\)
+by the zeta cutoff and the bound on \(B\). The second sparse test
+uses \(T^{1/2}C\ll H'R S^{-c}\) and \(T\ll H'R S^{-c}\).
+These proofs require no uniform restriction \(\sigma\le4/5\).
+
+\section{Starting the Buchstab recursion}
+\label{sec:start}
+
+Fix a sufficiently small \(\delta>0\), with \(\delta\le10^{-4}\).
+Let \(s=\rho-\delta\), \(z_*=X^s\). The first two applications of
+Buchstab's identity give
+\begin{equation}\label{eq:start}
+ S(\mathcal A,2\sqrt X)=S(\mathcal A,z_*)-
+ \sum_{z_*\le p<2\sqrt X} S(\mathcal A_p,z_*)+
+ \sum_{z_*\le q<p<2\sqrt X} S(\mathcal A_{pq},q).
+\end{equation}
+For an unsifted interval \((y,y+h]\) the raw \(n=0\) and \(n=1\)
+counts are exactly
+\[
+ \lfloor y+h\rfloor-\lfloor y\rfloor=h+O(1),\qquad
+ \sum_{p\le\sqrt X}
+   \left(\left\lfloor\frac{y+h}{p}\right\rfloor-
+         \left\lfloor\frac{y}{p}\right\rfloor\right)
+ =h\sum_{p\le\sqrt X}\frac1p+O(\pi(\sqrt X)).
+\]
+The raw \(n=0\) count transfers by this floor identity. The floor
+error for \(p<X^{12/25}\) in the raw \(n=1\) term is
+\(O(X^{12/25})=o(\delta_0 X/\log X)\), uniformly for both scaled
+comparison intervals. We can also obtain that error scale for the
+raw upper range. Split the prime and unrestricted cofactor into
+dyadic blocks \(P\) and \(H\), retaining the blocks with \(PH\asymp X\).
+The proof of Proposition 2.1 applies with support in fixed positive
+multiples of \(X\), as the Perron error bounds there are uniform on that
+support. Only \(O((\log X)^2)\) blocks occur. Here
+\(a_P=1/2-d+o(1)\) and \(a_H=1/2+d+o(1)\), with \(0\le d\le1/50\).
+
+For \(H>T_1z_2\), the first derivative estimate gives
+\(|H(it)|\ll H/T_1\), since the absolute derivative of
+\(-t\log u/(2\pi)\) on the support is between constant multiples of
+\(T_1/H\) and is less than \(1/2\). The pointwise prime saving
+of Lemma 5.2 then implies \eqref{eq:dir}, using \(|M|\le R\).
+For \(H\le T_1z_2\) the fourth moment of the plain cofactor sum
+as in \cite[Lemma 5.5]{jar}, with a subpower loss, and classical
+mean value for \(P\) give
+\[
+ w_P\ge t/2-d/2-o(1),\qquad
+ w_H\ge t/4+1/8+d/2-o(1).
+\]
+Thus \(w_P+w_H\ge3t/4+1/8-o(1)\). For \(t\le9/20\) the direct
+test wins with margin \(1/80\). For \(t\ge9/20\) use Cauchy--Schwarz
+with the empty sparse partner, so that \(\int_0^T|M|^2\ll RT\)
+by mean value. The needed inequality is then
+\(w_P+w_H>(t+1/2-\rho)/2\). The excess in the bound is at least
+\(\rho/2-1/80>0\). This covers the full raw prime range up to
+\(\sqrt X\). Using \(R'=X^{\rho+\nu/2}\) absorbs the union over
+its dyadic blocks.
+
+The terms of \eqref{eq:start} include roughness on the cofactor.
+For fixed small \(\varepsilon>0\), primes between \(X^\varepsilon\)
+and \(X^s\) are handled by the initial sift. The negative term
+starts at \(z_*\) and is treated next.
+
+\begin{lemma}\label{lem:packing}
+Suppose the explicit prime exponents can be partitioned into initial
+groups of lengths \(X^m\) and \(X^n\), and the sift cutoff exponent is
+\(z\). The following strict conditions suffice for transfer:
+\[
+ z<\rho,\qquad m<\tfrac12,\qquad n+z<\tfrac14+\rho,\qquad
+ m+n<\tfrac34 .
+\]
+\end{lemma}
+\begin{proof}
+The auxiliary small factors have individual length at most \(X^z\).
+If the factor \(H\) is zeta, start with the two given groups and
+greedily adjoin auxiliary factors to \(B\) or \(C\), with caps
+just below \(1/2\) and \(1/4+\rho\). If both insertions of a factor
+of exponent \(r\le z\) failed, its exponent plus the two existing
+groups and \(H\) would exceed
+\(1/4+1/2+(1/4+\rho)-r\) less the cap margins. This is above
+one by a fixed amount if we choose the margins smaller than
+\((\rho-z)/4\). It contradicts \eqref{eq:product}. Apply the
+one-zeta structural test.
+
+If \(H\) is short, at least one auxiliary factor exists because
+\(m+n<3/4\). Reserve one of them. Grow the first group until it
+exceeds \(1/2-\rho\) by a small fixed margin, if it has not already
+done so. This is possible since \(n+z<1/4+\rho\) and
+\(H\) has exponent at most \(1/4\). The group stays below
+\(1/2\) by a fixed margin, either by its original bound or because
+the final insertion adds at most \(z<\rho\). The complementary
+group excluding the reserved factor has exponent at least
+\(1-m'-z-o(1)>1/2-\rho\), where \(m'\) is the grown first group.
+The two-long-group test applies. This avoids applying the
+high-value cutoff from \cite[Lemma 5.8]{jar}.
+\end{proof}
+
+For \(n=0\) apply \cref{lem:packing} with \(m=n=0\) and \(z=s\).
+For \(n=1\) and \(z_*\le p\le X^{12/25}\) apply it with \(p\) in
+the first group. This covers the full lower portion, including the
+lower cutoff. In the range \(X^{12/25}<p<2\sqrt X\), keep \(p\)
+intact when all cofactors are short. There is an auxiliary factor
+to reserve, because \(pH\) has exponent at most \(3/4+o(1)\).
+The two remaining groups have lower exponents \(12/25-o(1)\)
+and \(1/2-s-o(1)\), both strictly above \(1/2-\rho\).
+
+For the same endpoint range one may always perform the \(k=4\)
+Heath-Brown decomposition of \(p\). If it and \(H\) have two zeta
+factors, apply the two-zeta estimate. If the unique zeta factor comes
+from \(p\) and \(H\) is short, take the remaining pieces of \(p\)
+as the initial \(B\) and \(H\) as the initial \(C\). Their upper
+exponents are \(1/4+o(1)\) and \(1/4\). If the unique zeta factor
+is \(H\), merge any two pieces of \(p\) with total exponent at
+most \(1/4\) until no pair remains. There are at most four merged
+pieces: five pieces with each pair summing to more than \(1/4\)
+would have total exponent greater than \(5/8\). The largest piece
+has exponent at least \(3/25-o(1)\), and at most \(1/4\).
+Use this piece for the initial \(C\), and the rest for \(B\).
+The initial exponents are then at most \(1/4\) and
+\(1/2-3/25+o(1)\), respectively. In both one-zeta cases the same
+greedy insertion proof applies to the factors of exponent at most
+\(s\). If all factors are short in the decomposed case, regroup the
+pieces of \(p\) and use the two-long-group proof above. This
+covers the endpoint, including \(p=\sqrt X\) when it is prime
+and the entire constant-factor extension to \(2\sqrt X\).
+The argument uses the limiting upper exponent \(1/2\) only in
+inequalities with fixed slack.
+
+\section{The box tests and the loss ledger}
+\label{sec:ledger}
+
+A box records half-open exponent bands for the ordered explicit
+primes, with a final endpoint included as needed. Its lower and
+upper sums enclose the possible sum. If they bracket one, there
+can be a term with cofactor one. Before an emptiness test or a
+prime-recognition test, an even box charges its full loss including
+the unit term. An odd box with a unit intersection causes the
+enclosing expansion to fall back to the full even-parent loss.
+This sign rule is necessary even if \(1-\sum a_i<a_{\rm last}\),
+which only excludes cofactors larger than one.
+
+Outside the unit case, the cofactor is prime when the upper
+exponent of the cofactor is strictly less than twice the lower
+exponent of the least explicit prime. This follows because every
+prime divisor of a composite cofactor would be at least that
+least prime. This case tests the tuple of prime polynomials
+directly or after a Heath-Brown split. A split of a prime of
+exponent less than \(1/2\) produces either a zeta factor and the
+remainder, or a maximal short packing with at most three groups.
+Four groups would give two disjoint pairs, each of total exponent
+at least \(1/4\), contradicting the original prime length.
+A three-group packing has smallest pair sum at least \(1/4\).
+Thus its largest group has exponent between \(\max(a_{\rm lo}/3,1/8)\)
+and \(\min(1/4,a_{\rm hi}-1/4)\), where the prime exponent lies
+in \([a_{\rm lo},a_{\rm hi}]\). Given that group, the largest
+remaining group has at least half the remaining exponent. These
+relations give the continuous cells checked by the program.
+For primes shorter than \(X^{1/3}\) three short groups are
+impossible because all three pair sums would total at least
+\(3/4\), twice a total of at least \(3/8\). This also justifies
+the double-decomposition test. The case with two zeta factors
+uses the two-zeta estimate. The decomposition operates within
+each summand of the identity, so regrouping does not duplicate
+a signed sum.
+
+For a general sifted box, denote the product of explicit prime
+lengths by \(P\). If there is a zeta factor, consider it separately,
+whether it is \(H\) or one of the large auxiliary factors.
+When there is exactly one, the other auxiliary factors can be
+combined into one bounded product. To apply the structural zeta
+test, one can assign a subset of explicit prime factors to \(B\)
+with exponent between \(1/2-\rho\) and \(1/2\), and put everything
+remaining after the zeta factor in \(C\). Alternatively, the
+explicit subset can be \(C\), with exponent between \(1/4\) and
+\(1/4+\rho\). The complementary length bound follows from
+\(A B C=X S^{o(1)}\). For a cutoff below \(\rho\), the small-factor
+insertion also suffices when the two starting groups fit the two
+caps. The single-zeta level-set test covers further cases by
+slicing the possible distinguished zeta length and enclosing the
+remaining product. The cleanup and the long-zeta reduction allow
+its upper limiting exponent to be taken as \(1/2\), with an
+arbitrarily small enlargement in the code.
+
+If there is no zeta factor, first try the explicit primes and
+one group of exponent near \(1-\log P/\log X\). Otherwise, if
+\(\log P/\log X<3/4\) with fixed margin, start with \(H\) and keep
+adding small auxiliaries while the group stays below \(1/4\).
+The total remainder has exponent above \(1/4\), so some factor
+does not fit. The chosen exponent lies between
+\(1/4-\min(z,1/4)\) and \(1/4\), up to the length errors, where
+\(z\) is the current cutoff exponent. Check this group, the
+other auxiliaries, and the explicit prime groups over the entire
+range of the chosen exponent. This protects the no-zeta part
+of the transfer even when the cutoff is above the original
+classical cutoff. All attempted groupings use subsets of the
+actual factors or these explicitly bounded pieces.
+
+In each two-step expansion, the first base cutoff \(z\) and
+the second base cutoff \(z'\) are positive and no larger than
+the lower band endpoint of the corresponding variable cutoff.
+The classical choice tests \cref{lem:packing}, and the other
+candidates test both the zeta and non-zeta options just described.
+Check an odd cell either by direct transfer or by a second
+Buchstab subtraction with that second cutoff. If either fails,
+discard the even parent on both sides and charge the upper
+bound for its reference mass. Completed two-step expansions
+discard further even terms only. We partition the boxes on
+shared endpoints so that overlaps of the enclosures never cause
+a negative term to disappear. Terminal strips at every level
+are included.
+
+The numerical geometry uses limiting exponents. For a fixed
+finite collection of cells, the possible true length tuples
+have limit points on the unit total-length simplex by
+\eqref{eq:product}. Subset length enclosures and the complement
+bounds are imposed on this compact limiting set. A cell ruled
+out by a strict empty intersection has a positive distance
+from it. All accepted transfer inequalities have strict buffers,
+except the exact tiny-set slope equalities, whose structural
+length guards and saving conditions were proved in
+\cref{sec:levels}. Thus the transfer checks extend to the true
+lengths for sufficiently large \(X\). The grouped three-factor
+table uses cells indexed by coordinate floors on an integer
+grid of denominator 250, capping at 249. For a point on the
+simplex, the three indices sum to 248, 249 or 250. All such
+cells meeting the enclosing box are checked, so this lookup
+supplies a finite cover of the limiting simplex.
+
+\subsection{Enclosing the normalized discarded mass}
+
+For a box \(\prod_i[a_i,b_i]\), let \(J\) enclose
+\((1-\sum_i v_i)/v_n\) wherever this ratio is at least one.
+The non-unit Buchstab integral, by the usual reference
+evaluation \cite[Section 7.2]{jar}, is bounded by
+\begin{equation}\label{eq:integral}
+ \sup_{u\in J}\omega(u)\ 
+ \frac{b_n-a_n}{a_n b_n}\prod_{i<n}\log(b_i/a_i).
+\end{equation}
+We dropped the ordering constraint only for this upper bound.
+Both one-dimensional factors are exact integrals.
+For the unit contribution, fix all but the last prime.
+The prime number theorem in the long comparison interval
+bounds the normalized inner density by \(1/a_n\), to
+leading order. For each of the other coordinates, intersect
+its interval with the projection imposed by the sum-one
+constraint. The harmonic prime sum on that projection is
+bounded to leading order by its logarithmic integral. The
+product of these integrals times \(1/a_n\) is the separate
+unit-loss bound. Endpoints carry no additional asymptotic
+mass in these projections.
+
+On \([1,2]\), \(\omega(u)=1/u\) is decreasing. On
+\([2,11/4]\), \((1+\log(u-1))/u\) is increasing, since
+\(\log(7/4)<4/7\). The bound \(71/125\) holds on \([2,3]\).
+Indeed the tangent line to the concave function
+\(1+\log(u-1)\) at \(u=1+125/71\) has slope \(71/125\),
+and its intercept is negative as \(\log(125/71)<71/125\).
+The Buchstab recurrence extends the bound from \([2,3]\)
+to all \(u\ge3\) by induction on unit intervals. The Python
+verifier checks the two logarithm inequalities with rational
+series and geometric tails.
+
+The two versions of each binary64 arithmetic operation
+step to the adjacent number toward the appropriate infinity
+after round-to-nearest. For a finite nonzero value the bit
+adjacency is identical to \texttt{nextafter}. At zero the
+code uses \texttt{nextafter} directly, except for exact zero
+operations. For integration it computes the reciprocal
+difference as \((b-a)/(ab)\), using the upper numerator and
+lower denominator, and evaluates the logarithm with
+\[
+ \log q=2\sum_{j=0}^{11}\frac{v^{2j+1}}{2j+1}+\mathcal R,qquad
+ v=\frac{q-1}{q+1},\quad
+ 0\le\mathcal R\le\frac{2v^{25}}{25(1-v^2)}
+ \quad (1\le q\le2).
+\]
+For a ratio outside that range the harmonic mass uses the
+upper rectangle \((b-a)/a\). Every positive loss is added
+upward, including in deterministic row totals and when a
+subdivision is accepted. A reciprocal-collision check and a
+positive subnormal upper-width check run at startup.
+
+The affine large-value evaluation uses a uniform outward
+error allowance \(2^{-40}\) in both lower bounds before taking
+partition sums. Here \(a\in[0,1]\), \(k\le80\), and
+\(t\in[0,1/2]\). For the affine numerators, the largest
+intermediate product is at most \(480\) in absolute value.
+The first rounding in \(ka\) is at most \(2^{-47}\).
+Multiplication by at most 6 and rounding the resulting
+product costs less than \(2^{-43}\) in total, including the
+conversion of \(0.4\), \(0.8\), and \(1.6\) to binary64.
+Adding or subtracting the remaining terms contributes less
+than \(2^{-44}\) before division by exact integers.
+Each coupled expression uses at most two rational terms
+of magnitude at most one before subtraction. In the mixed
+Proposition 12.1 term, the denominator exceeds 2 on its
+applied range. Its rounding, including multiplication by
+12, is less than \(2^{-42}\), and the numerator has
+absolute value at most \(0.31\). The resulting quotient
+error is less than \(2^{-44}\). These bounds leave room for
+the final products and subtractions in \(w\) and \(2w-a\).
+Minimum and maximum preserve the uniform allowance. Each
+division power chosen by a floating estimate still has
+to pass its directed lower and upper length guards.
+The tiny slopes are integers on scale
+\(2\operatorname{lcm}(1,\ldots,80)\), so equality tests use
+exact integers.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+\(\rho\) & Outer grid & Inner grid & Upper loss & Lower margin\\
+\midrule
+\(49/1000\) & 750 & 350 & \(\lossfine\) & \(0.0295417089364979\)\\
+\(1/20\) & 800 & 350 & \(\losscoarse\) & \(0.0476862244084308\)\\
+\bottomrule
+\end{tabular}
+\caption{Outward-rounded loss bounds and lower bounds for the margin
+below one. The inner step is enlarged by a factor \(5/4\) in the
+last two recursive levels.}
+\label{tab:loss}
+\end{table}
+
+The binary64 upper losses are
+\texttt{0x1.f0dfe8bc7fe48p-1} and
+\texttt{0x1.e795abd36463ap-1}, respectively.
+Each replay triggered one root guard, with no odd or even child
+guards. The observed root guard covers the corner meeting the unit
+simplex.
+
+\section{Prime gaps and the Legendre transfer}
+
+Both upper losses in \cref{tab:loss} are strictly below one.
+For each such \(\mathcal L\), choose the initial difference
+\(\delta\) so small that the omitted lower strip of width at most
+\(\delta\) costs less than \((1-\mathcal L)/4\). In fact
+\(a_i\ge s>0\) on this strip and \(\omega\le1\), so its reference
+mass is \(O_\rho(\delta)\) by bounded density. The range of
+\(p>X^{1/2}\) up to \(2\sqrt X\) has width \(O(1/\log X)\) in
+exponents. Its reference mass is \(o(1)\), including the unit
+term by projection onto the \(p\)-band. The certified rectangle
+begins at a binary64 lower enclosure of \(\rho\) and ends
+exactly at \(1/2\). The limit calculation absorbs the finite
+sum of the reference asymptotic errors. The two initial terms
+transfer by \cref{sec:start}, and each valid recursive decision
+preserves the lower sieve inequality. Outside the exceptional
+anchors, the result is therefore at least a fixed positive
+multiple of \(\delta_0 X/\log X\). J\"arviniemi's Lemma 3.1
+then gives the prime-gap and exceptional-start estimates in
+\cref{thm:criterion}. The conversion from exceptional anchors
+uses \(O(RH')\) real starting points in measure, with the
+Brun--Titchmarsh endpoint error \(o(\delta_0 X/\log X)\).
+The comparison can be used up to a fixed multiple of \(X\)
+when a long gap crosses the boundary of the dyadic block.
+
+For a bad square interval with \(N\le n<2N\), the enclosing
+prime gap has length at least \(2N+1\). The widths of all such
+square intervals within the same gap add to at most its length,
+as their interiors are disjoint. The gap start is in
+\([N^2/2,4N^2]\) by Bertrand's postulate. The blocks beginning
+at \(N^2/2,N^2,2N^2\) have square-root thresholds below \(2N+1\).
+Apply the dyadic gap-mass bound in these blocks and divide by
+\(2N+1\). With exponent slack \(\varepsilon/2\) this gives
+\(B(N)\ll_\varepsilon N^{2\alpha-1+\varepsilon}\).
+
+For an explicit run, put \(L=\lfloor N/(B(N)+1)\rfloor\) and
+partition the first \((B(N)+1)L\) indices into \(B(N)+1\)
+adjacent blocks of length \(L\). If each block contained a bad
+index, the blocks would give \(B(N)+1\) distinct bad indices.
+Hence a start \(a\) satisfies \(N\le a\), \(a+L\le2N\) and every
+square interval indexed by \(a\le n<a+L\) contains a prime.
+The floor has the claimed lower exponent as long as that exponent
+is positive. The estimates for larger \(\varepsilon\) follow by
+decreasing \(\varepsilon\).
+
+\clearpage
+\section{Reproduction and scope}
+
+The checker and the independent rational replay can be run from
+the repository root.
+\begin{verbatim}
+clang++ -O3 -std=c++20 -pthread scripts/certify_21_harman_0549.cpp \
+    -o /tmp/certify_21
+python3 scripts/verify_21_unconditional_prime_gaps.py \
+    --checker /tmp/certify_21
+/tmp/certify_21 49 750 350 16
+/tmp/certify_21 50 800 350 16
+\end{verbatim}
+
+\begin{leanbox}[Verification ledger]
+Lean 4.36 checks 18 theorems, including the real inequalities,
+integral formulas, cofactor guard, four-piece obstruction and gap-mass
+transfer to an explicit contiguous run. The axiom audit allows
+only \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}.
+The gap-mass bound is an input
+to the Lean transfer theorem. The C++ replay encloses the finite loss
+and counts cofactor-1 guards at every depth. The Python replay checks
+the large-value exponents, tiny-set slopes, the initial packing
+inequalities and the upstream witnesses in exact rational or integer
+arithmetic. The comparison reduction, analytic hypotheses of the
+large-value estimates, and the passage from the finite loss to the
+prime-gap bound are given in the manuscript.
+\end{leanbox}
+
+\paragraph{Ancillary-code audit.}
+In \texttt{anc/computation0.5.cpp} of the arXiv v2 source of
+\cite{jar}, \texttt{okHZeta} appends the combined auxiliary
+length and then stops both partition loops before that entry.
+For example, at length exponents \((0.35,0.20)\) the two explicit
+terms fit, while adding the supplied auxiliary upper exponent
+\(0.20+10^{-9}\) makes every assignment fail the original caps.
+There are also reached lower-cutoff and upper-cutoff defects.
+For \(P=0.07+566/3000\) and \(Q=0.07+525/3000\),
+\texttt{twoMore} succeeds but the first oversized odd cell yields
+the invalid second cutoff \(-1\). At another cell, the last even
+band begins below a positive second cutoff. Our implementation
+requires certified positive cutoffs and starts each cover at that
+cutoff. The exact witnesses concern the pinned ancillary source.
+They give no extrapolation of an error in the original published
+loss at a different resolution.
+
+\begingroup
+\small
+\begin{thebibliography}{9}
+\setlength{\itemsep}{2pt}
+\bibitem{mat} K. Matom\"aki, Large differences between consecutive primes,
+  \emph{Q. J. Math.} 58 (2007), 489--518.
+  \href{https://doi.org/10.1093/qmath/ham021}{doi:10.1093/qmath/ham021}.
+\bibitem{hbv} D. R. Heath-Brown, The differences between consecutive primes V,
+  \href{https://arxiv.org/abs/1906.09555}{arXiv:1906.09555}.
+\bibitem{jar} O. J\"arviniemi, On large differences between consecutive primes,
+  \href{https://arxiv.org/abs/2212.10965v2}{arXiv:2212.10965v2}.
+\bibitem{ray} D. Ray, Sums of large prime gaps, the Guth--Maynard estimate,
+  and Andrica's conjecture, preprint, 2026.
+  \href{https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7591818}{SSRN 7591818}.
+\bibitem{gm} L. Guth and J. Maynard, New large value estimates for Dirichlet
+  polynomials, \href{https://arxiv.org/abs/2405.20552}{arXiv:2405.20552}.
+\bibitem{cgl} B. Chen, V. Gupta and Y. C. Li, Large value estimates for Dirichlet
+  polynomials with characters and zero density of Dirichlet \(L\)-functions,
+  \href{https://arxiv.org/abs/2507.08296}{arXiv:2507.08296}.
+\bibitem{twelfth} D. R. Heath-Brown, The twelfth power moment of the
+  Riemann-function, \emph{Q. J. Math.} 29 (1978), 443--462.
+\bibitem{bourgain} J. Bourgain, Decoupling, exponential sums and the Riemann
+  zeta function, \href{https://arxiv.org/abs/1408.5794}{arXiv:1408.5794}.
+\end{thebibliography}
+\endgroup
+\end{document}
