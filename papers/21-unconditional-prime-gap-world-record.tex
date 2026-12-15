@@ -102,6 +102,38 @@ row uses the \(549/1000\) parameter in \cref{thm:criterion}.}
 \label{fig:progress}
 \end{figure}
 
+\paragraph{Earlier work.}
+The quantity \(G(X)\) has a long history. Peck \cite{peck} obtained the
+exponent \(25/36\), Matom\"aki \cite{mat} \(2/3\), Heath-Brown \cite{hbv}
+\(3/5\) and J\"arviniemi \cite{jar} \(0.57\). Ray \cite{ray} has
+announced \(0.5575\), together with the bound \(N^{0.115+\varepsilon}\)
+for the number of \(m\le N\) such that \((m^2,(m+1)^2)\) contains no
+prime. The exponent \(0.549\) gives \(N^{0.098+\varepsilon}\).
+
+A related line of work bounds the number of intervals
+\([n^\alpha,(n+1)^\alpha]\) that fail to contain the expected number of
+primes \cite{baz00,baz07,baz09}. It builds on exceptional-set estimates
+for short intervals \cite{bp00,baz00b}, including a three-piece bound
+for the exceptional-set exponent at interval exponents above \(1/2\)
+\cite{baz00b}. These arguments use zero-density estimates and
+Heath-Brown's bounds for the additive energy of zeros \cite{hb79a,hb79b}.
+Gafni and Tao \cite{gt} have revisited them in the light of
+\cite{gm,tty}, and they point out a gap in part of the earlier range.
+
+Conditionally, the Lindel\"of hypothesis gives a prime in
+\((n^\alpha,(n+1)^\alpha)\) for every fixed \(\alpha>2\) and all large
+\(n\) \cite{ingham}. The Riemann hypothesis allows this to be made
+explicit \cite{cms,cs}. Under such hypotheses, almost all intervals
+between consecutive squares are known to contain the expected number of
+primes \cite{baz07,baz11,baz13}.
+
+Our problem should be distinguished from that of showing that
+\emph{every} interval \([x-x^\theta,x]\) contains a prime. That is known
+for \(\theta=0.525\) \cite{bhp} and has been claimed for \(\theta=0.52\)
+\cite{li}. No such result with \(\theta\le1/2\) is known, even on the
+Riemann hypothesis. Bounds for \(G(X)\) instead control the total length
+of the rare gaps that exceed \(\sqrt X\).
+
 \section{The comparison intervals and cleaned products}
 Fix arbitrarily small \(\nu>0\), and put
 \[
@@ -132,8 +164,11 @@ to
 \end{equation}
 where \(M\) is the sparse polynomial supported on distinct anchors with
 coefficients of modulus one. Cleaning precedes the large-value analysis.
-The narrow bad-divisor bands, the close small-prime pairs, and the proper
-powers are dealt with by J\"arviniemi's Lemmas 4.3--4.5. Use the same
+The squares of large primes, the narrow bad-divisor bands and the close
+small-prime pairs are handled by J\"arviniemi's Lemmas 4.1, 4.2 and 4.3,
+respectively, as applied in his Lemma 4.8. Proper prime powers from
+Heath-Brown's identity are absorbed into the coefficient \(g\) of his
+Lemma 4.4, and Lemma 4.5 replaces the roughness weight. Use the same
 parameters \(z_1=\exp(\log X/(\log\log X)^5)\) and
 \(z_2=\exp(\log X/(\log\log X)^3)\).
 The cleanup lengths include the power cutoffs used in Proposition 6.1(i).
@@ -260,6 +295,56 @@ group of factors. We can combine different partitions for the direct
 and sparse bounds. The choice of the sparse partner uses the levels on
 one set at a time.
 \end{intuitionbox}
+
+\paragraph{Relation to earlier work.}
+Two recent works use closely related devices.
+
+Stadlmann \cite{msg} proves
+\(\sum_{p_n\le x}(p_{n+1}-p_n)^2\ll x^{1.23+\varepsilon}\). The proof
+combines Heath-Brown's sparse mean-value theorem with large-value
+bounds inside a parametric Harman sieve. In Corollaries~4--5 of
+\cite{msg} one chooses a subset \(I\) of the simultaneous factors and
+powers \(k_i\), and sets \(M=\prod_{i\in I}N_i^{k_i}\) and
+\(M^\beta=\prod_{i\in I}N_i^{k_i\sigma_i}\). The large-value count of
+the level set must then satisfy both bounds (4.38)--(4.39). They come
+from the off-diagonal term \(ML^{7/4}T_0^{3/4}\) and the diagonal term
+\(M^2L^2\) of the sparse estimate. With \(k_i=1\), the bound (4.39) has
+the exponent of the first test in \eqref{eq:pair}. Our choice of a
+sparse partner on a simultaneous level set follows this pattern. The
+differences are these:
+\begin{itemize}[leftmargin=1.2em,itemsep=0pt]
+\item the target in \cite{msg} is an exceptional set for the second
+  moment, rather than the tail above \(\sqrt X\);
+\item for our sparse sets \(R<T^{1/3}\), so the operative off-diagonal
+  term is \(BRT\) rather than a term of the shape
+  \(NL^{7/4}T_0^{3/4}\);
+\item the choice of \(I\) and \(k_i\) in \cite{msg} is a case analysis
+  by hand, whereas we take partition maxima over all groupings and
+  record every case in a finite ledger.
+\end{itemize}
+
+Matom\"aki, Pandey, Pliego, Ter\"av\"ainen and Wang \cite{hou}
+combine three kinds of bound into a piecewise-linear exponent
+\(\mathcal K(\beta,\nu;\tau)\) for fixed powers (their Definition~2.2
+and Lemma~2.3):
+\begin{itemize}[leftmargin=1.2em,itemsep=0pt]
+\item mean-value bounds;
+\item Huxley's large-value bound;
+\item the Guth--Maynard and Chen--Gupta--Li large-value bounds.
+\end{itemize}
+They reduce a mean-value bound for a product of Dirichlet polynomials
+to the condition \(\sum_jP_j(t)>t+\varepsilon^{10}\) on \([0,\tau]\),
+where \(P_j(t)=\inf\{\beta_j\nu:H_j(\nu)\ge t\}\), and optimize over
+powers (their Proposition~3.2 and Remark~3.3). The direct test above,
+with its inversion of each row in the length and deficit, is a
+criterion of the same kind. Their Proposition~3.2 assumes \(\tau<1/2\),
+and it does not include the sparse alternatives. The new points here
+are three:
+\begin{itemize}[leftmargin=1.2em,itemsep=0pt]
+\item the endpoint \(\tau=1/2\);
+\item the coupled bounds for \(\sum(2w-a)\) used in the sparse test;
+\item the treatment of the tiny sets.
+\end{itemize}
 
 For a precise version, partition the times into simultaneous dyadic
 levels on up to six grouped factors. Times where a factor is below
@@ -520,11 +605,21 @@ enclosing expansion to fall back to the full even-parent loss.
 This sign rule is necessary even if \(1-\sum a_i<a_{\rm last}\),
 which only excludes cofactors larger than one.
 
-Outside the unit case, the cofactor is prime when the upper
-exponent of the cofactor is strictly less than twice the lower
-exponent of the least explicit prime. This follows because every
-prime divisor of a composite cofactor would be at least that
-least prime. This case tests the tuple of prime polynomials
+Outside the unit case, consider a term
+\(\sum S(\mathcal A_{p_1\cdots p_n},p_n)\) whose sifting cutoff is the
+variable last prime \(p_n\). If the upper exponent of the cofactor is
+strictly less than twice the lower band endpoint \(a_n^-\) of \(p_n\),
+the cofactor is prime, because each prime divisor of a composite
+cofactor would be at least \(p_n\ge X^{a_n^-}\). More generally, a
+cofactor sifted at \(X^z\) is prime when its upper exponent is below
+\(2z\). The program applies the recognition test only with the variable
+cutoff \(p_n\). It is never applied to a term sifted at a smaller fixed
+cutoff \(X^z\) from a Buchstab expansion. There the lower endpoint of
+the last prime would not be a valid substitute: explicit exponents
+\(0.40,0.23\) leave \(0.37<2(0.23)\), yet with the fixed cutoff
+exponent \(0.048\) the cofactor may have two prime factors of exponents
+\(0.17\) and \(0.20\). Terms with a fixed cutoff are always handled by
+the sifted tests below. This case tests the tuple of prime polynomials
 directly or after a Heath-Brown split. A split of a prime of
 exponent less than \(1/2\) produces either a zeta factor and the
 remainder, or a maximal short packing with at most three groups.
@@ -607,6 +702,212 @@ simplex, the three indices sum to 248, 249 or 250. All such
 cells meeting the enclosing box are checked, so this lookup
 supplies a finite cover of the limiting simplex.
 
+\subsection{Specification of the enumeration}
+\label{sec:enum}
+
+The program reproduced in \cref{app:code} is a complete specification of
+the finite computation. Given \(\rho\) and the two grids, it is
+deterministic. This subsection describes what it does and names the
+result that justifies each decision. Exponent intervals are closed
+binary64 intervals and every endpoint operation is outward rounded.
+Write \(\mu=2^{-17}\) for the boundary margin, \(\lambda=2^{-14}\) for
+the level margin, \(\rho^-\) for the binary64 lower neighbour of
+\(\rho\), and \(h\) for the inner step \(1/350\). A band tuple
+\(P=(P_1,\ldots,P_n)\) stands for the sum of
+\(\pm S(\mathcal A_{p_1\cdots p_n},p_n)\) over primes with
+\(\log p_k/\log X\in P_k\). Its sign is \(+\) for even \(n\) and \(-\)
+for odd \(n\). We write \(\Sigma^\pm\) for the endpoints of
+\(\sum_kP_k\), \(a_k^\pm\) for the endpoints of \(P_k\), and
+\(\mathrm{Full}(P)\) for the outward bound of \cref{sec:ledger} for the
+reference mass, including the unit term when \(1\in[\Sigma^-,\Sigma^+]\).
+
+\paragraph{Root cells.}
+The interval \([\rho^-,1/2]\) is cut into consecutive bands of width
+\(1/750\) (\(1/800\) for \(\rho=1/20\)). The last band ends exactly at
+\(1/2\). This gives \(339\) bands (\(361\) for \(\rho=1/20\)). For every
+pair of bands \(B_i,B_j\) with \(j\le i\) the program evaluates
+\(\mathrm{Even}((B_i,B_j),1)\). It adds the results upward in the order
+\(i=0,1,\ldots\) and, within a row, \(j=0,\ldots,i\). The cells cover
+\(\{\rho\le b\le a\le1/2\}\), where \(a\) and \(b\) are the exponents of
+\(p\) and \(q\) in the last sum of \eqref{eq:start}. The strips
+\(s\le b<\rho\) and \(1/2<a\le1/2+O(1/\log X)\) are treated in the
+first paragraph of \cref{sec:transfer}.
+
+\paragraph{Even terms.} \(\mathrm{Even}(P,\sigma)\) returns an upper bound for the loss
+of the positive term \(P\). The integer \(\sigma\) is a remaining
+bisection budget.
+\begin{enumerate}[label=(E\arabic*),leftmargin=2.6em,itemsep=1pt]
+\item If \(1\in[\Sigma^-,\Sigma^+]\), count a guard and return
+  \(\mathrm{Full}(P)\). The term is then discarded with its unit part.
+\item If \(\Sigma^->1\) or \(\Sigma^-+a_n^->1\), return \(0\). The term is
+  empty, since a cofactor other than one is at least \(p_n\).
+\item If \(\mathrm{Direct}(P)\) succeeds, return \(0\). The term transfers.
+\item Let \(F=\mathrm{Full}(P)\). If \(F=0\) or \(n>4\), return \(F\).
+\item Let \(z=\mathrm{Cutoff}(P,[n=2])\). If \(z>0\), cover \([z,a_n^+]\)
+  by bands \(R\) of width \(h\) (\(5h/4\) if \(n=4\)). Run
+  \(\mathrm{Odd}(PR,\ell,F,\sigma')\) on each band, with a common
+  accumulator \(\ell=0\), \(\sigma'=2\) if \(n=2\) and \(\sigma'=0\)
+  otherwise. If every call succeeds, return \(\ell\). This is
+  Buchstab's identity
+  \(S(\mathcal A_P,p_n)=S(\mathcal A_P,X^z)-\sum_{X^z\le r<p_n}
+  S(\mathcal A_{Pr},r)\). The first term transfers by the choice of
+  \(z\).
+\item If \(\sigma=0\), return \(F\). Otherwise, if \(\mathrm{Direct}\)
+  fails at the tuple of band midpoints, return \(F\). Otherwise bisect
+  the widest band of \(P\) into \(P',P''\) and return
+  \(\min(F,\mathrm{Even}(P',\sigma-1)+\mathrm{Even}(P'',\sigma-1))\).
+\end{enumerate}
+
+\paragraph{Odd terms.} \(\mathrm{Odd}(P,\ell,c,\sigma)\) decides whether the negative
+term \(P\) can be kept with a lower bound. It adds the loss of the even
+terms it discards to \(\ell\). A failure makes the enclosing even
+parent fall back to (E6).
+\begin{enumerate}[label=(O\arabic*),leftmargin=2.6em,itemsep=1pt]
+\item If \(1\in[\Sigma^-,\Sigma^+]\), count a guard and fail. This is
+  the sign rule of \cref{sec:ledger}.
+\item If \(\Sigma^->1\) or \(\Sigma^-+a_n^->1\), succeed.
+\item Let \(z=\mathrm{Cutoff}(P,\mathrm{false})\). If \(z=0\), or
+  \(n=3\) and \(\Sigma^->0.52\), try \(\mathrm{Direct}(P)\) and succeed
+  if it succeeds. If \(z=0\) and \(n=3\), replace \(z\) by
+  \(\mathrm{Cutoff}(P,\mathrm{true})\).
+\item If \(z>0\), cover \([z,a_n^+]\) by bands \(R\) of width \(h\)
+  (\(5h/4\) if \(n=5\)). Add \(\mathrm{Even}(PR,0)\) to \(\ell\) band
+  by band. Fail as soon as \(\ell\ge c\), and succeed when the cover
+  is complete. This is the second Buchstab step, with signs reversed.
+\item Otherwise, if \(\sigma>0\) and \(a_n^+-a_n^-\ge0.0005\), bisect
+  \(P_n\) and require both halves to succeed with budget
+  \(\sigma-1\). Otherwise fail.
+\end{enumerate}
+
+\paragraph{Direct transfer.} \(\mathrm{Direct}(P)\) decides whether the term
+\(\sum S(\mathcal A_P,p_n)\) with variable cutoff \(p_n\) transfers.
+The unit case has already been excluded. If the residual upper exponent
+is below \(2a_n^- -\mu\), the cofactor is a prime of exponent in
+\([\max(a_n^-,1-\Sigma^+),1-\Sigma^-]\) by the recognition rule. The
+term is then a sum over prime tuples. It transfers if
+\(\mathrm{Nonzeta}\) succeeds on the \(n+1\) prime bands. For
+\(n\le3\) it also transfers if the single Heath-Brown split succeeds on
+one of them, and for \(n=2\) if the double split succeeds. Otherwise
+\(\mathrm{Direct}(P)=\mathrm{Sifted}(P,a_n^+)\). The upper endpoint is
+used here because every auxiliary factor is then at most \(p_n\).
+
+\paragraph{Sifted transfer.} \(\mathrm{Sifted}(P,z)\) decides whether a term in which
+all auxiliary factors have length at most \(X^z\) transfers.
+\begin{enumerate}[label=(S\arabic*),leftmargin=2.6em,itemsep=1pt]
+\item Fail if \(1\in[\Sigma^-,\Sigma^+]\). Succeed if
+  \(z\le\mathrm{Classical}(P)\), by \cref{lem:packing}.
+\item Otherwise both the zeta case and the non-zeta case must succeed.
+  The zeta case succeeds in any of four situations:
+  \begin{itemize}[leftmargin=1.2em,itemsep=0pt]
+  \item \(\Sigma^->3/4+\mu\);
+  \item a subset of the explicit primes has exponent in
+    \((1/2-\rho+\mu,1/2-\mu)\), giving the group \(B\) of the one-zeta
+    structural test;
+  \item a subset has exponent in \((1/4+\mu,1/4+\rho-\mu)\), giving the
+    group \(C\);
+  \item \(z<\rho-\mu\) and the explicit primes split into two groups
+    with upper exponents below \(1/2-\mu\) and \(1/4+\rho-\mu\), which
+    is the greedy insertion in the proof of \cref{lem:packing}.
+  \end{itemize}
+  For \(n\le4\) it also succeeds if \(\mathrm{Levels}\) holds with
+  the zeta length in each cell of a bisection cover of
+  \([1/4,\min(1/2+\mu,1-\Sigma^-)]\). That cover has initial width
+  \(0.05\) and minimum width \(0.004\).
+\item The non-zeta case succeeds if \(\mathrm{Nonzeta}\) holds for the
+  explicit primes and one group of the remaining length. Failing that,
+  when \(\Sigma^+<3/4-\mu\), it separates a group \(H\) of exponent in
+  \([\max(0,1/4-\min(z,1/4)),\min(1/4,1-\Sigma^-)]\). It then succeeds
+  if \(\mathrm{Grouped}\) holds on every cell of width \(0.005\). For
+  \(n\le3\) it also succeeds if \(\mathrm{Nonzeta}\) holds on a
+  bisection cover with widths \(0.03\) and \(0.004\).
+\end{enumerate}
+\(\mathrm{Classical}(P)\) is \(0\) unless \(\Sigma^+<3/4-\mu\). In that
+case it is the maximum of
+\(\min(\rho,1/4+\rho-\nu^+)-\mu\) over the splittings of the explicit
+primes into a group of upper exponent below \(1/2-\mu\) and a rest of
+upper exponent \(\nu^+\). These are the conditions of
+\cref{lem:packing} with margin \(\mu\).
+\(\mathrm{Cutoff}(P,u)\) starts from
+\(z_0=\min(\mathrm{Classical}(P),a_n^-)\). If \(u\) holds and
+\(z_0=0\), it returns the first value \(z\le a_n^-\) for which
+\(\mathrm{Sifted}(P,z)\) succeeds, trying in order
+\(\min(a_n^-,0.12)\), \(\rho-\mu\), \(0.04\), \(0.03\), \(0.02\) and
+\(0.015\). If \(u\) holds, \(n=2\) and \(z_0>0\), it tries in the same
+way \(0.10\), \(0.08\), \(0.07\) and \(0.06\), each only when it
+exceeds \(z_0+0.005\). Otherwise it returns \(z_0\). Thus a positive
+cutoff is either covered by \cref{lem:packing} or certified by
+\(\mathrm{Sifted}\), and it never exceeds the lower endpoint of the
+last band.
+
+\paragraph{Factor tests.}
+\(\mathrm{Nonzeta}(F)\) is \(\mathrm{Grouped}(F)\) or
+\(\mathrm{Levels}(F)\).
+\begin{itemize}[leftmargin=1.2em,itemsep=1pt]
+\item \(\mathrm{Grouped}(F)\) handles \(3\le|F|\le8\) bands. It
+  distributes them into three groups:
+  \begin{itemize}[leftmargin=1em,itemsep=0pt]
+  \item for \(|F|\le5\), all \(3^{|F|-1}\) assignments with the first
+    band in the first group;
+  \item for \(|F|\ge6\), one band of lower exponent at most \(0.22\)
+    as the third group and every unordered splitting of the rest.
+  \end{itemize}
+  Each group is intersected with the complement of the other two. The
+  assignment is accepted in two cases:
+  \begin{itemize}[leftmargin=1em,itemsep=0pt]
+  \item two groups exceed \(1/2-\rho+\mu\), giving the two-long-group
+    test;
+  \item every cell of the table meeting the box is marked.
+  \end{itemize}
+  The table is computed once. It records the cells
+  \(\prod_k[i_k/250,(i_k+1)/250]\) with \(i_1+i_2+i_3\in\{248,249,250\}\)
+  on which \(\mathrm{Levels}\) succeeds. The grid cover lemma shows
+  that these cells cover the limiting simplex.
+\item \(\mathrm{Levels}(F,Z)\) is the test of \cref{sec:levels} with
+  at most six non-zeta factors and an optional zeta band \(Z\).
+  \begin{itemize}[leftmargin=1em,itemsep=0pt]
+  \item It succeeds at once if the lengths cannot sum to one, or if
+    some subset becomes empty when intersected with the complement of
+    the rest.
+  \item Without \(Z\), it also succeeds when two disjoint subsets with
+    a nonempty remainder both have lower exponent above
+    \(1/2-\rho+\mu\).
+  \item Otherwise it requires three things. First, the tiny-set slope
+    test of \cref{sec:levels}. Second, \(L(t)>t+\lambda\) at
+    \(t=0.30\) and \(t=0.25\), where \(L(t)\) is the partition maximum
+    of the direct and sparse lower bounds. Third, a covering of the
+    time range: for each time cell \([t_0,t_1]\) of the grid that
+    starts at the upper neighbour of \(1/200\) and has steps \(0.003\)
+    up to \(0.05\) and \(0.01\) up to \(1/2\), either
+    \(L(t_0)>t_1+\lambda\) or the cell bisects successfully to depth
+    at most \(8\). This uses the monotonicity in \(t\).
+  \item The powers tried for a factor of lower length \(a^-\) are
+    \(k=1,\ldots,\min(10,\lceil1/a^-\rceil)\), stopping once
+    \(ka^->1/2+\mu\). For \(a^-<0.1\) they also include
+    \(\lfloor0.35/a^+\rfloor\), \(\lfloor0.42/a^+\rfloor\),
+    \(\lfloor0.5/a^+\rfloor\), \(\lceil0.5/a^-\rceil\) and
+    \(\lfloor0.7/a^+\rfloor\) up to \(80\).
+  \end{itemize}
+\item The single Heath-Brown split applies to an explicit prime of
+  exponent in \((1/4+\mu,1/2-\mu)\). It covers the one-zeta case, the
+  two-piece case and the three-piece case with the ranges of
+  \cref{sec:ledger}. The double split applies to two primes of
+  exponent in \((1/4+\mu,1/3-\mu)\). Four short groups are impossible,
+  and so are three short groups below exponent \(1/3\)
+  (\cref{sec:ledger}).
+\end{itemize}
+
+\paragraph{Soundness of the recursion.}
+Each returned loss bounds the reference mass of the terms discarded
+below that node, and each success of \(\mathrm{Odd}\), \(\mathrm{Direct}\)
+or \(\mathrm{Sifted}\) is an instance of a transfer statement proved in
+\cref{sec:levels,sec:start} and above. An even term is discarded only
+with a nonnegative sign. An odd term is never discarded: if it cannot
+be kept, the whole even parent is charged in full. Hence summing the
+root losses gives an upper bound for the total loss in the lower bound
+for \(S(\mathcal A,2\sqrt X)\). The output of the program, together
+with the certificate described in \cref{app:cert}, makes this sum
+checkable.
+
 \subsection{Enclosing the normalized discarded mass}
 
 For a box \(\prod_i[a_i,b_i]\), let \(J\) enclose
@@ -618,7 +919,9 @@ evaluation \cite[Section 7.2]{jar}, is bounded by
  \frac{b_n-a_n}{a_n b_n}\prod_{i<n}\log(b_i/a_i).
 \end{equation}
 We dropped the ordering constraint only for this upper bound.
-Both one-dimensional factors are exact integrals.
+Both one-dimensional factors are exact integrals. Lean proves
+\eqref{eq:integral} for any integrand bounded by
+\(M\,v_n^{-2}\prod_{i<n}v_i^{-1}\) on the box.
 For the unit contribution, fix all but the last prime.
 The prime number theorem in the long comparison interval
 bounds the normalized inner density by \(1/a_n\), to
@@ -637,8 +940,11 @@ Indeed the tangent line to the concave function
 \(1+\log(u-1)\) at \(u=1+125/71\) has slope \(71/125\),
 and its intercept is negative as \(\log(125/71)<71/125\).
 The Buchstab recurrence extends the bound from \([2,3]\)
-to all \(u\ge3\) by induction on unit intervals. The Python
-verifier checks the two logarithm inequalities with rational
+to all \(u\ge3\) by induction on unit intervals. Lean checks this
+paragraph from the defining delay equation: the closed form on
+\([2,3]\), the monotonicity on \([2,11/4]\), both logarithm
+inequalities, and \(\omega\le71/125\) on \([2,\infty)\). The Python
+verifier also checks the two logarithm inequalities with rational
 series and geometric tails.
 
 The two versions of each binary64 arithmetic operation
@@ -650,7 +956,7 @@ operations. For integration it computes the reciprocal
 difference as \((b-a)/(ab)\), using the upper numerator and
 lower denominator, and evaluates the logarithm with
 \[
- \log q=2\sum_{j=0}^{11}\frac{v^{2j+1}}{2j+1}+\mathcal R,qquad
+ \log q=2\sum_{j=0}^{11}\frac{v^{2j+1}}{2j+1}+\mathcal R,\qquad
  v=\frac{q-1}{q+1},\quad
  0\le\mathcal R\le\frac{2v^{25}}{25(1-v^2)}
  \quad (1\le q\le2).
@@ -674,8 +980,12 @@ Adding or subtracting the remaining terms contributes less
 than \(2^{-44}\) before division by exact integers.
 Each coupled expression uses at most two rational terms
 of magnitude at most one before subtraction. In the mixed
-Proposition 12.1 term, the denominator exceeds 2 on its
-applied range. Its rounding, including multiplication by
+Proposition 12.1 term, the denominator satisfies
+\(12ka-6\tau\ge2\) on its applied range \(ka\ge5\tau/6\) with
+\(\tau=1/2\). Equality holds only at \(ka=5/12\). The program
+applies the term only when \(ka^->5/12+2^{-17}\), where \(a^-\)
+is the lower length endpoint, so in the implementation the
+denominator exceeds 2. Its rounding, including multiplication by
 12, is less than \(2^{-42}\), and the numerator has
 absolute value at most \(0.31\). The resulting quotient
 error is less than \(2^{-44}\). These bounds leave room for
@@ -712,6 +1022,7 @@ guards. The observed root guard covers the corner meeting the unit
 simplex.
 
 \section{Prime gaps and the Legendre transfer}
+\label{sec:transfer}
 
 Both upper losses in \cref{tab:loss} are strictly below one.
 For each such \(\mathcal L\), choose the initial difference
@@ -759,30 +1070,74 @@ decreasing \(\varepsilon\).
 \clearpage
 \section{Reproduction and scope}
 
-The checker and the independent rational replay can be run from
-the repository root.
+The finite computation is the C++20 certifier of \cref{app:code}. It
+uses only the standard library and needs IEEE-754 binary64 arithmetic
+in round-to-nearest mode, with fast-math disabled. The commands below
+run from the repository root and reproduce both rows of
+\cref{tab:loss}. With the option \texttt{-{}-certificate} the program
+also writes the root-cell certificate of \cref{app:cert}. With the
+option \texttt{-{}-cell=I,J} it recomputes a single root cell. The
+certificate checker verifies a certificate independently, and the
+rational replay checks the other numerical claims in exact arithmetic.
 \begin{verbatim}
-clang++ -O3 -std=c++20 -pthread scripts/certify_21_harman_0549.cpp \
+g++ -O3 -std=c++20 -pthread scripts/certify_21_harman_0549.cpp \
     -o /tmp/certify_21
+/tmp/certify_21 --self-test
 python3 scripts/verify_21_unconditional_prime_gaps.py \
     --checker /tmp/certify_21
-/tmp/certify_21 49 750 350 16
-/tmp/certify_21 50 800 350 16
+/tmp/certify_21 49 750 350 8 --certificate=/tmp/cert49.txt
+/tmp/certify_21 50 800 350 8 --certificate=/tmp/cert50.txt
+python3 scripts/check_21_certificate.py /tmp/cert49.txt \
+    --rho 49 --outer 750 --expect 0x1.f0dfe8bc7fe48p-1 \
+    --checker /tmp/certify_21 --spot 200
 \end{verbatim}
+The proof uses the program and the analytic statements of this paper.
+It does not depend on the formal development described next, which
+checks several of the paper's lemmas independently.
 
 \begin{leanbox}[Verification ledger]
-Lean 4.36 checks 18 theorems, including the real inequalities,
-integral formulas, cofactor guard, four-piece obstruction and gap-mass
-transfer to an explicit contiguous run. The axiom audit allows
-only \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}.
-The gap-mass bound is an input
-to the Lean transfer theorem. The C++ replay encloses the finite loss
-and counts cofactor-1 guards at every depth. The Python replay checks
-the large-value exponents, tiny-set slopes, the initial packing
-inequalities and the upstream witnesses in exact rational or integer
-arithmetic. The comparison reduction, analytic hypotheses of the
-large-value estimates, and the passage from the finite loss to the
-prime-gap bound are given in the manuscript.
+The Lean 4.36 development has no \texttt{sorry}, no custom axioms and
+no \texttt{native\_decide}. An axiom audit over every declaration allows
+only \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}.
+\begin{itemize}[leftmargin=1.2em,itemsep=1pt]
+\item \emph{Transfer.} \texttt{UnconditionalPrimeGapRecord.lean} takes the
+  gap-mass bound as a hypothesis. From it, the module derives the bounds on
+  \(B(N)\) and \(K(N)\), with an explicit run inside \([N,2N)\). It also
+  proves the large-value inversion lemmas, the tiny-set Huxley step, the
+  four-piece obstruction and the cofactor-one guard.
+\item \emph{Ledger rules.} \texttt{HarmanLedger.lean} proves the rules
+  that the C++ checker applies to a box:
+  \begin{itemize}[leftmargin=1em,itemsep=0pt]
+  \item prime recognition from exponent bands;
+  \item the three-group, four-piece and five-piece packing facts;
+  \item the greedy-insertion inequalities of \cref{lem:packing};
+  \item the starting deficits and the margins \(1/80\) and \(\rho/2-1/80\);
+  \item the logarithm series with its remainder;
+  \item \(\omega\le71/125\) on \([2,\infty)\);
+  \item the product bound \eqref{eq:integral};
+  \item the grid cover of denominator 250.
+  \end{itemize}
+  The C++ program is therefore trusted only for enumerating the boxes
+  and for directed binary64 rounding.
+\item \emph{Finite computation.} The C++ replay encloses the loss and
+  counts cofactor-one guards. A fresh compile and rerun with GCC
+  reproduced both binary64 upper losses and guard counts exactly. The
+  root-cell certificate of \cref{app:cert} records the loss of every
+  cell, and an independent checker recomputes the cover and the total
+  from it. The Python replay checks the large-value exponents, tiny-set slopes,
+  initial packing inequalities and upstream witnesses in exact
+  arithmetic.
+\item \emph{Not formalized.} These steps are argued only in this
+  manuscript:
+  \begin{itemize}[leftmargin=1em,itemsep=0pt]
+  \item the comparison reduction;
+  \item the analytic hypotheses of the large-value estimates and of the
+    zeta moments;
+  \item the Heath-Brown identity;
+  \item the passage from the finite loss to the prime-gap bound.
+  \end{itemize}
+  The improvement over the exponent \(0.57\) depends on them.
+\end{itemize}
 \end{leanbox}
 
 \paragraph{Ancillary-code audit.}
@@ -802,29 +1157,236 @@ cutoff. The exact witnesses concern the pinned ancillary source.
 They give no extrapolation of an error in the original published
 loss at a different resolution.
 
+\appendix
+\section{The root-cell certificate}
+\label{app:cert}
+
+The root cells are the products \(I_i\times I_j\) with \(j\le i\) of
+the outer bands \(I_0,I_1,\dots\) covering \([\rho^-,1/2]\), where
+\(\rho^-\) is the binary64 lower neighbour of \(\rho\) and each band
+has width \(1/750\) (for \(\rho=49/1000\)) or \(1/800\) (for
+\(\rho=1/20\)), the last one capped at \(1/2\). The larger prime
+exponent \(a\) lies in \(I_i\) and the smaller one \(b\) in \(I_j\).
+With the option \texttt{-{}-certificate=FILE} the program writes one line
+per root cell, in the order of summation:
+\begin{center}
+\texttt{i j a\_lo a\_hi b\_lo b\_hi loss root even odd}
+\end{center}
+The five reals are in C99 hexadecimal notation, so they are exact
+binary64 values. The field \texttt{loss} is the value \(\mathrm{Even}\)
+returns for the cell, an upper bound for the reference mass of every
+term discarded below it (\cref{sec:enum}). The last three fields count
+cofactor-one guards. The program adds the losses of a row with
+\(\mathrm{add}^{\uparrow}\) in increasing \(j\), and then the row sums
+in increasing \(i\).
+
+\paragraph{What the checker verifies.}
+The Python checker in \cref{app:code} uses only the standard library and
+does not call the certifier for its main checks. It recomputes the outer
+bands in binary64, checks that every pair \(j\le i\) occurs exactly once
+and in order with the exact band endpoints, so the cells cover the whole
+initial triangle \(\rho^-\le b\le a\le1/2\), and checks that every loss
+is finite and nonnegative. It then repeats the outward-rounded summation
+with \texttt{math.nextafter} and compares the result with the expected
+binary64 total bit for bit. Both certificates pass these checks.
+\Cref{tab:cert} records the results.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{@{}lrr@{}}
+\toprule
+ & \(\rho=49/1000\) & \(\rho=1/20\)\\
+\midrule
+Outer bands & 339 & 361\\
+Root cells & 57\,630 & 65\,341\\
+Cells with zero loss & 28\,013 & 32\,574\\
+Guards (root, even, odd) & 1, 0, 0 & 1, 0, 0\\
+Total loss & \texttt{0x1.f0dfe8bc7fe48p-1} & \texttt{0x1.e795abd36463ap-1}\\
+Largest cell loss & \(2.05\cdot10^{-4}\) & \(6.94\cdot10^{-4}\)\\
+Loss of cells meeting \(D\) & \(1.36\cdot10^{-5}\) (3\,503 cells) &
+ \(1.48\cdot10^{-6}\) (3\,993 cells)\\
+Random cells recomputed & 200 of 200 matched & 200 of 200 matched\\
+\bottomrule
+\end{tabular}
+\caption{Checks of the two root-cell certificates. Here
+\(D=[0.30,0.45]\times[0.06,0.10]\) in the coordinates \((a,b)\).
+Decimal values are rounded up.}
+\label{tab:cert}
+\end{table}
+
+\paragraph{Where the loss is spent.}
+\Cref{tab:certgrid} groups the cells of the \(\rho=49/1000\)
+certificate into blocks of side \(0.05\). About nine tenths of the loss
+comes from cells with \(a^-\ge0.25\) and \(b^-\ge0.15\). The ten largest
+individual cells all lie in the top band \(a\in[0.4996,1/2]\) with
+\(b\in[\rho^-,0.0624]\), and each is charged between \(1.3\cdot10^{-4}\)
+and \(2.1\cdot10^{-4}\). The single root guard is the corner cell
+\(i=j=338\), which meets the unit simplex at \(a=b=1/2\). It is charged
+in full, at \(8.9\cdot10^{-16}\). For \(\rho=1/20\) the guard is the
+corner cell \(i=j=360\), at \(8.9\cdot10^{-16}\) as well.
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3.2pt}
+\begin{tabular}{@{}l*{10}{r}@{}}
+\toprule
+\(a^-\backslash b^-\) & \(\rho\) & \(.05\) & \(.10\) & \(.15\) & \(.20\) &
+ \(.25\) & \(.30\) & \(.35\) & \(.40\) & \(.45\)\\
+\midrule
+\(\rho\) & 0.1 &  &  &  &  &  &  &  &  & \\
+\(.05\) & 0.1 & 0.1 &  &  &  &  &  &  &  & \\
+\(.10\) & 0.1 & 0.1 & 0.1 &  &  &  &  &  &  & \\
+\(.15\) & \textperiodcentered & 0.1 & 0.2 & 5.1 &  &  &  &  &  & \\
+\(.20\) & \textperiodcentered & 0.1 & 1.0 & 9.2 & 7.7 &  &  &  &  & \\
+\(.25\) & 0.1 & 0.1 & 1.7 & 7.8 & 31.9 & 27.1 &  &  &  & \\
+\(.30\) & 0.1 & 0.1 & 0.5 & 61.1 & 68.5 & 66.0 & 28.4 &  &  & \\
+\(.35\) & \textperiodcentered & 0.1 & 12.5 & 82.6 & 75.6 & 71.9 & 16.7 & \textperiodcentered &  & \\
+\(.40\) & \textperiodcentered & 0.1 & 9.9 & 74.9 & 64.9 & 43.2 & \textperiodcentered & \textperiodcentered & \textperiodcentered & \\
+\(.45\) & 0.3 & 3.8 & 37.0 & 81.6 & 68.2 & 12.7 & \textperiodcentered & \textperiodcentered & \textperiodcentered & 0.1\\
+\bottomrule
+\end{tabular}
+\caption{Loss of the \(\rho=49/1000\) certificate in units of
+\(10^{-3}\), rounded up to one decimal. A cell is placed in the block
+containing its lower corner \((a^-,b^-)\). The block labelled \(x\)
+holds lower endpoints in \([x,x+0.05)\), and the first block starts at
+\(\rho^-\). A dot marks a block of total loss exactly zero. The
+unrounded block sums add to the total in \cref{tab:cert}.}
+\label{tab:certgrid}
+\end{table}
+
+\paragraph{The region \(D\).}
+The reference mass of the terms with
+\((a,b)\in D=[0.30,0.45]\times[0.06,0.10]\) is at least
+\(\log(3/2)\,(1/0.06-1/0.10)\min_{u\ge4}\omega(u)>1.5\),
+so discarding them would exceed the whole budget, and the bound must
+keep almost all of them. The certificate shows that it does. The
+\(3\,503\) root cells meeting \(D\) are charged \(1.36\cdot10^{-5}\) in
+total for \(\rho=49/1000\), and the \(3\,993\) such cells for
+\(\rho=1/20\) are charged \(1.48\cdot10^{-6}\). On these cells the
+cofactor exponent \(1-a-b\) lies in \([0.45,0.64]\). Each loss is
+produced by the rules of \cref{sec:enum} and can be recomputed on its
+own, as described next.
+
+\paragraph{Recomputing single cells.}
+Each line of the certificate is a function of its cell alone. The
+option \texttt{-{}-cell=I,J} recomputes one root cell in a fresh process
+and prints its line. With \texttt{-{}-spot~200} the checker draws 200
+cells at random (seed 1) and compares each recomputed line with the
+certificate as a string. All 400 lines agreed, and the 200
+recomputations for each certificate took about 20 seconds in total. A
+reader can recompute any cell this way, for instance the cells meeting
+\(D\), without repeating the full run.
+
+\paragraph{Digests.}
+With GCC and glibc on x86-64, the certificates have the SHA-256 digests
+\begin{center}\scriptsize
+\begin{tabular}{@{}ll@{}}
+\(\rho=49/1000\) & \texttt{07186573fef117fce6de72a64f0903134a1bf8de2f79621fa89866e0f91b7363}\\
+\(\rho=1/20\) & \texttt{933283594e657e72605f398e47689906b4daccd363d6608e2c9160424da1d965}
+\end{tabular}
+\end{center}
+and are \(6.4\) and \(7.3\) megabytes long. The digest depends on the
+formatting of \texttt{\%a} by the C library. The checks above do not,
+since they compare the parsed binary64 values.
+
+\section{Program sources}
+\label{app:code}
+
+The certifier and the certificate checker are in the \texttt{scripts}
+directory of the repository. The versions used for the computations
+above have the SHA-256 digests
+\begin{center}\scriptsize
+\begin{tabular}{@{}ll@{}}
+\texttt{certify\_21\_harman\_0549.cpp} & \texttt{6c9dae7ac81c0aab1d41946c8a9fe581979058abb95d99ff7c61680504d04c2e}\\
+\texttt{check\_21\_certificate.py} & \texttt{e0c343d43aa0001509b650663308a003261987e399b46269d9e80ce6e69ee447}
+\end{tabular}
+\end{center}
+
 \begingroup
 \small
-\begin{thebibliography}{9}
+\begin{thebibliography}{99}
 \setlength{\itemsep}{2pt}
 \bibitem{mat} K. Matom\"aki, Large differences between consecutive primes,
   \emph{Q. J. Math.} 58 (2007), 489--518.
   \href{https://doi.org/10.1093/qmath/ham021}{doi:10.1093/qmath/ham021}.
-\bibitem{hbv} D. R. Heath-Brown, The differences between consecutive primes V,
-  \href{https://arxiv.org/abs/1906.09555}{arXiv:1906.09555}.
+\bibitem{hbv} D. R. Heath-Brown, The differences between consecutive primes, V,
+  \emph{Int. Math. Res. Not. IMRN} 2021, no.~22, 17514--17562.
+  \href{https://doi.org/10.1093/imrn/rnz295}{doi:10.1093/imrn/rnz295}.
 \bibitem{jar} O. J\"arviniemi, On large differences between consecutive primes,
   \href{https://arxiv.org/abs/2212.10965v2}{arXiv:2212.10965v2}.
 \bibitem{ray} D. Ray, Sums of large prime gaps, the Guth--Maynard estimate,
-  and Andrica's conjecture, preprint, 2026.
-  \href{https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7591818}{SSRN 7591818}.
+  and Andrica's conjecture, SSRN preprint 7591818, 2026.
+  \href{https://doi.org/10.2139/ssrn.7591818}{doi:10.2139/ssrn.7591818}.
 \bibitem{gm} L. Guth and J. Maynard, New large value estimates for Dirichlet
-  polynomials, \href{https://arxiv.org/abs/2405.20552}{arXiv:2405.20552}.
+  polynomials, \emph{Ann. of Math. (2)} 203 (2026), 623--675.
+  \href{https://doi.org/10.4007/annals.2026.203.2.6}{doi:10.4007/annals.2026.203.2.6}.
 \bibitem{cgl} B. Chen, V. Gupta and Y. C. Li, Large value estimates for Dirichlet
   polynomials with characters and zero density of Dirichlet \(L\)-functions,
   \href{https://arxiv.org/abs/2507.08296}{arXiv:2507.08296}.
 \bibitem{twelfth} D. R. Heath-Brown, The twelfth power moment of the
   Riemann-function, \emph{Q. J. Math.} 29 (1978), 443--462.
+\bibitem{msg} J. Stadlmann, On the mean square gap between primes,
+  \href{https://arxiv.org/abs/2212.10867}{arXiv:2212.10867}, to appear in
+  \emph{Math. Z.}
+\bibitem{hou} K. Matom\"aki, M. Pandey, J. Pliego, J. Ter\"av\"ainen and
+  M. Wang, Higher order uniformity of the primes and cancellation of the
+  M\"obius function in shorter intervals,
+  \href{https://arxiv.org/abs/2610.09567}{arXiv:2610.09567}.
 \bibitem{bourgain} J. Bourgain, Decoupling, exponential sums and the Riemann
   zeta function, \href{https://arxiv.org/abs/1408.5794}{arXiv:1408.5794}.
+\bibitem{peck} A. S. Peck, Differences between consecutive primes,
+  \emph{Proc. London Math. Soc. (3)} 76 (1998), 33--69.
+  \href{https://doi.org/10.1112/S0024611598000021}{doi:10.1112/S0024611598000021}.
+\bibitem{baz00} D. Bazzanella, Primes between consecutive squares,
+  \emph{Arch. Math. (Basel)} 75 (2000), 29--34.
+  \href{https://doi.org/10.1007/s000130050469}{doi:10.1007/s000130050469}.
+\bibitem{baz00b} D. Bazzanella, Primes in almost all short intervals. II,
+  \emph{Boll. Unione Mat. Ital. (8)} 3-B (2000), 717--726.
+\bibitem{bp00} D. Bazzanella and A. Perelli, The exceptional set for the
+  number of primes in short intervals, \emph{J. Number Theory} 80 (2000),
+  109--124. \href{https://doi.org/10.1006/jnth.1999.2429}{doi:10.1006/jnth.1999.2429}.
+\bibitem{baz07} D. Bazzanella, The exceptional set for the distribution of
+  primes between consecutive powers, \emph{Acta Math. Hungar.} 116 (2007),
+  197--207. \href{https://doi.org/10.1007/s10474-007-5174-y}{doi:10.1007/s10474-007-5174-y}.
+\bibitem{baz09} D. Bazzanella, A note on primes between consecutive powers,
+  \emph{Rend. Sem. Mat. Univ. Padova} 121 (2009), 223--231.
+\bibitem{baz11} D. Bazzanella, Some conditional results on primes between
+  consecutive squares, \emph{Funct. Approx. Comment. Math.} 45 (2011),
+  255--263. \href{https://doi.org/10.7169/facm/1323705816}{doi:10.7169/facm/1323705816}.
+\bibitem{baz13} D. Bazzanella, Primes between consecutive squares and the
+  Lindel\"of hypothesis, \emph{Period. Math. Hungar.} 66 (2013), 111--117.
+  \href{https://doi.org/10.1007/s10998-013-1457-y}{doi:10.1007/s10998-013-1457-y}.
+\bibitem{hb79a} D. R. Heath-Brown, The differences between consecutive
+  primes, II, \emph{J. London Math. Soc. (2)} 19 (1979), 207--220.
+  \href{https://doi.org/10.1112/jlms/s2-19.2.207}{doi:10.1112/jlms/s2-19.2.207}.
+\bibitem{hb79b} D. R. Heath-Brown, Zero density estimates for the Riemann
+  zeta-function and Dirichlet \(L\)-functions, \emph{J. London Math. Soc. (2)}
+  19 (1979), 221--232.
+  \href{https://doi.org/10.1112/jlms/s2-19.2.221}{doi:10.1112/jlms/s2-19.2.221}.
+\bibitem{tty} T. Tao, T. Trudgian and A. Yang, New exponent pairs, zero
+  density estimates, and zero additive energy estimates: a systematic
+  approach, \emph{Math. Comp.} 95 (2026), 2941--2990.
+  \href{https://doi.org/10.1090/mcom/4138}{doi:10.1090/mcom/4138}.
+\bibitem{gt} A. Gafni and T. Tao, On the number of exceptional intervals to
+  the prime number theorem in short intervals, \emph{Essent. Number Theory}
+  5 (2026), 221--241.
+  \href{https://doi.org/10.2140/ent.2026.5.221}{doi:10.2140/ent.2026.5.221}.
+\bibitem{ingham} A. E. Ingham, On the difference between consecutive primes,
+  \emph{Quart. J. Math. Oxford} 8 (1937), 255--266.
+  \href{https://doi.org/10.1093/qmath/os-8.1.255}{doi:10.1093/qmath/os-8.1.255}.
+\bibitem{cms} E. Carneiro, M. B. Milinovich and K. Soundararajan, Fourier
+  optimization and prime gaps, \emph{Comment. Math. Helv.} 94 (2019),
+  533--568. \href{https://doi.org/10.4171/CMH/467}{doi:10.4171/CMH/467}.
+\bibitem{cs} M. Chamberland and A. Straub, Weakening the Legendre
+  conjecture, \href{https://arxiv.org/abs/2602.22502}{arXiv:2602.22502}.
+\bibitem{bhp} R. C. Baker, G. Harman and J. Pintz, The difference between
+  consecutive primes, II, \emph{Proc. London Math. Soc. (3)} 83 (2001),
+  532--562. \href{https://doi.org/10.1112/plms/83.3.532}{doi:10.1112/plms/83.3.532}.
+\bibitem{li} R. Li, The number of primes in short intervals and numerical
+  calculations for Harman's sieve,
+  \href{https://arxiv.org/abs/2308.04458}{arXiv:2308.04458}.
 \end{thebibliography}
 \endgroup
 \end{document}
