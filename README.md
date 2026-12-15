@@ -1,8 +1,8 @@
 # `legendre-conjecture`
 
-Machine-verified Lean 4 (`v4.36.0`, Mathlib `v4.36.0`) formalizations, pure directed-rounding `mpmath.iv` certification scripts, and research write-ups on Legendre intervals $I_n = (n^2, (n+1)^2)$, short-interval Brun–Titchmarsh sieves, extremal Fourier prime-gap records on RH/GRH, and the $\zeta'(s)$ small-gap trap.
+Lean 4 (`v4.36.0`, Mathlib `v4.36.0`) formalizations, interval-arithmetic certificates and write-ups about primes in the intervals $I_n = (n^2, (n+1)^2)$. Legendre's conjecture itself remains open. Most results here are partial results, reductions or conditional statements, and each section says which parts Lean checks.
 
-The Lean sources build without warnings and use no proof placeholders, native decision proofs, or custom axioms. The build checks the axiom dependencies of the headline theorems with `#guard_msgs` and `#print axioms`.
+The Lean sources build without warnings and use no proof placeholders, native decision proofs, or custom axioms. The default build also runs [an axiom audit](scripts/CheckAxioms.lean) over every project declaration, allowing only `propext`, `Classical.choice` and `Quot.sound`.
 
 ## Legendre's conjecture
 
@@ -20,7 +20,7 @@ For Chebyshev's $\psi$, put $J_n=\int_{n^2}^{n^2+n}(\psi(x+n)-\psi(x)-n)^2\,dx$.
 
 The [spectral barrier](docs/23-spectral-barrier.md) moves the weight instead of deleting it. Each point of $(4^k,(2^k+1)^2)$ sends half its weight a distance $2^{k+1}$ to the left and half the same distance to the right, for $k\ge2$. Lean proves that the Dirichlet series of the relocated von Mangoldt weight differs from $-\zeta'/\zeta$ by a function holomorphic on $\Re s>-1/2$ with polynomial growth. So its poles in the critical strip are exactly the zeta zeros with their multiplicities, and it still misses infinitely many square intervals. A proof through zeros therefore needs more than the location of the zeros, for example the exact explicit formula or arithmetic structure that the relocated weight lacks. [SpectralBarrier.lean](LegendreConjecture/SpectralBarrier.lean)
 
-[Euler products with long gaps](docs/28-euler-gaps.md) gives a single choice of multiplicities $0,1,2$ on the ordinary primes that preserves all zero and pole orders of every Dirichlet twist in $\Re s>0$. The modified system misses a positive fraction of long runs of square intervals at every sufficiently large scale. The construction leaves Legendre for ordinary primes open. [Lean proof](LegendreConjecture/EulerGaps.lean)
+[Euler products with long gaps](docs/28-euler-gaps.md) gives a single choice of multiplicities $0,1,2$ on the ordinary primes that preserves all zero and pole orders of every Dirichlet twist in $\Re s>0$. The modified system misses a positive fraction of long runs of square intervals at every sufficiently large scale. The construction leaves Legendre for ordinary primes open. [Lean proof](LegendreConjecture/EulerGaps.lean) · [Paper](papers/large-gaps-dirichlet-twists.pdf)
 
 [A sharp regularity threshold for erasing primes between squares](papers/critical-square-intervals.pdf) studies multiplicities $0,1,2$ with the primes below $16$ fixed. A one-sided Lipschitz bound on increments of the untwisted logarithm in arbitrarily tall rectangles in $1/2<\Re s<2$ forces $\sum_p |1-w(p)| (\log p)/\sqrt p < \infty$. A prescribed set of cells $I_n$ with $n\ge4$ can be emptied under this test exactly when the sum of their ordinary prime counts weighted by $(\log n)/n$ is finite. For every positive nondecreasing $\omega$ with $\omega(h)/h\to\infty$ at zero, one can erase arbitrarily long runs with a fixed positive fraction of prime-rich cells. All twisted logarithms can simultaneously satisfy arbitrarily small $\omega$-bounds on $\Re s\ge 1/2$, preserving the zero and pole orders for all Dirichlet characters on $\Re s>0$. The pointwise lower bound for ordinary primes remains open. [Threshold](LegendreConjecture/CriticalThreshold.lean) · [Construction](LegendreConjecture/CriticalEuler.lean) · [Inverse theorem](LegendreConjecture/CriticalInverse.lean)
 
@@ -63,141 +63,133 @@ The [integer sampling formulas](docs/15-integer-sampling.md) use a different cen
 
 ---
 
-## Headline Results
+## Further results
 
-### 1. Conditional Prime-Gap World Records on RH and GRH
-| Regime | Unconditional Short-Interval Bound | Lean 4 Certified Witness $(J(F))^{-1} <$ ($D = 24$) | 120-dps `mpmath.iv` Primal $1/\mathcal{C}^+(A) \le$ ($D = 32 / 40$) | Pure `mpmath.iv` Dual Floor |
+Each item below has a status label:
+- **Lean** means the stated theorem is checked by the kernel with no extra hypotheses.
+- **Lean, assuming X** means the hypotheses are explicit in the theorem statement.
+- **Paper** means a written argument that is not formalized.
+- **Script** means a numerical certificate that runs outside Lean.
+
+### Fourier constants for primes in short intervals under RH and GRH
+
+Put $\mathbf{B}_q=\limsup_{x\to\infty}(\pi(x+\sqrt x;q,b)-\pi(x;q,b))/(\sqrt x/(\varphi(q)\log x))$ and $\mathbf{B}=\mathbf{B}_1$. The [write-up](docs/01-prime-gaps-world-record.md) proves the bounds below through the Carneiro–Milinovich–Soundararajan extremal problem $\mathcal{C}^+(A)$ and Buchstab level boosting.
+
+| Regime | Bound | Lean witness for $\mathcal{C}^+(A)$ | Interval-arithmetic primal ($D=32/40$) | Dual |
 |---|---|---|---|---|
-| **RH Primes ($q = 1$, Depth 3–6)** | $\mathbf{B} \le 2.964922 < \frac{593}{200} = 2.965$ | `< 0.82398` (`world_record_depth56_A_593_200`) | $\le \mathbf{0.8239765572}$ ($D = 40$) | $\ge 0.8221037388$ |
-| **RH Primes ($q = 1$, Depth 3+4)** | $\mathbf{B} \le 2.984820 < \frac{597}{200} = 2.985$ | — | $\le 0.8246921520$ ($D = 40$) | $\ge 0.8221037388$ *(from $2.965$)* |
-| **RH Primes ($q = 1$, Depth 4 only)** | $\mathbf{B} \le 2.985835 < \frac{1493}{500} = 2.986$ | — | $\le 0.8247276601$ ($D = 40$) | $\ge 0.8227502962$ |
-| **RH Primes ($q = 1$, LW31 single rect)** | $\mathbf{B} \le 3$ | `< 0.82523` (`world_record_lw31_A_3`) | $\le 0.8252220559$ ($D = 40$) | $\ge 0.8232219722$ |
-| **GRH APs ($\forall$ fixed $q \ge 1$, $\gcd(b,q)=1$)** | $\mathbf{B}_q \le \frac{336}{109} \approx 3.082569$ | `< 0.82804` (`world_record_bourgain_336_109`) | $\le \mathbf{0.8280391578}$ ($D = 32$) | $\ge 0.8260104069$ |
-| Classical 1933 vdC ($\forall q \ge 1$) | $\mathbf{B}_q \le \frac{96}{31} \approx 3.096774$ | — | $\le 0.8285078873$ ($D = 24$) | — |
+| RH, depths 3–6 | $\mathbf{B}\le 2.964922<593/200$ | `< 0.82398` (`world_record_depth56_A_593_200`) | $\le 0.8239765572$ | $\ge 0.8221037388$ |
+| RH, depths 3+4 | $\mathbf{B}\le 2.984820<597/200$ | — | $\le 0.8246921520$ | — |
+| RH, depth 4 | $\mathbf{B}\le 2.985835<1493/500$ | — | $\le 0.8247276601$ | $\ge 0.8227502962$ |
+| RH, LW31 single rectangle | $\mathbf{B}\le 3$ | `< 0.82523` (`world_record_lw31_A_3`) | $\le 0.8252220559$ | $\ge 0.8232219722$ |
+| GRH, every fixed $q$ | $\mathbf{B}_q\le 336/109\approx3.082569$ | `< 0.82804` (`world_record_bourgain_336_109`) | $\le 0.8280391578$ | $\ge 0.8260104069$ |
+| Classical van der Corput | $\mathbf{B}_q\le 96/31$ | — | $\le 0.8285078873$ | — |
 
-### 2. 28-Year RH World Record for $\zeta'(s)$ Zeros Near the Critical Line (`m^-(c) > 0`)
-Under RH, [the deterministic trap](LegendreConjecture/TrapTransfer.lean) gives exactly one simple zero of $\zeta'$ inside the rectangle attached to each sufficiently high consecutive pair with $0<\Delta_n\le\lambda<2/\pi$. Its scaled horizontal offset is less than $c_*(\Delta_n)+\varepsilon$, where $c_*(\Delta)=2-\sqrt{4-\pi^2\Delta^2}$ and $0<\varepsilon<2-c_*(\lambda)$. A repeated zero of multiplicity $m$ contributes $m-1$ derivative zeros on the critical line, counted with multiplicity.
+Status:
+- **Lean:** the witness inequalities for $\mathcal{C}^+(A)$ and the exact rational exponent-pair margins ([ExponentPairs.lean](LegendreConjecture/ExponentPairs.lean), [WorldRecordFourier.lean](LegendreConjecture/WorldRecordFourier.lean)).
+- **Paper:** the passage from $\mathcal{C}^+(A)$ to $\mathbf{B}$ under RH or GRH.
+- **Script:** the depth 3–6 Buchstab certificates, written in `mpmath.iv`.
 
-The [dyadic lower bound](LegendreConjecture/TrapDensity.lean) assumes RH and the Durkan–Pearce-Crump spacing estimate. The [density applications](docs/02-zeta-prime-small-gap-trap.md) use external small-spacing results and an asymptotic for the total count of derivative zeros. [Lean checks the numerical cutoffs](LegendreConjecture/ZetaPrimeTrap.lean).
+### Zeros of $\zeta'$ near the critical line
 
-- **Published inputs (BGMM 2023, $\mu_D \le 0.6039$):** $m^-(c) > 0$ for all **$c > 1.36707$** (`1.36706 < cStar (6039/10000) < 1.36707`, $-47.4\%$).
-- **Oct 2026 preprint (Durkan–Pearce-Crump, $\mu_D \le \frac{1}{2}$):** $m^-(c) > 0$ for all **$c > 0.76202$** (`0.76201 < cStar (1/2) < 0.76202`, $-70.7\%$).
+**Lean, assuming RH.** [The trap](LegendreConjecture/TrapTransfer.lean) applies to every sufficiently high pair of consecutive zeros with normalized gap $0<\Delta_n\le\lambda<2/\pi$. The rectangle attached to the pair contains exactly one simple zero of $\zeta'$, and its scaled horizontal offset is less than $c_*(\Delta_n)+\varepsilon$, where $c_*(\Delta)=2-\sqrt{4-\pi^2\Delta^2}$.
 
-### 3. Unconditional Structural Theorems on Legendre Intervals $I_n = (n^2, (n+1)^2)$
-Formalized in `LegendreConjecture/LegendreSidon.lean` and `LegendreConjecture/HyperbolaForest.lean`:
-- **Multiplicative Sidon & $C_4$-freeness:** $a b = c d$ on $I_n \implies \{a, b\} = \{c, d\}$ (sharp: fails on $[n^2, (n+1)^2]$), plus exact divisor-hyperbola identity in terms of $H_n$ and fractional-part discrepancies.
-- **Hyperbola Caterpillar Forest (girth $= \infty$):** $\mathcal{H}_n = \{(a,b) : 2 \le a \le b,\; ab \in I_n\}$ is 100% acyclic (`(hyperbolaGraph n).IsAcyclic`) for every $n \ge 1$, and restricts on semiprimes ($n \ge 4$) to a disjoint union of stars.
-- **Semiprimes with both factors above $n/2$.** For $n\ge4$, the number of prime pairs $n/2<p\le q$ with $pq\in I_n$ is at most the number of primes in $(n/2,n]$ plus the number of twin pairs $(q,q+2)$ with $n<q\le2n$. At $n=10^6$, both $501121\cdot1995527$ and $501121\cdot1995529$ lie in $I_n$. [HyperbolaForest.lean](LegendreConjecture/HyperbolaForest.lean)
-- **Infinite-Order Multiplicative Independence:** Both $\mathbb{P}_2(I_n) = \{m \in I_n : \Omega(m) \le 2\}$ and the $n^{2/3}$-rough set $R_{n^{2/3}}(I_n)$ are multiplicatively independent over $\mathbb{Z}$ (hence $k$-fold Sidon for every $k \ge 1$).
+**Lean, assuming RH and a spacing estimate.** The [dyadic lower bound](LegendreConjecture/TrapDensity.lean) assumes the Durkan–Pearce-Crump small-gap estimate.
 
-### 4. Structural Breakthroughs on Prime Structure in $I_n$ (Lean 4 Formalizations + PDF Papers)
+Inserting published small-gap results gives $m^-(c)>0$ in two cases ([density applications](docs/02-zeta-prime-small-gap-trap.md); [the cutoffs are checked in Lean](LegendreConjecture/ZetaPrimeTrap.lean)):
+- $c>1.36707$, from $\mu_D\le0.6039$ (BGMM 2023);
+- $c>0.76202$, from $\mu_D\le1/2$ (Durkan–Pearce-Crump preprint, October 2026).
 
-Each breakthrough below pairs a standalone, zero-warning, axiom-clean Lean 4 formalization with a reproducible Python verification script and a self-contained LaTeX/PDF research paper under `papers/`. Where a paper combines Lean-verified exact finite/structural theorems with classical or analytic paper arguments (noted explicitly per row), the paper's formal verification ledger marks the exact boundary:
+### Structure of the integers in $I_n=(n^2,(n+1)^2)$
 
-| # | Breakthrough | PDF Paper | Lean 4 Module | Verification Script |
+**Lean.** [LegendreSidon.lean](LegendreConjecture/LegendreSidon.lean) and [HyperbolaForest.lean](LegendreConjecture/HyperbolaForest.lean) prove four results:
+- If $ab=cd$ with all four numbers in $I_n$, then $\{a,b\}=\{c,d\}$. This fails on the closed interval.
+- The graph $\{(a,b):2\le a\le b,\ ab\in I_n\}$ is acyclic for every $n\ge1$.
+- For $n\ge4$, the semiprimes $pq\in I_n$ with $n/2<p\le q$ number at most the primes in $(n/2,n]$ plus the twin pairs $(q,q+2)$ with $n<q\le2n$.
+- The integers in $I_n$ with $\Omega\le2$ are multiplicatively independent, and so are the $n^{2/3}$-rough integers in $I_n$.
+
+### Paper series 01–22
+
+Each paper is a self-contained LaTeX/PDF note with a Lean module and a standard-library Python replay. The verification ledger at the end of each paper separates the Lean theorems from the paper arguments. The short descriptions below follow those ledgers.
+
+| # | Topic | Status | Lean | Replay |
 |---|---|---|---|---|
-| **01** | **Sieve Hyperuniformity & Exact Class-Number Variance Law:** Telescoping $O(1/K)$ block-average error collapse on half-open intervals $(n^2, (n+1)^2]$ (against main term $(2n+1)/d$), Class-I hyperuniformity $\lVert\hat{r}_d(\xi)\rVert^2 = 4\sin^2(\pi\xi/d)\lVert\hat{f}_d(\xi)\rVert^2$, exact odd-squarefree variance $V(d)$ and lag-1 covariance $C_1(p)$ (for primes $p \ge 11$) in terms of the Jacobi moment $H(e)$ ($H(3) = 1/3$, and $H(e) = h(-e)$ for squarefree $e > 3, e \equiv 3 \pmod 4$ via Dirichlet's classical formula on paper), and exact cancellation of $H(p)$ in $V(p) - C_1(p)$ (for primes $p \ge 11$). | [01-sieve-hyperuniformity-class-numbers.pdf](papers/01-sieve-hyperuniformity-class-numbers.pdf) | [SieveHyperuniformity.lean](LegendreConjecture/SieveHyperuniformity.lean) | [verify_01_sieve_hyperuniformity.py](scripts/verify_01_sieve_hyperuniformity.py) |
-| **02** | **Truncated Möbius Self-Duality & Kruskal–Katona Bounds:** No Middle Divisor Lemma, exact even-$\omega$ squarefree annihilation ($\mu_{\le n}(m) = 0$), exact mod-2 prime-count parity $\pi(I_n) \equiv \sum_{m \in I_n,\,\mu^2(m)=1}\mu_{\le n}(m)\pmod 2$, rough-composite annihilation, $2^{[5]}$ Kruskal–Katona range $\{-2,0,2,4,6\}$, exact first positive-defect thresholds ($n=15, 48$), and balanced central-binomial witnesses $(-1)^k\binom{2k}{k}$. | [02-truncated-mobius-self-duality.pdf](papers/02-truncated-mobius-self-duality.pdf) | [TruncatedMobiusDuality.lean](LegendreConjecture/TruncatedMobiusDuality.lean) | [verify_02_truncated_mobius.py](scripts/verify_02_truncated_mobius.py) |
-| **03** | **Universal $k$-Fold Multiplicative-to-Additive Sum Rigidity:** For all $n\ge1, k\ge2$ and equal-product tuples $\prod_{i=1}^k a_i = \prod_{i=1}^k b_i$ in $I_n$, unconditional $\lvert\sum a_i - \sum b_i\rvert \le \lfloor(k-1)/2\rfloor$ (failing on the closed interval $[n^2,(n+1)^2]$, where even-$k$ collisions attain gap $k/2$), sharp $e_2$-rigidity $1 \le \lvert\Delta_2\rvert < n/2$ for distinct multisets of equal-product, equal-sum triples with an infinite integer family attaining $\Delta_2/n \to 1/2$, collision smoothness barrier $p \le 2n + \frac{5}{2} - \sqrt{2n + \frac{25}{4}}$ ($d^2+5d\ge 2n$ for $d = 2n - p$, exact for general shared divisors; prime-factor collision slack $4$ at $n=148$), and infinite linear/Pell sharpness families. | [03-multiplicative-sum-rigidity.pdf](papers/03-multiplicative-sum-rigidity.pdf) | [MultiplicativeSumRigidity.lean](LegendreConjecture/MultiplicativeSumRigidity.lean) | [verify_03_sum_rigidity.py](scripts/verify_03_sum_rigidity.py) |
-| **04** | **Power-Class Injectivity, Pell Span Jump & Cunningham Prime Locks:** Universal $r$-th power-class injectivity ($r\ge2$), Besicovitch $\mathbb{Q}$-linear independence of $\{\sqrt{m}:m\in I_n\}$, sharp open-interval Pell jump $(\Delta_2(n)-3)^2 \ge 8n^2+8$, $\mathbb{Z}/r\mathbb{Z}$-independence of $\mathbb{P}_2(I_n)$ and iff prime-cube dichotomy for $R_{n^{2/3}}(I_n)$, power-product parity dichotomy, and Type-I ($n=705$) / Type-II ($n=2856$) Cunningham prime-locking rank obstructions. | [04-power-class-independence.pdf](papers/04-power-class-independence.pdf) | [PowerClassIndependence.lean](LegendreConjecture/PowerClassIndependence.lean) | [verify_04_power_classes.py](scripts/verify_04_power_classes.py) |
-| **05** | **Topology & Laplacian Spectrum of the Non-Coprimality Graph $\Gamma_{\mathrm{gcd}}(I_n)$:** Isolated vertices $=$ exact primes ($n\ge 1$), single diameter-$\le 3$ composite component and Laplacian nullity $\dim\ker L = \pi(I_n)+1$ ($n\ge 2$; Legendre $\iff \dim\ker L \ge 2$ in Lean, $\iff \lambda_2 = 0$ on paper for all $n\ge 1$), sharp prefix transition $\Delta \ge 2n - 2s - 3$ ($n\ge 9$, constant $3$ exact), unique maximum even clique ($\omega=n$ for $n\ge 2$, sole anomaly $n=3$), and $I_{20}$ induced $C_5$ refuting perfection. | [05-non-coprimality-topology.pdf](papers/05-non-coprimality-topology.pdf) | [CoprimalityTopology.lean](LegendreConjecture/CoprimalityTopology.lean) | [verify_05_coprimality_topology.py](scripts/verify_05_coprimality_topology.py) |
-| **06** | **GCD Matrix Prime-Decoupling & Grimm–Hall Core Contraction:** Positive-definite totient Gram decomposition and Schur-complement determinant isolating primes from $G(I_n)$, linear excess-nullity $\dim\ker B_n - \pi(I_n) \ge \lfloor 3n/35\rfloor - 3 - \pi(I_n)$ of truncated totient Gram matrices, first singular log-GCD matrix at $n=34$ (singularity proved in Lean, minimality through $n=33$ verified in replay), exact large-prime bucket contraction $\delta(I_n) = S + T - r$, and first small-prime saturation failure at $n=2856$ (minimality through $n=2855$ verified in replay). | [06-gcd-spectral-grimm-hall.pdf](papers/06-gcd-spectral-grimm-hall.pdf) | [GcdSpectralHall.lean](LegendreConjecture/GcdSpectralHall.lean) | [verify_06_gcd_spectral_hall.py](scripts/verify_06_gcd_spectral_hall.py) |
-| **07** | **Kummer Carry-Split Anatomy of $\binom{n^2+2n}{2n}$:** Exact 3-regime $p$-adic anatomy (bijective squarefree $2n$-rough part $R_n$, forced mid-regime band, edge exclusions), 3-split $O(n^{2/3}\log n)$ higher-carry bound cancelling $\theta(2n)$ identically, self-contained Erdős primorial bound $\prod_{p\le N}p \le 4^N$, and unconditional all-$n\ge 1$ lower bound $P^+(I_n) > (\ln 2)^{-1} n\log n$. | [07-kummer-binomial-anatomy.pdf](papers/07-kummer-binomial-anatomy.pdf) | [KummerBinomialAnatomy.lean](LegendreConjecture/KummerBinomialAnatomy.lean) | [verify_07_kummer_binomial.py](scripts/verify_07_kummer_binomial.py) |
-| **08** | **Fermat-Slice Split-Prime Rigidity & Gaussian Annulus Geometry:** Exact $1 \bmod 4$ common-divisor bound $p^e < 2\sqrt{2n}$ and finite private split-prime log-mass bounds on $\mathcal{F}_n$ (with the $3/4$ asymptotic limit proved analytically on paper), Gaussian annulus norm-fiber gap $2n \le c^2+5c$ (asymptotically sharp leading constant $c/\sqrt{2n} \to 1$ via a Lean-verified Pell family), exact Gaussian Sidon classification ($\mathcal{A}_n / \mathbb{Z}[i]^\times$ is Sidon iff $1\le n\le 5$), and exact Gaussian factor-graph $C_4$ criterion. | [08-gaussian-fermat-geometry.pdf](papers/08-gaussian-fermat-geometry.pdf) | [GaussianFermatGeometry.lean](LegendreConjecture/GaussianFermatGeometry.lean) | [verify_08_gaussian_fermat.py](scripts/verify_08_gaussian_fermat.py) |
-| **09** | **Pronic Mirror Duality, Lorentzian Layers & Quadratic Jacobsthal:** Mirror involution $m m^* = P^2 + k(2n+1-k)$ with dual Legendre-symbol splitting and sharp triangular gcd ceiling $2n \le (c+1)(c+2)$, Lorentzian shell bijection with exact $\sqrt{2}-1$ phase transition and closed occupied-layer formula $L(n)$ (two-term asymptotic proved analytically on paper), and Quadratic Jacobsthal separation $J_\square(2310) = 12 < 13 = j(2310)-1$. | [09-mirror-lorentzian-jacobsthal.pdf](papers/09-mirror-lorentzian-jacobsthal.pdf) | [MirrorLorentzianLayers.lean](LegendreConjecture/MirrorLorentzianLayers.lean) | [verify_09_mirror_lorentzian.py](scripts/verify_09_mirror_lorentzian.py) |
-| **10** | **Quadratic Jacobsthal Boundedness, Rootless-Tail Ceilings & Superlinear Growth:** Exact iff boundedness classification of $M(S) = \sup_{\operatorname{supp}(P)\subseteq S} J_\square(P) < \infty$ for arbitrary prime sets $S$, sharp rootless-tail ceiling $d B_d(F,A)^2 - 1$ with Mathlib Dirichlet attainment, exact inert-tail suprema $3, 24, 168$ ($1680$ in replay) for $P_+ = 2, 10, 130, 2210$, six-prime cover of all $4^m$ using Fermat-number factors, exact primorial sequence through $P_{12}$, and unconditional proof on paper that $J_\square(P(x)) \gg x\frac{\log\log x}{\log\log\log x}$ ($J_\square(P_k)/p_k \to \infty$). | [10-quadratic-jacobsthal-ceilings.pdf](papers/10-quadratic-jacobsthal-ceilings.pdf) | [QuadraticJacobsthalTheory.lean](LegendreConjecture/QuadraticJacobsthalTheory.lean) | [verify_10_quadratic_jacobsthal.py](scripts/verify_10_quadratic_jacobsthal.py) |
-| **11** | **Complete Small-Support Prime-Lock Classification & $\ell^1$ Word Complexity:** Universal dyadic multiple theorem ($n$-smooth for $n \ge 2$), pigeonhole covering-number localization, degree-1 isolation of the $k=2$ product graph, complete classification of all $\mathbb{Q}$-locks with $\lvert S\rvert\le 4$ and all $\mathbb{F}_2$-locks with $\lvert S\rvert\le 3$ for all $n \ge 1$ (zero 2/3-prime $\mathbb{Q}$-locks and 3-prime $\mathbb{F}_2$-locks; every 2-prime $\mathbb{F}_2$-lock is Type-I; every 4-prime $\mathbb{Q}$-lock is sign-synchronized Type-II), defect-2 ($n=27{,}060$) and mixed free+$2$-torsion ($n=40{,}204$) witnesses, and exact $\ell^1$ word-length lower bound $\lVert e \rVert_1 > (n+\frac{1}{2})\log q$ ($q > 1$, $q^4 \le (n^2+1)(n^2+2n)$) with sharp attainment $L_1(10, 2) = 10$. | [11-prime-locks-word-complexity.pdf](papers/11-prime-locks-word-complexity.pdf) | [PrimeLockClassification.lean](LegendreConjecture/PrimeLockClassification.lean) | [verify_11_prime_locks_words.py](scripts/verify_11_prime_locks_words.py) |
-| **12** | **Unconditional Disproof of $\mathbb{Z}$-Independence on the Fermat Slice $\mathcal{F}_n$ & 3-Term Rigidity:** Finite Gaussian conjugate-difference pigeonhole engine and quantitative rank bound proving (via Paper 08's elementary split-prime supply) that $\mathcal{F}_n$ fails $\mathbb{Z}$-independence infinitely often with giant relation rank $\Omega(\sqrt{n}/(\log n)^6)$ despite zero dependencies through $n=500{,}000$; complementary universal 3-term impossibility $a^{e_1} b^{e_2} \ne c^{e_3}$ ($a<c<b \in I_n$), odd-prime support lower bound $r \ge 4$, and four-GCD complexity of 3-fold collisions on $\mathcal{F}_n$. | [12-fermat-slice-dependence-rigidity.pdf](papers/12-fermat-slice-dependence-rigidity.pdf) | [FermatSliceDependence.lean](LegendreConjecture/FermatSliceDependence.lean) | [verify_12_fermat_slice_dependence.py](scripts/verify_12_fermat_slice_dependence.py) |
-| **13** | **All-Dimension Truncated-Möbius Spectrum & Higher Folded-Moment Duality:** Complete exact spectrum $\{(-1)^k(\binom{2k}{k} - 2t) : 0 \le t \le \binom{2k}{k-1}\}$ of $\mu_{\le n}(m)$ on squarefree $m \in I_n$ for every odd $\omega = 2k+1$ via Katona–EKR and Bertrand prime realization (with nine-prime endpoints $-42, 70$ certified in Lean), unified exponential-generating-series folded-moment identity $M_j(m) = (1+(-1)^{r+j})H_n^{(j)}(m)$ on squarefree $m \in I_n$, exact pointwise prime/semiprime isolation, rough annihilation for $j < r - 1$, and impossibility of constant-coefficient isolation for $j \ge 3$. | [13-self-dual-mobius-spectrum.pdf](papers/13-self-dual-mobius-spectrum.pdf) | [SelfDualOrderIdealSpectrum.lean](LegendreConjecture/SelfDualOrderIdealSpectrum.lean) | [verify_13_self_dual_spectrum.py](scripts/verify_13_self_dual_spectrum.py) |
-| **14** | **Hurwitz Lag Reciprocity, All-Lag Invariance & Bernoulli–Dedekind Moments:** Universal all-lag window variance identity $S_k(d)$ and complementary duality at $p = 2k^2 \pm 1 \equiv 3 \pmod 4$, third-term linear expansion for odd $d \ge 3$ with $d > (k^2-1)^2$ and $\gcd(k,d)=1$ with Hurwitz class-number reciprocity on paper, universal pre-wraparound class-number invariance of $C_{k_1}(d) - C_{k_2}(d)$ (with neighboring-lag coprimality), closed forms for $C_2(d)$, $C_3(d)$, and double cancellation $2C_2(d)+C_3(d)$, exact vanishing of all odd moments, direct prime Bernoulli moments $B_{m,\chi_p}$, and exact $M_4(d), M_6(d)$ Quadratic Bernoulli–Dedekind decompositions. | [14-hurwitz-lag-reciprocity-moments.pdf](papers/14-hurwitz-lag-reciprocity-moments.pdf) | [HurwitzLagReciprocity.lean](LegendreConjecture/HurwitzLagReciprocity.lean) | [verify_14_hurwitz_reciprocity.py](scripts/verify_14_hurwitz_reciprocity.py) |
-| **15** | **Bilinear Composite-Modulus Covariance & Farey Spectral Decomposition:** Exact CRT projection factorization and rank-$\lfloor g/2\rfloor$ bound, universal dyadic tower law $\operatorname{Cov}_k(r_{d_1}, r_{2d_2}) = \frac{1}{2}\operatorname{Cov}_k(r_{d_1}, r_{d_2})$ for odd $d_1, d_2 \ge 1$, exact $g=2, 3$ odd-squarefree class-number covariance laws for cofactors coprime to $g$ (with base-$2$ prime values $1/(4q)$ for $q \equiv 1 \pmod 4$ and class-number-driven decay on $q \equiv 3 \pmod 4$ with 2-Euler-factor cancellation), complete odd prime-power tower $\mu_1(p^m), V(p^m), \operatorname{Cov}_k(r_p, r_{p^b}), \operatorname{Cov}(r_{p^2}, r_{p^3})$, and Fourier sum-of-squares decomposition of the composite sieve covariance quadratic form $\mathcal{V}(\lambda; D)$ over reduced Farey frequencies. | [15-bilinear-sieve-covariance-spectrum.pdf](papers/15-bilinear-sieve-covariance-spectrum.pdf) | [BilinearSieveCovariance.lean](LegendreConjecture/BilinearSieveCovariance.lean) | [verify_15_bilinear_covariance.py](scripts/verify_15_bilinear_covariance.py) |
-| **16** | **Positive Damped Zeta Powers, Zero-Cutoff Prime Certificates & Schur Hyperuniformity:** Sign-inversion from signed Liouville damping $(-t)^{\Omega(m)}$ to positive damping $U_s = \sum (+s)^{\Omega(m)}$ (Dirichlet series $\prod_p (1 - s p^{-w})^{-1} = \zeta(w)^s G_s(w)$) with five Lean-verified universal prime certificate families valid down to zero sieve cutoff ($z = 1$) — single-point semiprime-annihilator, two-point, derivative, all-$m$ $q$-binomial weights, and symmetric double-annihilator (exact identity for $\pi(I_n)$ at $z = \lfloor\sqrt{n}\rfloor$) — plus Lean-verified cosine-fold triple-negativity and balanced-ideal rigidity; on paper, RH + fractional-moment bounds yield an exceptional-set exponent strictly beating Selberg's $\sqrt{X}(\log X)^2$ for every $0 < s < 1$ (with an explicit $(\log\log X)^{s(1-s)}$ factor for $s^{\Omega(m)}$ versus $\zeta(w)^s$ coefficients), paired with the generalized Dickman–Buchstab DDE and Borodin–Olshanski Schur variance duality. | [16-positive-damped-zeta-certificates.pdf](papers/16-positive-damped-zeta-certificates.pdf) | [PositiveDampedPrimeCertificates.lean](LegendreConjecture/PositiveDampedPrimeCertificates.lean) | [verify_16_positive_damped_certificates.py](scripts/verify_16_positive_damped_certificates.py) |
-| **17** | **Square-Anchored Semiprime Reduction & Dirichlet $q$-Averaging Collapse No-Go:** On paper, bounded-variation Liu–Wu + Bourgain exponent pairs lower the unconditional large-factor semiprime mass ($p > n^{4/5}$) below $2n$ to $(1.932847201158 + o(1))n$ (staying $< 2n$ down to $n^{99/125}$, cofactor level $d < 43/98$ at $n^{6/7}$), prove almost-prime cofactors ($P_5, P_3, P_2$) paired with a prime from a prescribed dyadic range in every large $I_n$, prove $\liminf(\log n\,\pi(I_n) + S_*(n))/n \ge \log 3$ (forcing at least $7.533\% - o(1)$ semiprime excess above the limiting dyadic mean on any sufficiently large Legendre counterexample), and show assuming RH (or fixed-modulus GRH) that the semiprime comparison holds outside $O((\log N)^8)$ anchors per dyadic block; in Lean, exact Richert pointwise weight inequalities, quadratic completion $R_{n^2}(q)$ with zero squarefree bias, exact Dirichlet character-orthogonality collapse for admissible prime moduli ($q > 2n$, $q \notin I_n$) recovering $\Sigma_n = \sum_{I_n}\Lambda(m)^2$ (and $\Sigma_n \sum_d \lvert c_d\rvert^2$ under product-injective mollification), and the box-free $2k$-th moment Legendre criterion. | [17-square-anchored-semiprime-collapse.pdf](papers/17-square-anchored-semiprime-collapse.pdf) | [SquareAnchoredSemiprimeReduction.lean](LegendreConjecture/SquareAnchoredSemiprimeReduction.lean) | [verify_17_semiprime_collapse.py](scripts/verify_17_semiprime_collapse.py) |
-| **18** | **Biquadratic Fiber Injectivity, Real-Quadratic Hyperbolic Rapidity & Zero-Threshold Towers:** Lean-verified within-band dyadic ratio-divisibility vanishing ($\Lambda(k\ell/\gcd(k,\ell)^2) = 0$ for distinct $k, \ell \in [2^j, 2^{j+1})$), exact biquadratic $(D, E)$ fiber injectivity (zero collisions for prime or prime-square $2n+1$ with $p \equiv 3 \pmod 4$; unique $(1, 1)$ collision for prime $2n+1 \equiv 1 \pmod 4$), $E = 1$ reducible collapse, real-quadratic norm splitting and finite hyperbolic-rapidity conjugate-difference pigeonhole engine generalizing Paper 12 to $\mathbb{Z}[\sqrt{E}]$, linear two-tower recovery sufficiency above $k^2\ell^2(2n+1)$ (asymptotic sharpness proved on paper), and zero-threshold factorial prime equivalence $p \in I_n \iff v_p(P_{n, K_0}) \le 2$ for primes $p \mid B_n$ ($n \ge 65$ in Lean, verified $n \ge 50$ in replay); on paper, non-principal character cofactor balance, universal $\Omega(\sqrt{n}/(\log n)^6)$ collapse across all quadratic fields, and elementary $P^+(I_n) \ge n(\log n)^{\sqrt{e}-o(1)}$. | [18-biquadratic-rapidity-towers.pdf](papers/18-biquadratic-rapidity-towers.pdf) | [BiquadraticRapidityTowers.lean](LegendreConjecture/BiquadraticRapidityTowers.lean) | [verify_18_biquadratic_towers.py](scripts/verify_18_biquadratic_towers.py) |
-| **19** | **Farey Spectral Vanishing, Discrete Epanechnikov Kernel Inversion & Convex-QP Sieves:** Lean-verified all-denominator CRT factorization and universal $4 \mid q$ Fourier vanishing for odd cofactors $m$, universal smoothed block variance with indestructible additive class-number component $+\frac{4S_0^2}{d^2}H_{\mathrm{sum}}(d)$, strict global optimality of the discrete Epanechnikov kernel $w_j^* = \frac{6(j+1)(K-j)}{K(K+1)(K+2)}$ for the leading Regime-I boundary energy $\frac{1}{12}\lVert\Delta w\rVert_2^2 = \frac{1}{K(K+1)(K+2)}$ inverting to Boxcar optimality for the leading Regime-III $\ell^2$ energy $\lVert w\rVert_2^2$ with exact ratio $\frac{6(K^2+2K+2)}{5(K+1)(K+2)} \to \frac{6}{5}$, principal Jordan-Totient Gram kernel $\Sigma^{\mathrm{prin}}$ sum-of-squares PSD decomposition, and exact Charnes–Cooper equivalence on positive-variance sieves with strict $x_0 > 1$ feasibility for $P \ge 2$ (yielding a convex QP whenever the Farey variance is strictly positive on the feasible polyhedron); on paper, primitive-character prefix-sum variance $J_2(m)/(12m)$, Möbius limit $c_\mu^{\mathrm{prin}} \approx 0.055187$, and Gram-QP spectral notching. | [19-farey-kernel-inversion-sieve.pdf](papers/19-farey-kernel-inversion-sieve.pdf) | [FareyKernelInversionSieve.lean](LegendreConjecture/FareyKernelInversionSieve.lean) | [verify_19_farey_kernel_sieve.py](scripts/verify_19_farey_kernel_sieve.py) |
-| **20** | **Sub-$\sqrt{X}\log X$ Concentration, Pointwise Sub-Cramér Thresholds & Unconditional $X^{1/2+\varepsilon}$ Lower Tails:** Lean-verified Mathlib `MeasureTheory.volume` and `intervalIntegral` proofs of the Fyodorov–Keating freezing-transition integrals at $s = \sqrt{2}$, localized $L^2$ Chebyshev exceptional-set bounds ($\sqrt{X}(\log X)^{2(1-s/2)^2}$ for $0 < s < \sqrt{2}$, $\sqrt{X}(\log X)^{3-2\sqrt{2}}\log\log X$ at $s = \sqrt{2}$, $\sqrt{X}(\log X)^{(s-1)^2}$ for $s > \sqrt{2}$), pointwise zero-exception sub-Cramér reduction ($h \ge C_{s,\varepsilon}\sqrt{x}(\log x)^{(1-s/2)^2}$), boundary-strip quantization and pairwise-disjoint square-anchor persistence reductions ($N \ge 16$, with Shiu's strip estimate supplied on paper), and $L^4$/$L^p$ Markov shatter reductions; on paper, localized dyadic Plancherel + Curran shifted moments breaking $\sqrt{X}\log X$ on RH alone for $s \in (2-\sqrt{2}, 2)$ on $\zeta^s$ and $s \in (2-\sqrt{2}, \sqrt{2})$ on $D_s$ (eliminating $(\log\log X)^{s(1-s)}$ for $D_s$, matching sharp $h(\log(2X/h))^{k^2-1}$ Piltz variance on RH), Brun+Curran $z$-rough extension ($z = \exp((\log X)^\beta)$), unconditional $y$-smooth-factor truncation, and completely unconditional (zero-RH) $O_{s,\theta,\varepsilon}(X^{\max(1-\theta, 3-6\theta)+\varepsilon})$ lower-tail exceptional sets ($4/11 < \theta \le 1/2$, giving $O(X^{1-\theta+\varepsilon})$ on $2/5 \le \theta \le 1/2$ and $O(X^{1/2+\varepsilon})$ at $h = 2\sqrt{X}$). | [20-sub-selberg-short-interval-concentration.pdf](papers/20-sub-selberg-short-interval-concentration.pdf) | [SubSelbergShortIntervalConcentration.lean](LegendreConjecture/SubSelbergShortIntervalConcentration.lean) | [verify_20_sub_selberg_concentration.py](scripts/verify_20_sub_selberg_concentration.py) |
-| **21** | **Unconditional Prime-Free Square-Root World Record ($x^{0.549+\varepsilon}$) & Consecutive Nonempty Legendre Runs ($N^{0.902-\varepsilon}$):** Combining Guth–Maynard (2024) and Chen–Gupta–Li (2025) large-value estimates, multi-factor level-set decomposition with per-level Heath-Brown sparse-MVT partners, a continuous tiny-$t$ Huxley diagonal lemma eliminating $\sigma \le 4/5$, exact $(n+1)$-prime recognition, $k=4$ Heath-Brown splits, and an outward-rounded C++ interval-arithmetic Harman-sieve certifier (`scripts/certify_21_harman_0549.cpp`) with explicit cofactor-$1$ simplex guard lowers Järviniemi's $x^{0.57+\varepsilon}$ gap-mass bound to $x^{0.549+\varepsilon}$ (upper sieve loss $\le 0.970459 < 1$; and $\le 0.952314 < 1$ at $x^{11/20+\varepsilon}$), giving at most $O_\varepsilon(N^{0.098+\varepsilon})$ prime-free Legendre intervals in $[N, 2N)$ and a guaranteed contiguous run of $\gg_\varepsilon N^{0.902-\varepsilon}$ nonempty Legendre intervals; Lean verifies the coupled $(2w-a)$ LVT soundness, tiny-$t$ Huxley diagonal lemma, $k=4$ split geometry, cofactor-$1$ exclusion, and explicit contiguous-run pigeonhole transfer from the dyadic gap-mass bound. | [21-unconditional-prime-gap-world-record.pdf](papers/21-unconditional-prime-gap-world-record.pdf) | [UnconditionalPrimeGapRecord.lean](LegendreConjecture/UnconditionalPrimeGapRecord.lean) | [verify_21_unconditional_prime_gaps.py](scripts/verify_21_unconditional_prime_gaps.py) |
-| **22** | **Sharp RH Prime-Free Legendre Constants ($1.18522 (\log N)^2$), Sub-$1$ Atomic Pair-Correlation Bounds & Zero-Cutoff Cone Barriers:** On paper, outward-rounded certification of the quadratic sunrise window $\Lambda_{\mathrm{sun}}(F_{173/500}) \in [1.05321886, 1.05337231] < 1.07355847$ with smooth-convolution Guinand–Weil localization and $9/8$ dyadic Legendre packing yields on RH alone $\lvert E_{\mathrm{zero}}([X,2X]; 2\sqrt{X})\rvert \le (0.26339+o(1))\sqrt{X}(\log X)^2$, $\lvert E_{\mathrm{zero}}([X,2X]; 2\sqrt{x})\rvert \le (0.18624+o(1))\sqrt{X}(\log X)^2$, and at most $(1.18522+o(1))(\log N)^2$ prime-free Legendre intervals in $[N,2N)$, alongside the sub-$1$ atomic bound $\mathcal{M}(\alpha_0) < 1$ on $(1, 3/2)$, positive-definite lattice barrier measures $F_p$ and GUE+atom, BFH odd-$\Omega$ sub-Selberg/sub-Cramér concentration, qualitative $\mathrm{NA}(2)$ sufficiency, and the repaired 6-log $O((\log N)^2)$ RH semiprime sharpening; Lean verifies the supporting finite/algebraic core — $9/8$ dyadic packing, $L^2$-CMS Plancherel floor, double-cosine scalar inequality, pointwise positivity of the model Fourier weights, odd-$\Omega$ weights and exponent comparisons, confluent exponential prime certificates, complex RHP total-variation barriers, cone relative-variance optimality, and the explicit hook-polynomial parity identity. | [22-sharp-rh-prime-free-constants.pdf](papers/22-sharp-rh-prime-free-constants.pdf) | [SharpRHPrimeFreeConstants.lean](LegendreConjecture/SharpRHPrimeFreeConstants.lean) | [verify_22_sharp_rh_constants.py](scripts/verify_22_sharp_rh_constants.py) |
+| 01 | [Sieve variance in square intervals and class numbers](papers/01-sieve-hyperuniformity-class-numbers.pdf) | Lean for the exact identities. The class-number formula is cited. | [SieveHyperuniformity](LegendreConjecture/SieveHyperuniformity.lean) | [script](scripts/verify_01_sieve_hyperuniformity.py) |
+| 02 | [Truncated Möbius self-duality and prime-count parity](papers/02-truncated-mobius-self-duality.pdf) | Lean | [TruncatedMobiusDuality](LegendreConjecture/TruncatedMobiusDuality.lean) | [script](scripts/verify_02_truncated_mobius.py) |
+| 03 | [Equal products force nearly equal sums in $I_n$](papers/03-multiplicative-sum-rigidity.pdf) | Lean | [MultiplicativeSumRigidity](LegendreConjecture/MultiplicativeSumRigidity.lean) | [script](scripts/verify_03_sum_rigidity.py) |
+| 04 | [Power classes, $\sqrt m$ independence and Pell jumps](papers/04-power-class-independence.pdf) | Lean | [PowerClassIndependence](LegendreConjecture/PowerClassIndependence.lean) | [script](scripts/verify_04_power_classes.py) |
+| 05 | [The non-coprimality graph on $I_n$](papers/05-non-coprimality-topology.pdf) | Lean. The $\lambda_2$ form is a paper argument. | [CoprimalityTopology](LegendreConjecture/CoprimalityTopology.lean) | [script](scripts/verify_05_coprimality_topology.py) |
+| 06 | [GCD matrices and the Grimm–Hall contraction](papers/06-gcd-spectral-grimm-hall.pdf) | Lean. Minimality is checked by the replay. | [GcdSpectralHall](LegendreConjecture/GcdSpectralHall.lean) | [script](scripts/verify_06_gcd_spectral_hall.py) |
+| 07 | [Kummer carries in $\binom{n^2+2n}{2n}$ and $P^+(I_n)>n\log n/\log 2$](papers/07-kummer-binomial-anatomy.pdf) | Lean | [KummerBinomialAnatomy](LegendreConjecture/KummerBinomialAnatomy.lean) | [script](scripts/verify_07_kummer_binomial.py) |
+| 08 | [Split primes on the Fermat slice and Gaussian annuli](papers/08-gaussian-fermat-geometry.pdf) | Lean. One limit is a paper argument. | [GaussianFermatGeometry](LegendreConjecture/GaussianFermatGeometry.lean) | [script](scripts/verify_08_gaussian_fermat.py) |
+| 09 | [Pronic mirror duality and Lorentzian layers](papers/09-mirror-lorentzian-jacobsthal.pdf) | Lean. One asymptotic is a paper argument. | [MirrorLorentzianLayers](LegendreConjecture/MirrorLorentzianLayers.lean) | [script](scripts/verify_09_mirror_lorentzian.py) |
+| 10 | [A quadratic Jacobsthal function](papers/10-quadratic-jacobsthal-ceilings.pdf) | Lean. The growth lower bound is a paper argument. | [QuadraticJacobsthalTheory](LegendreConjecture/QuadraticJacobsthalTheory.lean) | [script](scripts/verify_10_quadratic_jacobsthal.py) |
+| 11 | [Prime locks with small support and word length](papers/11-prime-locks-word-complexity.pdf) | Lean | [PrimeLockClassification](LegendreConjecture/PrimeLockClassification.lean) | [script](scripts/verify_11_prime_locks_words.py) |
+| 12 | [Dependence on the Fermat slice](papers/12-fermat-slice-dependence-rigidity.pdf) | Lean for the engine and the three-term rigidity. The rank growth also uses paper 08. | [FermatSliceDependence](LegendreConjecture/FermatSliceDependence.lean) | [script](scripts/verify_12_fermat_slice_dependence.py) |
+| 13 | [The spectrum of the truncated Möbius function](papers/13-self-dual-mobius-spectrum.pdf) | Lean | [SelfDualOrderIdealSpectrum](LegendreConjecture/SelfDualOrderIdealSpectrum.lean) | [script](scripts/verify_13_self_dual_spectrum.py) |
+| 14 | [Lag variances and Hurwitz class numbers](papers/14-hurwitz-lag-reciprocity-moments.pdf) | Lean. The reciprocity law is a paper argument. | [HurwitzLagReciprocity](LegendreConjecture/HurwitzLagReciprocity.lean) | [script](scripts/verify_14_hurwitz_reciprocity.py) |
+| 15 | [Covariance of sieve remainders for composite moduli](papers/15-bilinear-sieve-covariance-spectrum.pdf) | Lean | [BilinearSieveCovariance](LegendreConjecture/BilinearSieveCovariance.lean) | [script](scripts/verify_15_bilinear_covariance.py) |
+| 16 | [Prime certificates from positive damped zeta powers](papers/16-positive-damped-zeta-certificates.pdf) | Lean for the certificates. The exceptional-set exponent is a paper argument under RH and moment bounds. | [PositiveDampedPrimeCertificates](LegendreConjecture/PositiveDampedPrimeCertificates.lean) | [script](scripts/verify_16_positive_damped_certificates.py) |
+| 17 | [Semiprimes anchored at squares](papers/17-square-anchored-semiprime-collapse.pdf) | Lean for the weights and the character collapse. The mass bounds are paper arguments. | [SquareAnchoredSemiprimeReduction](LegendreConjecture/SquareAnchoredSemiprimeReduction.lean) | [script](scripts/verify_17_semiprime_collapse.py) |
+| 18 | [Biquadratic fibers and factorial towers](papers/18-biquadratic-rapidity-towers.pdf) | Lean. The asymptotic parts are paper arguments. | [BiquadraticRapidityTowers](LegendreConjecture/BiquadraticRapidityTowers.lean) | [script](scripts/verify_18_biquadratic_towers.py) |
+| 19 | [Farey spectra and optimal block kernels](papers/19-farey-kernel-inversion-sieve.pdf) | Lean. The prefix-sum variance is a paper argument. | [FareyKernelInversionSieve](LegendreConjecture/FareyKernelInversionSieve.lean) | [script](scripts/verify_19_farey_kernel_sieve.py) |
+| 20 | [Concentration of primes in short intervals](papers/20-sub-selberg-short-interval-concentration.pdf) | Lean for the integrals and the reductions. The bounds are paper arguments under RH and moment conjectures. | [SubSelbergShortIntervalConcentration](LegendreConjecture/SubSelbergShortIntervalConcentration.lean) | [script](scripts/verify_20_sub_selberg_concentration.py) |
+| 21 | [Gap mass $x^{0.549+\varepsilon}$ and runs of nonempty intervals](papers/21-unconditional-prime-gap-world-record.pdf) | Paper and C++ certificate, plus Lean for the transfer and the ledger rules (see below). | [UnconditionalPrimeGapRecord](LegendreConjecture/UnconditionalPrimeGapRecord.lean), [HarmanLedger](LegendreConjecture/HarmanLedger.lean) | [script](scripts/verify_21_unconditional_prime_gaps.py) |
+| 22 | [Constants for prime-free square intervals under RH](papers/22-sharp-rh-prime-free-constants.pdf) | Paper under RH, with Lean for the finite and algebraic core. | [SharpRHPrimeFreeConstants](LegendreConjecture/SharpRHPrimeFreeConstants.lean) | [script](scripts/verify_22_sharp_rh_constants.py) |
+
+### Paper 21: what is checked
+
+The paper claims an unconditional bound $\sum_{x\le p_n\le 2x,\ p_{n+1}-p_n\ge\sqrt x}(p_{n+1}-p_n)\ll_\varepsilon x^{0.549+\varepsilon}$. This would improve Järviniemi's $0.57$. It would imply at most $O_\varepsilon(N^{0.098+\varepsilon})$ prime-free intervals $I_n$ with $N\le n<2N$, and a run of $\gg_\varepsilon N^{0.902-\varepsilon}$ consecutive nonempty ones. The proof combines three parts:
+1. the Guth–Maynard and Chen–Gupta–Li large-value estimates;
+2. Harman's sieve;
+3. a finite certificate showing that the sieve loss is at most $0.970459<1$.
+
+The checks split as follows:
+
+- **Lean, assuming the gap-mass bound.** The transfer from gap mass to the counts of empty intervals and to the nonempty runs is in [UnconditionalPrimeGapRecord.lean](LegendreConjecture/UnconditionalPrimeGapRecord.lean). The same file proves the large-value inversion lemmas, the tiny-$t$ Huxley diagonal step, the $k=4$ split geometry and the cofactor-one guard.
+- **Lean, the per-box rules of the finite ledger.** [HarmanLedger.lean](LegendreConjecture/HarmanLedger.lean) proves the mathematical rules that the C++ certifier applies to a box:
+  - the prime-recognition lemma;
+  - the three-group, five-piece and four-piece exclusions;
+  - the zeta-insertion overflow;
+  - the starting deficits and margins;
+  - the Buchstab bound $\omega\le 71/125$ on $[2,\infty)$, proved from the delay equation;
+  - the product bound for the integral over a discarded box;
+  - the grid cover.
+  
+  These rules are what make the C++ arithmetic sound. The C++ code is trusted only to enumerate boxes and round outward correctly.
+- **Script.** Running `scripts/certify_21_harman_0549.cpp` reproduces the upper loss `0x1.f0dfe8bc7fe48p-1` ($\approx0.970459$) for $\rho=49/1000$. It needs about 2.8 CPU-hours, which was 31 minutes of wall-clock time on 8 cores in a reproduction on 2026-12-15. Lean does not replay this enumeration.
+- **Paper, not formalized.**
+  - The large-value estimates and their translation into the sieve's Type I/II ranges.
+  - The Heath-Brown identity.
+  - The asymptotic sieve identity that turns the ledger into the gap-mass bound.
+  
+  The improvement over $0.57$ rests on these steps. Independent review of them is the main open item.
 
 ---
 
-## Repository Layout
+## Repository layout
 
 ```text
 .
-├── lean-toolchain                              # leanprover/lean4:v4.36.0
-├── lakefile.toml                               # Root library: LegendreConjecture
-├── lake-manifest.json                          # Pinned Mathlib v4.36.0
-├── LegendreConjecture.lean                     # Root umbrella module
-├── LegendreConjecture/
-│   ├── Basic.lean                              # Conjecture, equivalent criteria, sieve bounds and finite proof
-│   ├── IntervalSieve.lean                      # Exact Möbius sieve for a single square interval
-│   ├── IntervalFourier.lean                    # Fourier expansion at the square starting point
-│   ├── PrimeCounts.lean                        # Prime counts over blocks of consecutive-square intervals
-│   ├── PrimePowers.lean                        # Higher prime powers and the Chebyshev threshold in one interval
-│   ├── LegendreSidon.lean                      # Multiplicative Sidon, C_4-freeness, divisor-hyperbola
-│   ├── HyperbolaForest.lean                    # Caterpillar forest (acyclic), semiprime stars, Z-independence
-│   ├── RowGeometry.lean                        # Adjacent factor-row overlap failures & Pell recurrence
-│   ├── SieveHyperuniformity.lean               # Exact class-number sieve variance, lag-1 covariance & hyperuniformity
-│   ├── TruncatedMobiusDuality.lean             # Truncated Möbius self-duality, mod-2 prime parity & Kruskal-Katona
-│   ├── MultiplicativeSumRigidity.lean          # k-fold multiplicative-to-additive sum rigidity & smoothness barrier
-│   ├── PowerClassIndependence.lean             # r-th power-class injectivity, Pell span jump & Cunningham locks
-│   ├── CoprimalityTopology.lean                # Non-coprimality topology, Laplacian kernel dimension & clique rigidity
-│   ├── GcdSpectralHall.lean                    # GCD Schur-complement, excess-nullity & Grimm-Hall contraction
-│   ├── KummerBinomialAnatomy.lean              # 3-regime Kummer anatomy of binom(n^2+2n, 2n) & P^+(I_n) bound
-│   ├── GaussianFermatGeometry.lean             # Fermat-slice split-prime rigidity & Gaussian annulus geometry
-│   ├── MirrorLorentzianLayers.lean             # Pronic mirror duality, Lorentzian √2-1 transition & Quad Jacobsthal
-│   ├── QuadraticJacobsthalTheory.lean          # Exact J_sq(P) boundedness iff, rootless-tail ceilings & P_8..P_10
-│   ├── PrimeLockClassification.lean            # Complete |S|<=4 prime-lock classification & l^1 word-length bounds
-│   ├── FermatSliceDependence.lean              # Gaussian pigeonhole disproof of F_n independence & 3-term rigidity
-│   ├── SelfDualOrderIdealSpectrum.lean         # All-dimension Katona-EKR Möbius spectrum & folded-moment duality
-│   ├── HurwitzLagReciprocity.lean              # All-lag window variance, invariance & Bernoulli-Dedekind moments
-│   ├── BilinearSieveCovariance.lean            # CRT composite covariance, prime-power tower & Farey spectrum
-│   ├── PositiveDampedPrimeCertificates.lean    # Zero-cutoff U_s certificates, double-annihilator & cosine-fold
-│   ├── SquareAnchoredSemiprimeReduction.lean   # Richert semiprime weights, Dirichlet collapse no-go & 2k-moments
-│   ├── BiquadraticRapidityTowers.lean          # Biquadratic fiber injectivity, hyperbolic rapidity & K_0 towers
-│   ├── FareyKernelInversionSieve.lean          # 4|q vanishing, Epanechnikov/Boxcar inversion & Jordan-Totient QP
-│   ├── SubSelbergShortIntervalConcentration.lean  # Freezing integrals, sub-sqrt(X)log X sets, Shiu wall & L^4 shatter
-│   ├── UnconditionalPrimeGapRecord.lean        # Coupled LVT soundness, tiny-t Huxley, k=4 split & N^0.902 run transfer
-│   ├── SharpRHPrimeFreeConstants.lean          # Quadratic sunrise, 9/8 packing, sub-1 atom, odd-Omega & cone barriers
-│   ├── ZetaPrimeTrap.lean                      # Uniform two-pole Poisson kernel trap & BGMM / DPC cutoffs
-│   ├── ExponentPairs.lean                      # Exact Q margin proofs for B_q <= 336/109, LW (3.1) & (3.2)
-│   ├── WorldRecordFourier.lean                 # Certified C^+(336/109), C^+(3), C^+(593/200) world records
-│   ├── Frontier/                              # Prime gaps, powers, exceptional intervals, and sieve reductions
-│   ├── Cryptids/                              # DeepMind machine definitions and semantics
-│   └── Fourier/
-│       ├── PolyCert.lean                       # QPoly + Möbius/shift sign certificates (decide +kernel)
-│       ├── FourierSelfDuality.lean             # Unconditional F(gaussianFnC P) = gaussianFnC (fourierPoly P)
-│       ├── Antiderivative.lean                 # Exact symbolic FTC antiderivative & erf tail limits
-│       ├── TranscendentalBounds.lean           # Pure-Z directed-rounding ZInterval (B = 10^40)
-│       └── CertVerifier.lean                   # Piecewise integral verifier & master theorem world_record_of_cert
-├── papers/
-│   ├── legendre-paper.sty                      # Shared LaTeX publication style for the breakthrough series
-│   └── 01..22-*.{tex,pdf}                      # 22 self-contained, human-readable PDF research papers
+├── LegendreConjecture.lean       # Root module importing the library
+├── LegendreConjecture/           # Lean sources, one module per topic
+│   ├── Frontier/                 # Prime gaps, powers, exceptional intervals, sieve reductions
+│   ├── Cryptids/                 # DeepMind machine definitions and semantics
+│   └── Fourier/                  # Kernel-checked Fourier certificates and interval arithmetic
+├── docs/                         # Numbered write-ups 01–28
+├── papers/                       # Papers 01–22 and standalone notes (.tex/.typ with PDFs)
 ├── scripts/
-│   ├── verify_01..22_*.py                      # Reproducible Python verification scripts for Breakthroughs 01–22
-│   ├── certify_21_harman_0549.cpp              # Outward-rounded C++20 Harman-sieve certifier for x^{0.549+eps}
-│   ├── verify_il_proof.py                      # Symbolic Q check of B_q <= 336/109 + AP Poisson reciprocity
-│   ├── certify_rigorous_iv.py                  # Sturm + 120-dps mpmath.iv certifier (A = 3, 336/109, 96/31, 36/11, 4)
-│   ├── verify_goal2_symbolic_audit.py          # Symbolic audit of LW eq. (3.2) (m=1..7), R_6 splitting, Type-II wall
-│   ├── certify_depth4_iv.py                    # Pure mpmath.iv Depth 3+4 certifier (B <= 2.986 / 2.985)
-│   ├── certify_depth56_iv.py                   # Pure mpmath.iv Depth 5+6 certifier (B <= 2.965)
-│   ├── certify_dual_iv.py                      # Pure mpmath.iv dual upper-bound certifier for C^+(A)
-│   ├── certify_fourier_records_iv.py           # 120-dps mpmath.iv primal & dual certifier for Depth 3-6 records
-│   └── data/                                   # Exact rational witnesses & certified JSON enclosures
-├── docs/
-│   ├── 01-prime-gaps-world-record.md           # Full proof of B_q <= 336/109, B <= 3 / 2.965, & Fourier certs
-│   ├── 02-zeta-prime-small-gap-trap.md         # Uniform proof of the zeta'(s) small-gap trap & cutoffs
-│   ├── 03-legendre-hyperbola-forest-and-barriers.md  # Structural theorems, n <= 250k laws, & 8-wave obstruction map
-│   ├── 08-frontier.md                         # Frontier results, Lean coverage, and pinned upstream proofs
-│   ├── 26-sine-bandwidth.md                   # Sine-weighted zero sum and density-cap threshold
-│   └── 27-montgomery-curvature.md             # Three samples of ordinary pair correlation
-└── .github/workflows/lean_action_ci.yml        # GitHub Actions CI building LegendreConjecture
+│   ├── CheckAxioms.lean          # Axiom audit over every project declaration
+│   ├── verify_*.py               # Standard-library replays for papers 01–22
+│   ├── certify_*.py, *.cpp       # Interval-arithmetic certifiers
+│   ├── check_*.py                # Numerical checks quoted in docs/
+│   ├── data/                     # Rational witnesses and certified enclosures
+│   └── upstreams/                # Pinned upstream proofs replayed on their own toolchain
+└── .github/workflows/            # CI building the library
 ```
 
 ---
 
-## Quickstart & Reproducible Verification
+## Building and reproducing
 
 ### Build and audit the Lean 4.36 library
 ```bash
@@ -224,15 +216,14 @@ bash scripts/verify_openai_inputs.sh
 
 This separate Linux check replays the required proof terms on Lean 4.34.1 and applies them to the shared project sources. It runs independently of the default build. See [requirements, coverage and remaining assumptions](docs/16-checked-inputs.md).
 
-### Run Reproducible Checks for Breakthroughs 01–22 (Python 3.9+ stdlib only)
+### Replay scripts for papers 01–22 (Python 3.9+, standard library only)
 These twenty-two verification scripts are read-only and require only the Python standard library (no third-party packages):
 
 ```bash
-# Reproducible checks for Breakthroughs 01–22:
 for s in scripts/verify_0[1-9]_*.py scripts/verify_1[0-9]_*.py scripts/verify_2[0-2]_*.py; do python3 "$s" || exit 1; done
 ```
 
-### Run Python Symbolic & Pure `mpmath.iv` Certification Scripts
+### Interval-arithmetic certificates
 All certification scripts below default to read-only verification mode (leaving `scripts/data/*.json` untouched; pass `--write` to regenerate JSON artifacts). Required Python packages: `mpmath`, `sympy`, `scipy`, `numpy`.
 
 ```bash
@@ -246,4 +237,13 @@ python3 scripts/certify_fourier_records_iv.py
 python3 scripts/certify_depth4_iv.py        # ~70s (16 cores)
 python3 scripts/certify_dual_iv.py          # ~4m  (all 6 dual cases; supports --cases 336_109 ...)
 python3 scripts/certify_depth56_iv.py       # ~8m  (16 cores)
+```
+
+### Paper 21 certificate
+
+```bash
+clang++ -O3 -std=c++20 -pthread scripts/certify_21_harman_0549.cpp -o /tmp/certify_21
+/tmp/certify_21 49 750 350 16   # rho = 49/1000, upper loss 0x1.f0dfe8bc7fe48p-1
+/tmp/certify_21 50 800 350 16   # rho = 1/20,    upper loss 0x1.e795abd36463ap-1
+python3 scripts/verify_21_unconditional_prime_gaps.py --checker /tmp/certify_21
 ```
