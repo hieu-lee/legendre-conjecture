@@ -9,6 +9,7 @@
 #include <cstdio>
 #include <iomanip>
 #include <iostream>
+#include <string>
 #include <limits>
 #include <numeric>
 #include <stdexcept>
@@ -393,23 +394,53 @@ public:
             }
     }
 
-    Counts run(int grid, unsigned threads) const {
+    std::vector<Box> outer_bands(int grid) const {
         std::vector<Box> bands;
         if (!cover(rho,half,1./grid,[&](Real lo,Real hi) {
             bands.push_back({lo,hi});
             return true;
         }) || bands.front().first != rho || bands.back().second != half)
             throw std::runtime_error("outer grid does not cover its domain");
+        return bands;
+    }
+
+    // One root cell: the larger prime in band i, the smaller in band j <= i.
+    Counts root_cell(const std::vector<Box>& bands, std::size_t i, std::size_t j) const {
+        Counts cell;
+        cell.loss = even_loss({bands[i],bands[j]},1,cell,true);
+        return cell;
+    }
+
+    // With a certificate file, every root cell is written in the order of
+    // summation: "i j a_lo a_hi b_lo b_hi loss root even odd", reals in %a.
+    Counts run(int grid, unsigned threads, std::FILE* certificate = nullptr) const {
+        std::vector<Box> bands = outer_bands(grid);
         std::vector<Counts> rows(bands.size());
+        std::vector<std::vector<Counts>> cells(bands.size());
         parallel(bands.size(),threads,[&](std::size_t i) {
             Counts& row = rows[i];
+            cells[i].resize(i+1);
             for (std::size_t j = 0; j <= i; ++j) {
-                Real loss = even_loss({bands[i],bands[j]},1,row,true);
-                row.loss = add_hi(row.loss,loss);
+                Counts cell = root_cell(bands,i,j);
+                cells[i][j] = cell;
+                row.loss = add_hi(row.loss,cell.loss);
+                row.root_guards += cell.root_guards;
+                row.even_guards += cell.even_guards;
+                row.odd_guards += cell.odd_guards;
             }
             if ((i+1) % 50 == 0)
                 std::fprintf(stderr,"completed outer row %zu/%zu\n",i+1,bands.size());
         });
+        if (certificate)
+            for (std::size_t i = 0; i < bands.size(); ++i)
+                for (std::size_t j = 0; j <= i; ++j) {
+                    const Counts& c = cells[i][j];
+                    std::fprintf(certificate,"%zu %zu %a %a %a %a %a %llu %llu %llu\n",i,j,
+                                 bands[i].first,bands[i].second,bands[j].first,bands[j].second,
+                                 c.loss,static_cast<unsigned long long>(c.root_guards),
+                                 static_cast<unsigned long long>(c.even_guards),
+                                 static_cast<unsigned long long>(c.odd_guards));
+                }
         Counts total;
         for (Counts row : rows) {
             total.loss = add_hi(total.loss,row.loss);
@@ -856,16 +887,51 @@ int main(int argc, char** argv) try {
         std::cout << "Outward arithmetic, endpoint coverage, and simplex witnesses passed.\n";
         return 0;
     }
-    require(argc <= 5,"usage: certify_21 [49|50] [outer-grid] [inner-grid] [threads]");
-    int rho = argc > 1 ? read_number(argv[1]) : 49;
+    // Optional flags: --certificate=FILE writes every root cell; --cell=I,J
+    // recomputes the single root cell (I,J) and prints it in the same format.
+    std::vector<std::string_view> args;
+    std::string_view certificate_path, cell_spec;
+    for (int i = 1; i < argc; ++i) {
+        std::string_view a(argv[i]);
+        if (a.starts_with("--certificate=")) certificate_path = a.substr(14);
+        else if (a.starts_with("--cell=")) cell_spec = a.substr(7);
+        else args.push_back(a);
+    }
+    require(args.size() <= 4,
+            "usage: certify_21 [49|50] [outer-grid] [inner-grid] [threads]"
+            " [--certificate=FILE] [--cell=I,J]");
+    int rho = args.size() > 0 ? read_number(args[0]) : 49;
     require(rho == 49 || rho == 50,"rho must be 49 or 50 thousandths");
-    int outer = argc > 2 ? read_number(argv[2]) : (rho == 49 ? 750 : 800);
-    int inner = argc > 3 ? read_number(argv[3]) : 350;
-    unsigned threads = argc > 4 ? read_number(argv[4]) :
-                                  std::max(1u,std::thread::hardware_concurrency());
+    int outer = args.size() > 1 ? read_number(args[1]) : (rho == 49 ? 750 : 800);
+    int inner = args.size() > 2 ? read_number(args[2]) : 350;
+    unsigned threads = args.size() > 3 ? read_number(args[3]) :
+                                         std::max(1u,std::thread::hardware_concurrency());
     Sieve sieve(rho,inner);
     sieve.build_table(threads);
-    Counts total = sieve.run(outer,threads);
+    if (!cell_spec.empty()) {
+        auto comma = cell_spec.find(',');
+        require(comma != std::string_view::npos,"--cell expects I,J");
+        std::size_t i = 0, j = 0;
+        auto p1 = std::from_chars(cell_spec.data(),cell_spec.data()+comma,i);
+        auto p2 = std::from_chars(cell_spec.data()+comma+1,cell_spec.data()+cell_spec.size(),j);
+        require(p1.ec == std::errc{} && p2.ec == std::errc{},"--cell expects I,J");
+        auto bands = sieve.outer_bands(outer);
+        require(j <= i && i < bands.size(),"--cell index out of range");
+        Counts c = sieve.root_cell(bands,i,j);
+        std::printf("%zu %zu %a %a %a %a %a %llu %llu %llu\n",i,j,bands[i].first,
+                    bands[i].second,bands[j].first,bands[j].second,c.loss,
+                    static_cast<unsigned long long>(c.root_guards),
+                    static_cast<unsigned long long>(c.even_guards),
+                    static_cast<unsigned long long>(c.odd_guards));
+        return 0;
+    }
+    std::FILE* certificate = nullptr;
+    if (!certificate_path.empty()) {
+        certificate = std::fopen(std::string(certificate_path).c_str(),"w");
+        require(certificate != nullptr,"cannot open certificate file");
+    }
+    Counts total = sieve.run(outer,threads,certificate);
+    if (certificate) std::fclose(certificate);
     std::cout << "exponent=" << 500+rho << "/1000 grid=" << outer << 'x' << inner
               << " root_guards=" << total.root_guards << " even_child_guards=" << total.even_guards
               << " odd_child_guards=" << total.odd_guards

@@ -156,7 +156,7 @@ The checks split as follows:
   - the grid cover.
   
   These rules are what make the C++ arithmetic sound. The C++ code is trusted only to enumerate boxes and round outward correctly.
-- **Script.** Running `scripts/certify_21_harman_0549.cpp` reproduces the upper loss `0x1.f0dfe8bc7fe48p-1` ($\approx0.970459$) for $\rho=49/1000$. It needs about 2.8 CPU-hours, which was 31 minutes of wall-clock time on 8 cores in a reproduction on 2026-12-15. Lean does not replay this enumeration.
+- **Script.** Running `scripts/certify_21_harman_0549.cpp` reproduces the upper loss `0x1.f0dfe8bc7fe48p-1` ($\approx0.970459$) for $\rho=49/1000$. It needs about 2.8 CPU-hours, which was 31 minutes of wall-clock time on 8 cores in a reproduction on 2026-12-15. Lean does not replay this enumeration. With `--certificate` the run also writes a root-cell certificate, which `scripts/check_21_certificate.py` checks independently.
 - **Paper, not formalized.**
   - The large-value estimates and their translation into the sieve's Type I/II ranges.
   - The Heath-Brown identity.
@@ -246,4 +246,13 @@ clang++ -O3 -std=c++20 -pthread scripts/certify_21_harman_0549.cpp -o /tmp/certi
 /tmp/certify_21 49 750 350 16   # rho = 49/1000, upper loss 0x1.f0dfe8bc7fe48p-1
 /tmp/certify_21 50 800 350 16   # rho = 1/20,    upper loss 0x1.e795abd36463ap-1
 python3 scripts/verify_21_unconditional_prime_gaps.py --checker /tmp/certify_21
+
+# Root-cell certificate: one line per root cell, checked independently.
+/tmp/certify_21 49 750 350 8 --certificate=/tmp/cert49.txt
+python3 scripts/check_21_certificate.py /tmp/cert49.txt --rho 49 --outer 750 \
+    --expect 0x1.f0dfe8bc7fe48p-1 --region 0.30 0.45 0.06 0.10 --table 0.05 \
+    --checker /tmp/certify_21 --spot 200
+/tmp/certify_21 49 750 350 8 --cell=338,100   # recompute one root cell
 ```
+
+The checker uses only the Python standard library. It recomputes the band cover, checks that every root cell appears exactly once, and repeats the outward-rounded sum bit for bit. Appendix A of paper 21 lists the results for both values of $\rho$.
