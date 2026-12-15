@@ -1,0 +1,786 @@
+% Standalone source. Compile twice with pdfLaTeX.
+\documentclass[a4paper,11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{microtype}
+\usepackage[margin=27mm,headheight=14pt,headsep=16pt,footskip=28pt]{geometry}
+\usepackage{booktabs,enumitem,fancyhdr}
+\usepackage[unicode,bookmarksnumbered,hidelinks]{hyperref}
+\hypersetup{pdftitle={Large gaps in prime support with unchanged zeros and poles of all Dirichlet twists},
+  pdfsubject={Euler products, Dirichlet L-functions and primes between squares},
+  pdfkeywords={Dirichlet characters, Euler products, prime gaps, meromorphic continuation, Lean}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\itshape Large gaps in prime support and Dirichlet twists}
+\fancyhead[R]{\small\thepage}
+\renewcommand{\headrulewidth}{.3pt}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\setlist[enumerate]{label=\textup{(\roman*)},leftmargin=2em,itemsep=4pt,topsep=4pt,parsep=0pt}
+\setlength{\emergencystretch}{1em}
+\clubpenalty=10000
+\widowpenalty=10000
+\displaywidowpenalty=10000
+\raggedbottom
+\newcommand{\PP}{\mathbb P}
+\newcommand{\CC}{\mathbb C}
+\newcommand{\HH}{\mathcal H}
+\newcommand{\Sset}{\mathcal S}
+\newcommand{\1}{\mathbf 1}
+\newcommand{\diff}{\mathop{}\!\mathrm{d}}
+\newcommand{\re}{\operatorname{Re}}
+\newcommand{\Log}{\operatorname{Log}}
+\newcommand{\ord}{\operatorname{ord}}
+\newcommand{\doi}[1]{\mbox{\href{https://doi.org/#1}{\nolinkurl{doi:#1}}}}
+\newcommand{\rev}{0e1662857992e630f37dba0a68f862de0565307f}
+\newcommand{\repo}{https://github.com/hieu-lee/legendre-conjecture}
+\newcommand{\modulelink}[1]{\href{\repo/blob/\rev/LegendreConjecture/#1.lean}{\texttt{#1}}}
+
+\begin{document}
+\thispagestyle{plain}
+\begingroup
+\centering
+{\LARGE\bfseries Large gaps in prime support with unchanged\\[4pt]
+zeros and poles of all Dirichlet twists\par}
+\vspace{1.05em}
+15 December 2026\par
+\endgroup
+\vspace{1.5pt}
+
+\begin{abstract}
+We assign multiplicities $0,1,2$ to the rational primes so that the resulting
+Euler product and all its Dirichlet twists have exactly the same zeros and
+poles, with the same orders, as the corresponding Dirichlet $L$-functions
+in $\re s>0$. The same assignment works for every modulus. Yet the retained
+primes miss intervals of length comparable to $x/(\log x)^3$ at height $x$.
+Schlage-Puchta and Vindas balanced deleted and doubled blocks of primes
+at $s=1$. We select blocks by matching finite Taylor data on expanding
+discs for increasingly many twists. The construction and the equality
+of orders are formalised in Lean~4. We also show that the quotient of the
+untwisted product by $\zeta$ admits no upper bound of the form
+$\exp(C(1+|\operatorname{Im}s|)^A)$ on any strip
+$\sigma_0\le\re s\le2$ with $0<\sigma_0<1$.
+\end{abstract}
+
+\section{Introduction}\label{sec:main}
+Legendre's conjecture asks for a prime in every interval $(n^2,(n+1)^2)$
+with $n$ a positive integer. Suppose we know the locations and orders of all
+the zeros and poles of every Dirichlet $L$-function in the right half-plane.
+Do these data alone force the prime support of an Euler product to meet
+every such interval?
+
+To make this question precise, we allow just one change. At each ordinary
+prime we may omit the Euler factor, keep it, or use it twice. The choice must
+be the same for every character, whatever its modulus. We show that all
+the zero and pole data can survive even when entire runs of consecutive
+square intervals lose every prime. These gaps concern only the modified support. The
+argument leaves Legendre's conjecture for the ordinary primes open.
+
+\subsection{Main result}
+Write $\PP$ for the ordinary primes, $\sigma=\re s$, and $\HH=\{s\in\CC:\sigma>0\}$.
+For $w\colon\PP\to\{0,1,2\}$ and a Dirichlet character $\chi$, put
+\begin{equation}\label{eq:prod}
+ Z_{w,\chi}(s)=\prod_{p\in\PP}(1-\chi(p)p^{-s})^{-w(p)}
+ \qquad(\sigma>1).
+\end{equation}
+We call $p$ \emph{retained} if $w(p)>0$. Throughout, $\log$ denotes the natural logarithm.
+
+\begin{theorem}\label{thm:main}
+There exists $w\colon\PP\to\{0,1,2\}$ with both of the following properties.
+\begin{enumerate}
+\item For every Dirichlet character $\chi$ of every positive modulus there exists a
+holomorphic function $G_\chi$ on $\HH$ such that
+\begin{equation}\label{eq:identity}
+ Z_{w,\chi}(s)=L(s,\chi)\exp G_\chi(s)\qquad(\sigma>1).
+\end{equation}
+Thus $Z_{w,\chi}$ continues meromorphically to $\HH$ and
+$\ord_s Z_{w,\chi}=\ord_s L(\,\cdot\,,\chi)$ for every $s\in\HH$.
+\item For every sufficiently large integer $m$, let $H=2^m$ and $N=m^3H$.
+Consider the $m^3$ blocks
+\begin{equation}\label{eq:block}
+ J_b=\big((bH)^2,((b+1)H)^2\big),\qquad m^3\le b<2m^3,\quad b\in\mathbb Z.
+\end{equation}
+For more than $m^3/512$ indices $b$, the block $J_b$ contains no retained
+prime even though more than $H/64$ of its constituent intervals
+$(n^2,(n+1)^2)$ each contain more than $N/(2\log N)$ ordinary primes.
+\end{enumerate}
+\end{theorem}
+
+Write $x=(bH)^2$ for the left endpoint of a block in \eqref{eq:block}. Its length is
+\[
+ |J_b|=(2b+1)H^2=x\left(\frac2b+\frac1{b^2}\right)
+       \asymp \frac{x}{(\log x)^3},
+\]
+uniformly in $b$, since $b\asymp m^3$ and $\log x=2m\log 2+O(\log m)$.
+Each such block spans $H$ consecutive square intervals.
+
+The untwisted Dirichlet coefficient at $p^j$, $j\ge1$, is $0$, $1$ or
+$j+1$ according as $w(p)$ is $0$, $1$ or $2$. Thus the coefficients are
+nonnegative integers bounded by the divisor function. Twisting them by
+$\chi$ gives \eqref{eq:prod}. The theorem leaves residues and
+functional equations unspecified.
+
+\paragraph{Why the boundary matters.}
+For the principal character $\chi_{0,p}$ modulo a prime $p$ and the
+character $\mathbf1$ of modulus one, cancellation gives
+\[
+ \frac{Z_{w,\chi_{0,p}}(s)}{Z_{w,\mathbf1}(s)}
+     =(1-p^{-s})^{w(p)}\qquad(\sigma>1).
+\]
+This quotient extends to an entire function. Its order of vanishing at
+$0$ is $w(p)$, since $1-p^{-s}$ has a simple zero there. If the modified
+products continued meromorphically across $0$ with their classical
+orders, taking the difference of the two orders would give $w(p)=1$
+for every prime $p$.
+
+\subsection{Related work}\label{sec:prior}
+\paragraph{Deleting and doubling blocks.}
+Schlage-Puchta and Vindas~\cite[\S6, Claim~6.1 and the construction
+preceding Proposition~6.2]{SV} assigned multiplicities to whole blocks of ordinary
+primes. Near each term $x_i$ of a rapidly
+increasing sequence they chose four disjoint intervals. At even stages the
+multiplicities on these intervals, in order, are $2,0,2,0$. At odd stages
+they are $0,2,0,2$. Elsewhere the multiplicity is one. In particular, at
+even stages they delete every prime in
+\[
+ I_{i,2}=\left[x_i,x_i+\frac{x_i}{(\log x_i)^{1/3}}\right],
+ \qquad \#(\PP\cap I_{i,2})>\frac{x_i}{2(\log x_i)^{4/3}}.
+\]
+At comparable heights these intervals are longer than the blocks in
+Theorem~\ref{thm:main}.
+
+Let $A$ and $B$ be the sets of primes deleted and doubled, respectively,
+through stage $i$. The two outer intervals balance the cumulative product
+so that
+\[
+ \prod_{p\in A}(1-p^{-1})\prod_{p\in B}(1-p^{-1})^{-1}
+      =1+O(1/x_i).
+\]
+The left side is precisely the finite correction in Section~\ref{sec:idea}
+for the trivial character at $s=1$.
+
+Debruyne, Schlage-Puchta and Vindas~\cite[\S6, Lemma~6.1 and
+Proposition~6.2]{DSV} revisited this construction and corrected the
+proof of the estimates for its generalised integers. If $\mathcal N(x)$
+counts these integers with multiplicity, their result gives
+\[
+ \mathcal N(x)-x=\Omega\!\left(\frac{x}{(\log x)^{4/3}}\right),
+ \qquad
+ \int_1^x\frac{\mathcal N(t)}{t}\diff t
+ =x+O_\varepsilon\!\left(\frac{x}{(\log x)^{5/3-\varepsilon}}\right)
+\]
+for every $\varepsilon>0$. Taking $\varepsilon<1/3$ shows the saving
+from first-order Ces\`aro averaging.
+
+Proposition~\ref{prop:onescale} bounds the logarithm of the correction from
+\emph{one scale} uniformly on a disc for a finite list of twists. The errors
+remain summable as the discs expand and the list grows. For each prescribed
+countable family of twists we obtain one $w$ that deletes a positive fraction
+of blocks at every sufficiently large scale. We impose no residue condition at $1$.
+
+\newpage
+\paragraph{Gaps and short intervals.}
+In Ray's preprint~\cite{Ray}, consecutive Beurling primes violate
+Andrica's inequality $\sqrt{q_{j+1}}-\sqrt{q_j}<1$ infinitely often
+although their zeta function has no zeros in $\sigma>1/2$.
+Analysing the example of Diamond, Montgomery and Vorhauer~\cite{DMV},
+Broucke and Debruyne~\cite[Theorem~1.2 and Proposition~4.2]{BD}
+show that the number of zeros in $\sigma\ge\alpha$,
+$|\operatorname{Im}s|\le T$ is $\ll T^{C(1-\alpha)}(\log T)^9$
+for some $C>0$ and all $\alpha<1$ sufficiently close to $1$.
+This zero-density bound coexists with failure of the short-interval
+prime number theorem.
+For every $0<\lambda<1$ there are sequences with
+$x\to\infty$, $h\asymp x^\lambda$ along which the generalised Chebyshev
+function satisfies
+\[
+ \liminf \frac{\psi(x+h)-\psi(x)}{h}<1<
+ \limsup \frac{\psi(x+h)-\psi(x)}{h}.
+\]
+Theorem~\ref{thm:main} fixes the full list of zeros and poles, with orders,
+for every Dirichlet twist.
+
+\paragraph{Moving the primes.}
+Grosswald and Schnitzer~\cite[Theorems~1 and~2]{GS} preserved the zeros
+of $\zeta$ by replacing the $j$th prime $p_j$ by a number in
+$[p_j,p_{j+1}]$. For a fixed modulus they also treated bounded
+displacements preserving the residue class. M\"uller~\cite{Mu} gave
+a sufficient condition for preserving the zeros of $\zeta$ in $\HH$,
+namely $\pi_*(x)-\pi(x)=O_\varepsilon(x^\varepsilon)$ for every
+$\varepsilon>0$, where $\pi_*$ counts the replacement primes with multiplicity.
+Schrohe~\cite{Sch} extended this approach to compare zeros and
+singularities under hypotheses on the counting function.
+Across each deleted block of Theorem~\ref{thm:main},
+$\pi_*-\pi$ drops by $\gg HN/\log N\asymp x/(\log x)^4$.
+
+Stankus~\cite[eqs.~(4)--(5)]{St} uses the shifted powers $p^k-1$ of odd
+primes. The corresponding product factors as
+$(1-2^{-ks})\zeta(ks)Q_k(s)$ with $Q_k$ holomorphic and nonvanishing
+in $\HH$. Broucke~\cite[\S6, proof of Theorem~6.3]{Br} rounds
+multiplicities at $p^{j/(1-\theta)}$, $j\ge1$, for $1/2\le\theta<1$.
+The resulting zeta function has the same zeros and poles, with orders,
+as $\zeta((s-\theta)/(1-\theta))$ in $\sigma>1-\theta$.
+
+\paragraph{Prescribing zeros and poles.}
+The preprint by \texttt{mobius\_drift}~\cite[Theorem~1]{MD} uses random multiplicities
+in $\{0,1,2\}$ at ordinary primes. Assuming the Riemann hypothesis for $\zeta$, the
+untwisted product almost surely acquires a prescribed finite collection of
+conjugate pairs of nonreal zeros on $\sigma=\alpha$, $1/2<\alpha<1$.
+For Helson zeta functions the coefficients are completely multiplicative
+and unimodular. Bochkov and Romanov~\cite{BR} prescribe disjoint
+multisets of zeros and poles in $21/40<\sigma<1$ with accumulation
+allowed only on the left boundary. Bochkov~\cite{Bo} obtains the same
+result with cube roots of unity, and with signs for conjugation-symmetric
+data. Andersson~\cite{And} treats discrete divisors in $\sigma<1$
+with unrestricted phases.
+
+\subsection{Proof outline}\label{sec:idea}
+We use the deletion and doubling rule of
+Schlage-Puchta and Vindas~\cite[\S6]{SV}. Consider two sets $U,V$
+of block indices at the same scale. Omit the factor
+at every prime in the blocks indexed by $U\setminus V$ and double it in
+the blocks indexed by $V\setminus U$. All other factors are unchanged.
+For a given character, let $F_U$ be the sum of the principal logarithms
+$\Log(1-\chi(p)p^{-s})$ over the primes in the blocks selected by $U$,
+and define $F_V$ similarly. The finite correction is $\exp(F_U-F_V)$.
+Shared blocks cancel, so we may remove $U\cap V$ after choosing $U,V$.
+
+We want $F_U-F_V$ small for many characters and $U\setminus V$ large.
+We begin with a positive proportion of the $m^3$
+blocks, each containing many primes. For a fixed disc and a fixed finite
+list of characters, we need only $O(m^2)$ bits to record the sums to
+exponential precision. Indeed, $O(m)$ Taylor coefficients suffice, and
+each takes $O(m)$ bits. A counting argument then gives two selections
+with identical records that differ on a positive proportion of the blocks.
+This is the reason for the cubic scale in the theorem. The surplus of
+choices lets the disc and the list of characters grow with $m$, while the
+errors remain summable.
+
+\newpage
+\section{Two counting lemmas}\label{sec:count}
+The first lemma ensures that the blocks available for deletion contain many
+primes. The second ensures that two sets with the same recorded data can
+differ on many of those blocks.
+
+\subsection{Finding blocks with many ordinary primes}
+Fix $m$ and use $H=2^m$ and $N=m^3H$ as in Theorem~\ref{thm:main}.
+For integers $N\le n<2N$, let
+\[
+ I_n=(n^2,(n+1)^2),\qquad P_n=\#(\PP\cap I_n).
+\]
+Call a cell $I_n$ \emph{rich} if $P_n>N/(2\log N)$. A block $J_b$ is
+\emph{eligible} if it contains more than $H/64$ rich cells. Let $\Sset_m$
+denote the set of eligible indices $b$.
+
+\begin{lemma}\label{lem:rich}
+For all sufficiently large $m$, $|\Sset_m|>m^3/64$.
+\end{lemma}
+\begin{proof}
+Writing $\pi(u)$ for the number of primes up to $u$, we obtain from the
+prime number theorem~\cite[\S6.2]{MVbook} that
+\[
+ \sum_{N\le n<2N} P_n
+ =\pi(4N^2)-\pi(N^2)
+ =\left(\frac32+o(1)\right)\frac{N^2}{\log N}.
+\]
+All the endpoints are composite. The Brun--Titchmarsh inequality
+with modulus one~\cite[Theorem 2]{MV} gives
+\[
+ P_n\le \frac{2(2n+1)}{\log(2n+1)}\le\frac{8N}{\log N}.
+\]
+If at most $N/32$ cells were rich, the sum would be at most
+$(1/2+8/32)N^2/\log N$, a contradiction for large $N$.
+Ineligible blocks account for at most $m^3H/64=N/64$ rich cells.
+Each eligible block accounts for at most $H$. Hence
+\[
+ H|\Sset_m|>\frac{N}{32}-\frac{N}{64}=\frac{N}{64},
+\]
+which gives the desired bound since $N=m^3H$.
+\end{proof}
+
+\subsection{Finding distant selections with the same record}
+We use a counting version of the partial colouring method~\cite{Spencer}.
+A $d$-bit record takes at most $2^d$ possible values. Among the $2^r$
+subsets of an $r$-element set, two must have the same record if $d<r$.
+We need a stronger conclusion about how much they differ.
+
+\begin{lemma}\label{lem:separate}
+Let $S$ have $r$ elements. If $16d<r$ and $c$ assigns a $d$-bit record to
+each subset of $S$, there exist $U,V\subseteq S$ with
+\[
+ c(U)=c(V),\qquad |U\setminus V|>r/8.
+\]
+\end{lemma}
+\begin{proof}
+Suppose the conclusion fails. Fix a nonempty fibre $\mathcal C$ of $c$
+and choose $U\in\mathcal C$. For each $V\in\mathcal C$, both
+$|U\setminus V|$ and $|V\setminus U|$ are at most $\lfloor r/8\rfloor$,
+since we may interchange $U$ and $V$. The set $A(V)$ of positions on which
+$U$ and $V$ agree thus has size at least $\ell=r-2\lfloor r/8\rfloor$.
+As $U$ is fixed, $A(V)$ determines $V$. Therefore
+\[
+ |\mathcal C|\,2^\ell
+ \le \sum_{V\in\mathcal C}2^{|A(V)|}
+ \le \sum_{A\subseteq S}2^{|A|}
+ =3^r.
+\]
+Summing over the at most $2^d$ fibres gives
+\[
+ 2^{r+\ell}\le 2^d3^r.
+\]
+Cubing this inequality yields a contradiction, since $3^3<2^5$ and
+$3d+5r<3(r+\ell)$ by $d<r/16$ and $\ell\ge3r/4$.
+\end{proof}
+
+\newpage
+\section{Recording Euler factors on a disc}\label{sec:analytic}
+For the construction, a twist can be any function $a\colon\PP\to\CC$
+with $|a(p)|\le1$. For $s\in\HH$ put
+\[
+ \lambda_{a,p}(s)=\Log(1-a(p)p^{-s}),\qquad
+ F_{m,U,a}(s)=\sum_{b\in U}\ \sum_{p\in\PP\cap J_b}\lambda_{a,p}(s),
+ \quad U\subseteq\Sset_m .
+\]
+Here $\Log$ is the principal logarithm. Its argument has positive real
+part, since $|a(p)p^{-s}|<1$. In particular each sum is holomorphic on $\HH$.
+
+\subsection{A finite description}
+We give the Taylor argument explicitly to keep track of the dependence on
+$m$. It is a special case of the metric entropy method for classes of
+functions~\cite{KT}.
+
+\begin{lemma}\label{lem:code}
+Fix $0<t<1$ and an integer $D\ge1$ with $2^{15}t^D\le1$. Put $B=2^m$
+for an integer $m\ge1$. Fix a closed disc $|s-c|\le R$ with $R>0$.
+To each function $f$ holomorphic on a neighbourhood of this disc and
+satisfying $|f|\le B^{14}$ on the disc, one can assign a record of
+$36Dm^2$ bits so that any two functions $f,g$ with the same record satisfy
+\begin{equation}\label{eq:bound}
+ \sup_{|s-c|\le Rt^2}|f(s)-g(s)|\le\frac{2}{B(1-t)}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Write $f(c+Rz)=\sum_{j\ge0}\alpha_j z^j$. Cauchy's estimate gives
+$|\alpha_j|\le B^{14}$. For $0\le j<Dm$, record
+\[
+ \left\lfloor B(\re\alpha_j+B^{14})\right\rfloor,\qquad
+ \left\lfloor B(\operatorname{Im}\alpha_j+B^{14})\right\rfloor .
+\]
+Each integer has at most $2B^{15}+1\le B^{18}=2^{18m}$ possible values.
+There are $2Dm$ of them, giving the stated bit count.
+
+Let $\beta_j$ be the corresponding coefficients of $g$. For $j<Dm$,
+agreement of the records implies $|\alpha_j-\beta_j|\le2/B$.
+For $j\ge Dm$, we have $B^{15}t^j\le(2^{15}t^D)^m\le1$.
+Thus, for $|z|\le t^2$, both cases give the same summable bound,
+\[
+ |(\alpha_j-\beta_j)z^j|
+ \le
+ \begin{cases}
+ (2/B)t^{2j}, & j<Dm,\\
+ 2B^{14}t^{2j}, & j\ge Dm
+ \end{cases}
+ \quad\le\quad (2/B)t^j.
+\]
+Summing proves \eqref{eq:bound}.
+\end{proof}
+
+\subsection{Why the bound applies}
+Fix a closed disc in $\HH$ and let $\delta>0$ be its minimum real part.
+For primes in our blocks, $|a(p)p^{-s}|\le N^{-2\delta}\le1/2$ on the
+disc for all sufficiently large $m$. The logarithm series gives
+\[
+ |\lambda_{a,p}(s)|\le\sum_{j\ge1}\frac{|a(p)p^{-s}|^j}{j}
+ \le 2|a(p)p^{-s}|\le1.
+\]
+Every prime in the sum lies between $N^2$ and $4N^2$ and occurs at most
+once. With $B=2^m$ we therefore have
+\[
+ |F_{m,U,a}(s)|\le (2N)^2=4m^6B^2\le B^{14}.
+\]
+The last inequality follows from $m\le 2^m$ and $B\ge2$. The exponent
+$14$ is inessential. What matters is that the bound is exponential in $m$
+and holds uniformly over all selections and all twists.
+
+\newpage
+\section{Choosing the multiplicities}\label{sec:choice}
+\subsection{Cancellation at one scale}
+We first fix the disc and the list of twists. The only parameter that
+varies in the next proposition is the scale $m$.
+
+\begin{proposition}\label{prop:onescale}
+Fix a closed disc $E\subset\HH$ of positive radius and a finite list
+$a_1,\ldots,a_K$ of twists. For every sufficiently large $m$ there are
+disjoint sets $A_m,B_m\subseteq\Sset_m$ such that
+\begin{align}
+ |A_m|&>m^3/512,\label{eq:size}\\
+ \sup_{s\in E}|F_{m,A_m,a_i}(s)-F_{m,B_m,a_i}(s)|
+   &\le (3/4)^m\qquad(1\le i\le K).\label{eq:fit}
+\end{align}
+\end{proposition}
+\begin{proof}
+Choose a slightly larger concentric closed disc of radius $R$, still in
+$\HH$, and write the radius of $E$ as $Rt^2$, $0<t<1$. Fix $D$ as in
+Lemma~\ref{lem:code}. For each $U\subseteq\Sset_m$, concatenate the $K$
+records of $F_{m,U,a_i}$. The combined length is $d=36DKm^2$.
+Lemma~\ref{lem:rich} gives
+\[
+ 16d=576DKm^2<m^3/64<|\Sset_m|
+\]
+as soon as $m$ is large enough. By Lemma~\ref{lem:separate}, there are
+$U,V$ with identical records and $|U\setminus V|>|\Sset_m|/8$.
+Put $A_m=U\setminus V$ and $B_m=V\setminus U$. This gives \eqref{eq:size}.
+For each $i$ the common terms cancel, so
+\[
+ F_{m,A_m,a_i}-F_{m,B_m,a_i}=F_{m,U,a_i}-F_{m,V,a_i}.
+\]
+By \eqref{eq:bound} the right side has modulus at most $2/(2^m(1-t))$
+on $E$. This is at most $(3/4)^m$ eventually, since $t$ is fixed.
+\end{proof}
+
+\subsection{A single choice for countably many twists}
+Fix a sequence $a_1,a_2,\ldots$ in advance. The closed discs
+\[
+ E_k=\left\{s\in\CC:\ |s-(k+2)|\le k+2-\frac1{k+2}\right\},
+ \qquad k\ge1,
+\]
+lie in $\HH$. They are nested because each step moves the centre one unit
+to the right and increases the radius by more than one. Their interiors
+cover $\HH$. Indeed, writing
+$c=k+2$, membership in the interior is equivalent to
+$2c\,\re s>|s|^2+2-c^{-2}$, which holds eventually for each $s\in\HH$.
+By compactness and nesting, every compact subset of $\HH$ is therefore
+contained in some $E_k$.
+
+Choose strictly increasing integer thresholds $M_k$ so that
+Proposition~\ref{prop:onescale} holds for the first $k$ twists on $E_k$
+at all $m\ge M_k$. At scale $m\ge M_1$ apply it once, with the largest
+$k$ for which $M_k\le m$. In particular, once $m\ge M_j$, every
+subsequent choice satisfies \eqref{eq:fit} on $E_j$ for the first $j$
+twists. No earlier choice needs to be revised.
+
+The prime ranges at different scales are disjoint, since
+$N_{m+1}=2(m+1)^3 2^m>2N_m$, where $N_m=m^3 2^m$. We use the same multiplicities on whole blocks
+as in~\cite[\S6]{SV} and~\cite[\S6]{DSV}, with the blocks now selected by
+Proposition~\ref{prop:onescale}. For each prime $p$, set
+\begin{equation}\label{eq:assign}
+ w(p)=
+ \begin{cases}
+ 0 & p\in J_b,\ b\in A_m,\\
+ 2 & p\in J_b,\ b\in B_m,\\
+ 1 & \text{otherwise}.
+ \end{cases}
+\end{equation}
+In the first two cases, $m$ ranges over $m\ge M_1$. By \eqref{eq:size} and the
+definition of eligibility, this proves the gap assertion of Theorem~\ref{thm:main}.
+
+\newpage
+\section{Passing to the infinite products}\label{sec:products}
+\subsection{Holomorphic correction}
+For a twist $a$ with $|a(p)|\le1$, put
+\[
+ L_a(s)=\prod_p(1-a(p)p^{-s})^{-1},\qquad
+ Z_{w,a}(s)=\prod_p(1-a(p)p^{-s})^{-w(p)}
+ \qquad(\sigma>1).
+\]
+We can continue the quotient even when we have no continuation of $L_a$ itself.
+
+\begin{proposition}\label{prop:general}
+For the single $w$ in \eqref{eq:assign} and every $a$ in the prescribed
+sequence there is a holomorphic $G_a$ on $\HH$ such that
+$Z_{w,a}=L_a\exp G_a$ on $\sigma>1$.
+\end{proposition}
+\begin{proof}
+Fix $a=a_i$. Define
+\begin{equation}\label{eq:G}
+ G_a(s)=\sum_{m\ge M_1}
+  \big(F_{m,A_m,a}(s)-F_{m,B_m,a}(s)\big).
+\end{equation}
+Given a compact subset of $\HH$, take $k\ge i$ large enough that $E_k$
+contains it. For all $m\ge M_k$, the choice in Section~\ref{sec:choice}
+controls the $i$th twist throughout $E_k$. Each such summand has modulus
+at most $(3/4)^m$ by \eqref{eq:fit}. The series of holomorphic functions
+converges locally uniformly, so $G_a$ is holomorphic.
+
+On $\sigma>1$, the logarithm series gives
+\[
+ \sum_p |\lambda_{a,p}(s)|
+ \le \frac{1}{1-2^{-\sigma}}\sum_p p^{-\sigma}<\infty .
+\]
+Consequently we can remove the grouping by scale in \eqref{eq:G}. The
+coefficient of $\lambda_{a,p}$ is $+1$ at a deleted prime and $-1$ at a
+doubled one. Exponentiation now gives
+\[
+ \exp G_a(s)=
+ \exp\!\left(\sum_p(1-w(p))\lambda_{a,p}(s)\right)
+ =\prod_p(1-a(p)p^{-s})^{1-w(p)}
+ =\frac{Z_{w,a}(s)}{L_a(s)} .
+\]
+This identification requires absolute convergence only on $\sigma>1$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+There are finitely many Dirichlet characters for each positive modulus.
+Enumerate them all and apply Proposition~\ref{prop:general}.
+By the meromorphic continuation of $L(s,\chi)$
+\cite[\S\S4.3, 10.1]{MVbook}, the right side of \eqref{eq:identity}
+extends $Z_{w,\chi}$ to $\HH$. The exponential is holomorphic and nowhere zero there,
+so its order is zero at every point. This proves part~\textup{(i)}.
+Part~\textup{(ii)} was established in Section~\ref{sec:choice}.
+\end{proof}
+
+\subsection{Why the family must be specified first}\label{sec:quantifiers}
+Let $E=\{p:w(p)=0\}$. Each sufficiently large scale contributes more than
+\[
+ \frac{m^3}{512}\,\frac{H}{64}\,\frac{N}{2\log N}
+   =\frac{N^2}{2^{16}\log N}
+\]
+deleted primes, all below $4N^2$. The bands are disjoint and $\log N\asymp m$,
+so each scale contributes $\gg 1/m$ to $\sum_{p\in E}1/p$. This sum
+therefore diverges. Now choose $a=\1_E$ \emph{after} $w$.
+Then $Z_{w,a}=1$, since $a$ vanishes at every retained prime. For real
+$\sigma>1$ we have
+\[
+ \log L_a(\sigma)=\sum_{p\in E}-\log(1-p^{-\sigma})
+ \ge\sum_{p\in E} p^{-\sigma}\ \longrightarrow\ \infty
+ \qquad(\sigma\downarrow1)
+\]
+by monotone convergence. Hence $Z_{w,a}/L_a$ tends to zero at $1$,
+an interior point of $\HH$. This is impossible for $\exp G_a$ with $G_a$
+holomorphic there. Thus no single $w$ with these gaps works for every
+twist satisfying $|a(p)|\le1$.
+
+\newpage
+\section{The cost in vertical growth}\label{sec:growth}
+The quotient $Q=Z_{w,\mathbf1}/\zeta$ for the character of modulus one
+extends across every common zero and pole as $Q=\exp G$, where
+$G=G_{\mathbf1}$ is given by \eqref{eq:G}. Its size explains
+why a contour shift based solely on the positions of the zeros can fail.
+
+\begin{proposition}\label{prop:growth}
+For every $0<\sigma_0<1$ and $A\ge0$,
+\[
+ \sup_{\sigma_0\le\sigma\le2,\ t\in\mathbb R}
+ \frac{\log |Q(\sigma+it)|}{(1+|t|)^A}=\infty .
+\]
+\end{proposition}
+\begin{proof}
+First we rule out a bound $|G(\sigma+it)|\ll(1+|t|)^A$ on any strip
+$\alpha\le\sigma\le2$ with $0<\alpha<1$. For $\sigma>1$, \eqref{eq:G} gives
+\begin{equation}\label{eq:log}
+ G(s)=\sum_p\sum_{j\ge1}\frac{w(p)-1}{j}\,p^{-js}.
+\end{equation}
+Choose one deleted eligible block $(x,y)=J_b$ at each large scale. Write
+$\eta=\log(y/x)=2\log(1+1/b)\asymp(\log x)^{-3}$. Fix
+a smooth function $\phi\colon\mathbb R\to[0,1]$ supported in $(0,1)$ and equal to one
+on $[1/512,1-1/512]$. Set
+\[
+ W(v)=\phi\big(\log(v/x)/\eta\big),\qquad
+ S=\sum_p\sum_{j\ge1}\frac{w(p)-1}{j}\,W(p^j).
+\]
+
+Since $W$ is supported in $(x,y)$, every nonzero term with $j=1$ is
+$-W(p)$. To bound their total magnitude from below, discard $H/256$ square cells at each end of the block, taking $m\ge8$.
+More than $H/128$ rich cells remain. For $v=((b+u)H)^2$ with $0\le u\le1$,
+the coordinate $\log(v/x)/\eta$ equals
+$\log(1+u/b)/\log(1+1/b)$. Its derivative in $u$ is at least $b/(b+1)\ge1/2$,
+so $W=1$ on the remaining cells. They contribute at least
+$HN/(256\log N)$ in absolute value. The terms with $j\ge2$ contribute
+$O(\sqrt{x}\log x)$, since $y\le4x$ and there are $O(\log x)$ exponents
+with at most $\sqrt y$ bases each. Since $x\asymp N^2$, $H=N/m^3$
+and $m\asymp\log x$, the prime terms dominate and
+\begin{equation}\label{eq:signal}
+ |S|\gg \frac{x}{(\log x)^4}.
+\end{equation}
+
+Now suppose $|G(\sigma+it)|\ll(1+|t|)^A$ for $\alpha\le\sigma\le2$.
+Writing $s=\sigma+it$, we have uniformly in this strip
+\[
+ \widehat W(s)=\int_0^\infty W(v)v^{s-1}\diff v
+ =\eta x^s\int_0^1 \phi(u)e^{\eta su}\diff u
+ \ll_{\phi,J} \eta x^\sigma(1+\eta|t|)^{-J}
+\]
+for every positive integer $J$, by integration by parts. Mellin inversion
+\cite[\S5.1]{MVbook} and absolute convergence in \eqref{eq:log} express $S$
+as the integral of $G(s)\widehat W(s)/(2\pi i)$ on $\sigma=2$.
+Choose $J>A+2$ and shift to $\sigma=\alpha$. There are no poles and
+the horizontal integrals vanish in the limit. Substituting $u=\eta t$
+and using $\eta<1$ gives
+\[
+ |S|\ll x^\alpha\eta^{-A}
+ \int_{\mathbb R}(1+|u|)^{A-J}\diff u
+ \ll x^\alpha(\log x)^{3A},
+\]
+contradicting \eqref{eq:signal} since $\alpha<1$.
+
+Finally, a finite supremum in the statement would give the forbidden
+polynomial bound for $G$ on a narrower strip. Indeed $G$ is bounded on
+$\sigma\ge2$ by \eqref{eq:log}. Put $c=2+it$ and $R=2-\sigma_0$.
+For $|z|<R$, the assumed bound on $\log|Q|=\re G$ and the bound to the
+right of the strip give
+\[
+ F(z)=G(c+z)-G(c),\qquad \re F(z)\le M=C(1+|t|)^A
+\]
+with $C>0$ independent of $t$, since $|\operatorname{Im}z|<2$.
+As $F(0)=0$ and $|F|\le|2M-F|$, Schwarz's lemma applied to $F/(2M-F)$
+gives $|F(z)|\le 2rM/(R-r)$ for $|z|\le r<R$. Taking $r=2-\alpha$
+with $\sigma_0<\alpha<1$ bounds $G$ on the narrower strip, a contradiction.
+\end{proof}
+
+\newpage
+\paragraph{Comparison with small perturbations.}
+Hilberdink and Pushnitski~\cite[\S5]{HP} explain why preserving zeros
+under small displacements of the primes leaves a separate question
+about vertical growth. To see the distinction, suppose $q_p>1$ and
+$q_p=p+O(p^{1-\delta})$ for some $0<\delta\le1$. For $\sigma\ge\sigma_1>1-\delta$,
+integration from $p$ to $q_p$ gives
+\[
+ \big|\Log(1-q_p^{-s})-\Log(1-p^{-s})\big|
+ \le |s|\left|\int_p^{q_p}\frac{u^{-\sigma-1}}{1-u^{-\sigma}}\diff u\right|
+ \ll_{\sigma_1,(q_p)} |s|p^{-\sigma_1-\delta}.
+\]
+As $\sigma_1+\delta>1$, summing gives a holomorphic logarithm of
+the quotient of the perturbed product by $\zeta$ in $\sigma>1-\delta$.
+This proves equality of orders there. On $\sigma_1\le\sigma\le2$ the
+logarithm is $O(1+|t|)$, which gives only an exponential upper bound
+for the quotient. For the example $q_p=p-1$ with $p$ odd,
+Hilberdink and Pushnitski relate the possible failure of polynomial
+growth to a conjectured error term for counting values of Euler's
+totient function. For the block construction, Proposition~\ref{prop:growth}
+rules out even a bound of the form $\exp(C(1+|t|)^A)$ on
+$\sigma_0\le\sigma\le2$ for any $0<\sigma_0<1$, unconditionally.
+
+\section{Formal verification}\label{sec:lean}
+The Lean~4 proof of Theorem~\ref{thm:main} is available at
+\href{\repo}{\texttt{github.com/hieu-lee/legendre-conjecture}},
+revision \href{\repo/tree/\rev}{\texttt{0e16628}}.
+Each module name below links to the corresponding source file at that
+revision. Declaration names are relative to \texttt{LegendreConjecture.Euler}.
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.16}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lll@{}}
+\toprule
+\textbf{Step} & \textbf{Lean module} & \textbf{Declaration}\\
+\midrule
+Eligible blocks & \modulelink{PrimeBlocks} & \texttt{many\_occupied}\\
+Separated selections & \modulelink{SeparatedSubsets} & \texttt{separated\_collision}\\
+Taylor estimate & \modulelink{HolomorphicCode} & \texttt{norm\_sub\_le\_of\_encode\_eq}\\
+One scale & \modulelink{EulerPackets} & \texttt{packet\_exists}\\
+Countable family & \modulelink{EulerTwists} & \texttt{simultaneous}\\
+Euler products & \modulelink{EulerGaps} & \texttt{dirichlet\_gaps}\\
+Orders and gaps & \modulelink{EulerGaps} & \texttt{same\_orders\_with\_gaps}\\
+Lost square cells & \modulelink{EulerGaps} & \texttt{LargeGaps.missed\_squares}\\
+\bottomrule
+\end{tabular*}
+\end{center}
+
+Lean uses the sieve bound in \modulelink{SquareIntervalUpper} to count rich cells.
+Lemma~\ref{lem:rich} uses Brun--Titchmarsh to shorten that step.
+The formal statement includes the exact scale parameters and the
+fractions in Theorem~\ref{thm:main}. The observation at $s=0$ in
+Section~\ref{sec:main}, the reciprocal-sum argument in
+Section~\ref{sec:quantifiers} and the growth estimate in
+Section~\ref{sec:growth} are additional deductions proved here on paper.
+
+\paragraph{Reproduction.} With Lean and Mathlib v4.36.0, run the following command
+from the root of the repository at the cited revision. The build checks the axiom dependencies of
+\texttt{same\_orders\_with\_gaps} and \texttt{LargeGaps.missed\_squares}.
+\begin{center}
+\verb|lake --wfail build +LegendreConjecture.EulerGaps|
+\end{center}
+
+\paragraph{Acknowledgments.} The question arose from studying
+\href{https://github.com/openai/math/blob/d8a83e95f2784780115951f4e26343f0de305676/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/Activation/Statement.lean}{OpenAI's work on prime sums}
+and the \href{https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-zeros/src/P/M29208.lean}{Frobenius estimates}
+and \href{https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-03/src/P/M77800.lean}{conditional sampling arguments}
+of Alp\"oge, Anonymous and Claude. The construction is independent of
+those proofs. OpenAI Codex assisted with the mathematical development,
+Lean formalisation and preparation of this manuscript.
+
+\newpage
+\begingroup
+\small
+\raggedright
+\pdfbookmark[1]{References}{references}
+\begin{thebibliography}{99}
+\setlength{\itemsep}{6pt}
+\setlength{\parskip}{0pt}
+\bibitem{And} J. Andersson,
+Mittag-Leffler type theorems for Helson zeta-functions,
+\href{https://arxiv.org/abs/2408.15713}{arXiv:2408.15713} (2024).
+\bibitem{Bo} I. Bochkov,
+Helson zeta functions for characters with finitely many values,
+\emph{Bull. Lond. Math. Soc.} \textbf{55} (2023), 2233--2241.
+\doi{10.1112/blms.12847}.
+\bibitem{BR} I. Bochkov and R. Romanov,
+On zeroes and poles of Helson zeta functions,
+\emph{J. Funct. Anal.} \textbf{282} (2022), article 109398.
+\doi{10.1016/j.jfa.2022.109398}.
+\bibitem{Br} F. Broucke,
+On zero-density estimates for Beurling zeta functions,
+\emph{Ann. Sc. Norm. Super. Pisa Cl. Sci.} (5), published online 7 March 2025.
+\doi{10.2422/2036-2145.202410_003}.
+\bibitem{BD} F. Broucke and G. Debruyne,
+On zero-density estimates and the PNT in short intervals for Beurling generalized numbers,
+\emph{Acta Arith.} \textbf{207} (2023), 365--391.
+\doi{10.4064/aa221223-15-2}.
+\bibitem{DSV} G. Debruyne, J.-C. Schlage-Puchta and J. Vindas,
+\href{https://www.impan.pl/shop/publication/transaction/download/product/91804}{Some examples in the theory of Beurling's generalized prime numbers},
+\emph{Acta Arith.} \textbf{176} (2016), 101--129.
+\doi{10.4064/aa8168-7-2016}.
+\href{https://arxiv.org/abs/1505.04174v2}{arXiv:1505.04174v2}.
+\bibitem{DMV} H.~G. Diamond, H.~L. Montgomery and U.~M.~A. Vorhauer,
+Beurling primes with large oscillation,
+\emph{Math. Ann.} \textbf{334} (2006), 1--36.
+\doi{10.1007/s00208-005-0638-2}.
+\bibitem{GS} E. Grosswald and F.~J. Schnitzer,
+A class of modified $\zeta$ and $L$-functions,
+\emph{Pacific J. Math.} \textbf{74} (1978), 357--364.
+\doi{10.2140/pjm.1978.74.357}.
+\bibitem{HP} T. Hilberdink and A. Pushnitski,
+Spectral asymptotics for a family of arithmetical matrices and connection to Beurling primes,
+\href{https://arxiv.org/abs/2401.06892}{arXiv:2401.06892} (2024).
+\bibitem{KT} A.~N. Kolmogorov and V.~M. Tikhomirov,
+$\varepsilon$-entropy and $\varepsilon$-capacity of sets in functional spaces,
+\emph{Amer. Math. Soc. Transl.} (2) \textbf{17} (1961), 277--364.
+\doi{10.1090/trans2/017/10}.
+\bibitem{MD} \texttt{mobius\_drift},
+Complex-only off-line zeros from deleting and doubling primes,
+\href{https://rstation.ai/problems/riemann_hypothesis/papers/128/v2}{rStation, Riemann hypothesis 128, version~2} (8 November 2026).
+\bibitem{MV} H.~L. Montgomery and R.~C. Vaughan,
+The large sieve, \emph{Mathematika} \textbf{20} (1973), 119--134.
+\doi{10.1112/S0025579300004708}.
+\bibitem{MVbook} H.~L. Montgomery and R.~C. Vaughan,
+\emph{Multiplicative Number Theory I. Classical Theory},
+Cambridge Studies in Advanced Mathematics 97, Cambridge University Press, 2006.
+\doi{10.1017/CBO9780511618314}.
+\bibitem{Mu} H. M\"uller,
+\"Uber eine Klasse modifizierter $\zeta$- und $L$-Funktionen,
+\emph{Arch. Math. (Basel)} \textbf{36} (1981), 157--161.
+\doi{10.1007/BF01223684}.
+\bibitem{Ray} D. Ray,
+Sums of large prime gaps, the Guth--Maynard estimate, and Andrica's conjecture,
+SSRN preprint (2026).
+\doi{10.2139/ssrn.7591818}.
+\bibitem{SV} J.-C. Schlage-Puchta and J. Vindas,
+\href{https://cage.ugent.be/~jvindas/Publications_files/PNT_Beurling's_Numbers.pdf}{The prime number theorem for Beurling's generalized numbers. New cases},
+\emph{Acta Arith.} \textbf{153} (2012), 299--324.
+\doi{10.4064/aa153-3-5}.
+\bibitem{Sch} E. Schrohe,
+\"Uber eine Klasse modifizierter Zetafunktionen,
+\emph{Arch. Math. (Basel)} \textbf{43} (1984), 427--433.
+\doi{10.1007/BF01193851}.
+\bibitem{Spencer} J. Spencer,
+Six standard deviations suffice,
+\emph{Trans. Amer. Math. Soc.} \textbf{289} (1985), 679--706.
+\doi{10.1090/S0002-9947-1985-0784009-0}.
+\bibitem{St} E. Stankus,
+Modified $L$-functions, \emph{Liet. Mat. Rink.} \textbf{48} (2008), 44--47.
+\doi{10.15388/LMR.2008.07}.
+\end{thebibliography}
+\endgroup
+\end{document}
