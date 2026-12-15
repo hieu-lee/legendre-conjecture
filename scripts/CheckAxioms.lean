@@ -61,6 +61,9 @@ import all LegendreConjecture.DiskLogDerivative
 import all LegendreConjecture.DyadicCancellation
 import all LegendreConjecture.EffectiveCutoff
 import all LegendreConjecture.EnvelopeSum
+import all LegendreConjecture.EulerGaps
+import all LegendreConjecture.EulerPackets
+import all LegendreConjecture.EulerTwists
 import all LegendreConjecture.ExactCosineCriterion
 import all LegendreConjecture.ExceptionalTransfer
 import all LegendreConjecture.ExpandingIntegral
@@ -108,6 +111,7 @@ import all LegendreConjecture.GuinandWeil
 import all LegendreConjecture.HalfIntegerPhase
 import all LegendreConjecture.HalfIntegerWindow
 import all LegendreConjecture.HarmonicSieve
+import all LegendreConjecture.HolomorphicCode
 import all LegendreConjecture.HurwitzLagReciprocity
 import all LegendreConjecture.HyperbolaForest
 import all LegendreConjecture.IntegerReconstruction
@@ -182,6 +186,7 @@ import all LegendreConjecture.PowerBins
 import all LegendreConjecture.PowerClassIndependence
 import all LegendreConjecture.PowerFilterCount
 import all LegendreConjecture.PrimeBalance
+import all LegendreConjecture.PrimeBlocks
 import all LegendreConjecture.PrimeBoxGaps
 import all LegendreConjecture.PrimeCountFromSamples
 import all LegendreConjecture.PrimeCounts
@@ -214,6 +219,7 @@ import all LegendreConjecture.ScaledAverage
 import all LegendreConjecture.SchwartzDensity
 import all LegendreConjecture.SelfDualOrderIdealSpectrum
 import all LegendreConjecture.SeparatedEnergy
+import all LegendreConjecture.SeparatedSubsets
 import all LegendreConjecture.SharpRHPrimeFreeConstants
 import all LegendreConjecture.ShellEnergy
 import all LegendreConjecture.ShortMoments
