@@ -1,5 +1,51 @@
 module
 
+import all IwaniecLinearSieve.Basic
+import all IwaniecLinearSieve.Definitions
+import all IwaniecLinearSieve.Imports
+import all IwaniecLinearSieve.LinearSieve.Calculus
+import all IwaniecLinearSieve.LinearSieve.Corollaries
+import all IwaniecLinearSieve.LinearSieve.Crude
+import all IwaniecLinearSieve.LinearSieve.Defs
+import all IwaniecLinearSieve.LinearSieve.Depth
+import all IwaniecLinearSieve.LinearSieve.LemmaEleven
+import all IwaniecLinearSieve.LinearSieve.LemmaSeven
+import all IwaniecLinearSieve.LinearSieve.TheoremFour
+import all IwaniecLinearSieve.LinearSieve.TheoremFourAsymp
+import all IwaniecLinearSieve.LinearSieve.TheoremFourAux
+import all IwaniecLinearSieve.PrimeSums
+import all IwaniecLinearSieve.PrimeSums.Error
+import all IwaniecLinearSieve.PrimeSums.Lemma13
+import all IwaniecLinearSieve.PrimeSums.Mertens
+import all IwaniecLinearSieve.PrimeSums.NthPrime
+import all IwaniecLinearSieve.PrimeSums.Product
+import all IwaniecLinearSieve.PrimeSums.SummationByParts
+import all IwaniecLinearSieve.Rosser
+import all IwaniecLinearSieve.SieveFunctions
+import all IwaniecLinearSieve.SieveFunctions.Bounds
+import all IwaniecLinearSieve.SieveFunctions.Defs
+import all IwaniecLinearSieve.SieveFunctions.LemmaFive
+import all IwaniecLinearSieve.SieveFunctions.Series
+import all IwaniecLinearSieve.SieveMajorants.Defs
+import all IwaniecLinearSieve.SieveMajorants.Delay
+import all IwaniecLinearSieve.SieveMajorants.Lemmas
+import all IwaniecLinearSieve.SieveMajorants.Majorants
+import all IwaniecLinearSieve.SieveMajorants.Properties
+import all IwaniecLinearSieveVendor.Architect
+import all IwaniecLinearSieveVendor.PrimeNumberTheoremAnd.Auxiliary
+import all IwaniecLinearSieveVendor.PrimeNumberTheoremAnd.EulerMaclaurin
+import all IwaniecLinearSieveVendor.PrimeNumberTheoremAnd.Fourier
+import all IwaniecLinearSieveVendor.PrimeNumberTheoremAnd.Mathlib.Algebra.Notation.Support
+import all IwaniecLinearSieveVendor.PrimeNumberTheoremAnd.Mathlib.Analysis.SpecialFunctions.Log.Basic
+import all IwaniecLinearSieveVendor.PrimeNumberTheoremAnd.MediumPNT
+import all IwaniecLinearSieveVendor.PrimeNumberTheoremAnd.MellinCalculus
+import all IwaniecLinearSieveVendor.PrimeNumberTheoremAnd.Rectangle
+import all IwaniecLinearSieveVendor.PrimeNumberTheoremAnd.ResidueCalcOnRectangles
+import all IwaniecLinearSieveVendor.PrimeNumberTheoremAnd.SmoothExistence
+import all IwaniecLinearSieveVendor.PrimeNumberTheoremAnd.Sobolev
+import all IwaniecLinearSieveVendor.PrimeNumberTheoremAnd.StrongPNT
+import all IwaniecLinearSieveVendor.PrimeNumberTheoremAnd.ZetaBounds
+import all IwaniecLinearSieveVendor.PrimeNumberTheoremAnd.ZetaConj
 import all LegendreConjecture
 import all LegendreConjecture.AbcSpecialization
 import all LegendreConjecture.AlignmentLimit
@@ -78,6 +124,22 @@ import all LegendreConjecture.DiskLogDerivative
 import all LegendreConjecture.DyadicCancellation
 import all LegendreConjecture.EffectiveCutoff
 import all LegendreConjecture.EnvelopeSum
+import all LegendreConjecture.Erdos385
+import all LegendreConjecture.Erdos385Bounds
+import all LegendreConjecture.Erdos385Count
+import all LegendreConjecture.Erdos385Exceptions
+import all LegendreConjecture.Erdos385Iteration
+import all LegendreConjecture.Erdos385LargeSieve
+import all LegendreConjecture.Erdos385Localization
+import all LegendreConjecture.Erdos385MeanValue
+import all LegendreConjecture.Erdos385Obstruction
+import all LegendreConjecture.Erdos385Packing
+import all LegendreConjecture.Erdos385PrimeFourier
+import all LegendreConjecture.Erdos385PrimePowers
+import all LegendreConjecture.Erdos385Rosser
+import all LegendreConjecture.Erdos385Variance
+import all LegendreConjecture.Erdos385Weights
+import all LegendreConjecture.Erdos385ZeroDecay
 import all LegendreConjecture.EulerGaps
 import all LegendreConjecture.EulerPackets
 import all LegendreConjecture.EulerTwists
@@ -321,7 +383,7 @@ import all LegendreConjecture.ZetaZeroWindow
 meta import Lean.Elab.Command
 meta import Lean.Util.CollectAxioms
 
-/-! Import private declarations of the project while keeping Mathlib imports public. -/
+/-! Audit project and local sieve declarations, including private declarations. -/
 
 open Lean in
 run_cmd do
@@ -329,7 +391,8 @@ run_cmd do
   let allowed := #[``propext, ``Classical.choice, ``Quot.sound]
   let mut checked : Nat := 0
   for mod in env.header.modules, data in env.header.moduleData do
-    unless (`LegendreConjecture).isPrefixOf mod.module do continue
+    unless [`LegendreConjecture, `IwaniecLinearSieve, `IwaniecLinearSieveVendor].any
+        (·.isPrefixOf mod.module) do continue
     unless mod.importAll do
       throwError "Missing 'import all {mod.module}' in scripts/CheckAxioms.lean"
     for name in data.constNames do
@@ -338,4 +401,4 @@ run_cmd do
         throwError "{name} depends on unexpected axioms {extra}"
       checked := checked + 1
   if checked == 0 then throwError "The library imported no project declarations"
-  logInfo m!"Checked the axiom dependencies of {checked} project declarations."
+  logInfo m!"Checked the axiom dependencies of {checked} project and sieve declarations."

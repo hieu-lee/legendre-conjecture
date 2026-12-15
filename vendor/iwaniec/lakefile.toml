@@ -1,0 +1,22 @@
+name = "iwaniec_linear_sieve"
+version = "0.1.0"
+defaultTargets = ["IwaniecLinearSieve"]
+
+[leanOptions]
+autoImplicit = false
+relaxedAutoImplicit = false
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.36.0"
+
+[[lean_lib]]
+name = "IwaniecLinearSieveVendor"
+roots = ["IwaniecLinearSieveVendor.PrimeNumberTheoremAnd.StrongPNT"]
+globs = ["IwaniecLinearSieveVendor.+"]
+
+[[lean_lib]]
+name = "IwaniecLinearSieve"
+roots = ["IwaniecLinearSieve.LinearSieve.TheoremFour"]
+globs = ["IwaniecLinearSieve.+"]

@@ -2,7 +2,7 @@
 
 Lean 4 (`v4.36.0`, Mathlib `v4.36.0`) formalizations, interval-arithmetic certificates and write-ups about primes in the intervals $I_n = (n^2, (n+1)^2)$. Legendre's conjecture itself remains open. Most results here are partial results, reductions or conditional statements, and each section says which parts Lean checks.
 
-The Lean sources build without warnings and use no proof placeholders, native decision proofs, or custom axioms. The default build also runs [an axiom audit](scripts/CheckAxioms.lean) over every project declaration, allowing only `propext`, `Classical.choice` and `Quot.sound`.
+The local Lean sources build without warnings and use no proof placeholders, native decision proofs, or custom axioms. The default build also runs [an axiom audit](scripts/CheckAxioms.lean) over every project declaration and the [vendored sieve](vendor/iwaniec/README.md), allowing only `propext`, `Classical.choice` and `Quot.sound`.
 
 ## Legendre's conjecture
 
@@ -64,6 +64,8 @@ The [integer sampling formulas](docs/15-integer-sampling.md) use a different cen
 ---
 
 ## Further results
+
+[Erdős #385 (JSP-000318)](docs/29-erdos385-exceptional-windows.md) studies how far a composite below an endpoint reaches after adding its least prime factor. For each fixed $h\ge0$ and $\varepsilon>0$, [Lean proves](LegendreConjecture/Erdos385Bounds.lean) that $F(n)\le n+h$ occurs $O_{h,\varepsilon}(Y^{4/5+\varepsilon})$ times in any interval $[a,a+Y)$ with $a\ge Y$. Assuming RH, the count on $[X,2X]$ is eventually at most $X^{2/5+\varepsilon}$. The two eventual reach questions remain open.
 
 Each item below has a status label:
 - **Lean** means the stated theorem is checked by the kernel with no extra hypotheses.
@@ -195,7 +197,7 @@ The checks split as follows:
 ```bash
 lake build
 ```
-The default build runs the theorem guards and the `CheckAxioms` target. It checks transitive dependencies of public and private project declarations against `propext`, `Classical.choice`, and `Quot.sound`. Lake reuses the successful audit when its inputs are unchanged. To rerun it directly after building, use `lake env lean scripts/CheckAxioms.lean`.
+The default build runs the theorem guards and the `CheckAxioms` target. It checks transitive dependencies of public and private declarations in the project and the local sieve package against `propext`, `Classical.choice`, and `Quot.sound`. Lake reuses the successful audit when its inputs are unchanged. To rerun it directly after building, use `lake env lean scripts/CheckAxioms.lean`.
 
 For a local proof edit, build its module first, for example `lake build +LegendreConjecture.OneSidedZeros`. When adding a module, add its `import all` to [CheckAxioms.lean](scripts/CheckAxioms.lean) so the audit sees its private declarations. Run `lake build` for the integrated check.
 
