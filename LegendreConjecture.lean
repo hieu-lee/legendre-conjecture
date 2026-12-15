@@ -76,6 +76,7 @@ public import LegendreConjecture.AnalyticBarrier
 public import LegendreConjecture.ZeroMoments
 public import LegendreConjecture.SpectralBarrier
 public import LegendreConjecture.EulerGaps
+public import LegendreConjecture.CriticalThreshold
 public import LegendreConjecture.LogSlack
 public import LegendreConjecture.SamplingSieveBound
 public import LegendreConjecture.PrimeCountFromSamples
