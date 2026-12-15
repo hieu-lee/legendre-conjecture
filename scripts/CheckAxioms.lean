@@ -127,6 +127,7 @@ import all LegendreConjecture.GcdSpectralHall
 import all LegendreConjecture.GuinandWeil
 import all LegendreConjecture.HalfIntegerPhase
 import all LegendreConjecture.HalfIntegerWindow
+import all LegendreConjecture.HarmanLedger
 import all LegendreConjecture.HarmonicSieve
 import all LegendreConjecture.HolomorphicCode
 import all LegendreConjecture.HurwitzLagReciprocity

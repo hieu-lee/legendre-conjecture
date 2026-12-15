@@ -38,6 +38,7 @@ public import LegendreConjecture.BiquadraticRapidityTowers
 public import LegendreConjecture.FareyKernelInversionSieve
 public import LegendreConjecture.SubSelbergShortIntervalConcentration
 public import LegendreConjecture.UnconditionalPrimeGapRecord
+public import LegendreConjecture.HarmanLedger
 public import LegendreConjecture.SharpRHPrimeFreeConstants
 public import LegendreConjecture.OneSidedZeros
 public import LegendreConjecture.ShrinkingMargin
