@@ -46,7 +46,7 @@ private def test (A : ℝ → ℝ) (a ξ : ℝ) (η : ℂ) (y : ℝ) : ℝ :=
   Real.exp (y / 2) * (η * ((A (Real.exp (y - a)) : ℂ) * phase ξ (y - a))).re
 
 private theorem cutoff_interval {A : ℝ → ℝ}
-    (hA : Function.support A ⊆ Set.Ioo (3 / 5 : ℝ) (7 / 10))
+    (hA : Function.support A ⊆ Set.Ioo (1 / 2 : ℝ) 1)
     {a y : ℝ} (hy : A (Real.exp (y - a)) ≠ 0) :
     y ∈ Set.Icc (a + Real.log (1 / 2)) a := by
   have h := hA hy
@@ -58,7 +58,7 @@ private theorem cutoff_interval {A : ℝ → ℝ}
   exact ⟨by linarith, by linarith⟩
 
 private theorem kernel_integrable {A : ℝ → ℝ} (hA : ContDiff ℝ ∞ A)
-    (hs : Function.support A ⊆ Set.Ioo (3 / 5 : ℝ) (7 / 10)) (a ξ : ℝ) (s : ℂ) :
+    (hs : Function.support A ⊆ Set.Ioo (1 / 2 : ℝ) 1) (a ξ : ℝ) (s : ℂ) :
     Integrable (kernel A a ξ s) := by
   apply Continuous.integrable_of_hasCompactSupport
   · unfold kernel
@@ -84,7 +84,7 @@ private theorem test_smooth {A : ℝ → ℝ} (hA : ContDiff ℝ ∞ A) (a ξ : 
     (Complex.reCLM.contDiff.comp (contDiff_const.mul (hc.mul hp)))
 
 private theorem test_support {A : ℝ → ℝ}
-    (hs : Function.support A ⊆ Set.Ioo (3 / 5 : ℝ) (7 / 10)) (a ξ : ℝ) (η : ℂ) :
+    (hs : Function.support A ⊆ Set.Ioo (1 / 2 : ℝ) 1) (a ξ : ℝ) (η : ℂ) :
     Function.support (test A a ξ η) ⊆ Set.Icc (a + Real.log (1 / 2)) a := by
   intro y hy
   apply cutoff_interval hs
@@ -136,7 +136,7 @@ private theorem transform_critical (A : ℝ → ℝ) (a ξ : ℝ) (s : ℂ) (hs 
     ring
 
 private theorem logTransform_test_re {A : ℝ → ℝ} (hA : ContDiff ℝ ∞ A)
-    (hs : Function.support A ⊆ Set.Ioo (3 / 5 : ℝ) (7 / 10))
+    (hs : Function.support A ⊆ Set.Ioo (1 / 2 : ℝ) 1)
     (a ξ : ℝ) (η s : ℂ) :
     (logTransform (test A a ξ η) s).re =
       ((η * transform A a ξ s).re + (η * transform A a ξ (conj s)).re) / 2 := by
@@ -194,7 +194,7 @@ private theorem trivial_injective : Function.Injective trivial := by
   exact_mod_cast add_right_cancel (mul_left_cancel₀ (by norm_num : (-2 : ℂ) ≠ 0) h)
 
 private theorem norm_transform_trivial {A : ℝ → ℝ}
-    (hs : Function.support A ⊆ Set.Ioo (3 / 5 : ℝ) (7 / 10))
+    (hs : Function.support A ⊆ Set.Ioo (1 / 2 : ℝ) 1)
     (h₀ : ∀ x, 0 ≤ A x) (h₁ : ∀ x, A x ≤ 1) {N : ℕ} (hN : 4 ≤ N)
     (ξ : ℝ) (k : ℕ) :
     ‖transform A (Real.log N) ξ (trivial k)‖ ≤ (1 / 4 : ℝ)^(k + 1) := by
@@ -244,7 +244,7 @@ private theorem norm_transform_trivial {A : ℝ → ℝ}
       linarith [Real.log_le_sub_one_of_pos (by norm_num : (0 : ℝ) < 2)]
 
 private theorem transform_decay {A : ℝ → ℝ} (hA : ContDiff ℝ ∞ A)
-    (hs : Function.support A ⊆ Set.Ioo (3 / 5 : ℝ) (7 / 10)) :
+    (hs : Function.support A ⊆ Set.Ioo (1 / 2 : ℝ) 1) :
     ∃ D : ℝ, 0 < D ∧ ∀ (N : ℕ), 0 < N → ∀ (ξ : ℝ) (s : ℂ), s.re = 1 / 2 →
       ‖transform A (Real.log N) ξ s‖ ≤
         D * Real.sqrt N / (1 + |s.im - 2 * Real.pi * ξ|)^3 := by
@@ -287,7 +287,7 @@ private theorem transform_decay {A : ℝ → ℝ} (hA : ContDiff ℝ ∞ A)
       (pow_le_pow_left₀ (by positivity) (by linarith) 3)
 
 private theorem test_prime_sum {A : ℝ → ℝ}
-    (hs : Function.support A ⊆ Set.Ioo (3 / 5 : ℝ) (7 / 10))
+    (hs : Function.support A ⊆ Set.Ioo (1 / 2 : ℝ) 1)
     {N : ℕ} (hN : 0 < N) (ξ : ℝ) (η : ℂ) :
     (∑' m : ℕ, Λ m / Real.sqrt m * test A (Real.log N) ξ η (Real.log m)) =
       (η * ∑ m ∈ Finset.Icc 1 N, (Λ m : ℂ) *
@@ -322,7 +322,7 @@ private theorem test_prime_sum {A : ℝ → ℝ}
 
 
 private theorem abs_logTransform_test_re_le {A : ℝ → ℝ} (hA : ContDiff ℝ ∞ A)
-    (hs : Function.support A ⊆ Set.Ioo (3 / 5 : ℝ) (7 / 10))
+    (hs : Function.support A ⊆ Set.Ioo (1 / 2 : ℝ) 1)
     (a ξ : ℝ) {η : ℂ} (hη : ‖η‖ ≤ 1) (s : ℂ) :
     |(logTransform (test A a ξ η) s).re| ≤
       (‖transform A a ξ s‖ + ‖transform A a ξ (conj s)‖) / 2 := by
@@ -335,7 +335,7 @@ private theorem abs_logTransform_test_re_le {A : ℝ → ℝ} (hA : ContDiff ℝ
     exact mul_le_of_le_one_left (norm_nonneg _) hη
 
 private theorem trivial_sum_bound {A : ℝ → ℝ} (hA : ContDiff ℝ ∞ A)
-    (hs : Function.support A ⊆ Set.Ioo (3 / 5 : ℝ) (7 / 10))
+    (hs : Function.support A ⊆ Set.Ioo (1 / 2 : ℝ) 1)
     (h₀ : ∀ x, 0 ≤ A x) (h₁ : ∀ x, A x ≤ 1) {N : ℕ} (hN : 4 ≤ N)
     (ξ : ℝ) {η : ℂ} (hη : ‖η‖ ≤ 1) (S : Finset ℂ)
     (hS : ∀ z ∈ S, z ∈ Set.range trivial) :
@@ -372,7 +372,7 @@ private theorem trivial_sum_bound {A : ℝ → ℝ} (hA : ContDiff ℝ ∞ A)
       norm_num
 
 private theorem nontrivial_sum_bound {A : ℝ → ℝ} (hA : ContDiff ℝ ∞ A)
-    (hs : Function.support A ⊆ Set.Ioo (3 / 5 : ℝ) (7 / 10)) (rh : RiemannHypothesis) :
+    (hs : Function.support A ⊆ Set.Ioo (1 / 2 : ℝ) 1) (rh : RiemannHypothesis) :
     ∃ C : ℝ, 0 < C ∧ ∀ (N : ℕ), 0 < N → ∀ (ξ : ℝ) (η : ℂ), ‖η‖ ≤ 1 →
       ∀ S : Finset ℂ, (∀ z ∈ S, riemannZeta z = 0 ∧ z ∉ Set.range trivial) →
       (∑ z ∈ S, zeroMass z * |(logTransform (test A (Real.log N) ξ η) z).re|) ≤
@@ -417,7 +417,7 @@ private theorem nontrivial_sum_bound {A : ℝ → ℝ} (hA : ContDiff ℝ ∞ A)
     _ = _ := by ring
 
 private theorem vonMangoldt_fourier_bound {A : ℝ → ℝ} (hA : ContDiff ℝ ∞ A)
-    (hs : Function.support A ⊆ Set.Ioo (3 / 5 : ℝ) (7 / 10))
+    (hs : Function.support A ⊆ Set.Ioo (1 / 2 : ℝ) 1)
     (h₀ : ∀ x, 0 ≤ A x) (h₁ : ∀ x, A x ≤ 1) (rh : RiemannHypothesis) :
     ∃ C : ℝ, 0 < C ∧ ∀ (N : ℕ), 4 ≤ N → ∀ ξ : ℝ,
       ‖(∑ m ∈ Finset.Icc 1 N, (Λ m : ℂ) *
@@ -495,25 +495,24 @@ private theorem vonMangoldt_fourier_bound {A : ℝ → ℝ} (hA : ContDiff ℝ �
   exact (Complex.norm_le_abs_re_add_abs_im E).trans (by linarith)
 
 /-- The RH input for localization, for any fixed smooth cutoff supported in
-`(3/5, 7/10)` and taking values in `[0, 1]`. The Fourier convention and both
+`(1/2, 1)` and taking values in `[0, 1]`. The Fourier convention and both
 measures are written out so the estimate can be used independently of localization. -/
-theorem smallPrimeFourierBound_of_rh (rh : RiemannHypothesis)
+theorem halfPrimeFourierBound_of_rh (rh : RiemannHypothesis)
     (A : ℝ → ℝ) (hA : ContDiff ℝ ∞ A)
-    (hs : Function.support A ⊆ Set.Ioo (3 / 5 : ℝ) (7 / 10))
+    (hs : Function.support A ⊆ Set.Ioo (1 / 2 : ℝ) 1)
     (h₀ : ∀ x, 0 ≤ A x) (h₁ : ∀ x, A x ≤ 1) :
     ∃ C : ℝ, 0 < C ∧ ∀ᶠ N : ℕ in atTop, ∀ ξ : ℝ,
       ‖(∑ p ∈ N.primesLE, ((Real.log p * A ((p : ℝ) / N) : ℝ) : ℂ) *
           (Real.fourierChar (-(Real.log ((p : ℝ) / N) * ξ)) : ℂ)) -
         𝓕 (fun v ↦ (↑((N : ℝ) * Real.exp v * A (Real.exp v)) : ℂ)) ξ‖ ≤
-        C * Real.sqrt N * (Real.log (2 * N + |ξ|))^2 := by
+        C * Real.sqrt N * Real.log (2 * N + |ξ|) := by
   obtain ⟨C, hC, hB⟩ := vonMangoldt_fourier_bound hA hs h₀ h₁ rh
   let K := Real.log (10 + 2 * Real.pi) + 1
   have hK : 0 < K := by
     dsimp [K]
     have hp := Real.pi_pos
     linarith [Real.log_nonneg (show 1 ≤ 10 + 2 * Real.pi by linarith)]
-  have hlog₂ := Real.log_pos (show (1 : ℝ) < 2 by norm_num)
-  refine ⟨(Real.log 2)⁻¹ + 2 * (C * K + 1), by positivity, ?_⟩
+  refine ⟨2 + 2 * (C * K + 1), by positivity, ?_⟩
   filter_upwards [eventually_ge_atTop (4 : ℕ)] with N hN ξ
   have hNp : 0 < N := by omega
   have hNr : (4 : ℝ) ≤ N := by exact_mod_cast hN
@@ -546,12 +545,11 @@ theorem smallPrimeFourierBound_of_rh (rh : RiemannHypothesis)
           (sub_nonneg.mpr hL)
         dsimp [K]
         nlinarith only [h]
-  have hLs : L ≤ L^2 := by nlinarith [mul_nonneg (by linarith : 0 ≤ L) (by linarith : 0 ≤ L - 1)]
   have hroot : 1 ≤ Real.sqrt N := by
     apply (Real.le_sqrt (by norm_num) (by positivity)).mpr
     nlinarith
-  have hbudget : 1 ≤ Real.sqrt N * L^2 := by
-    exact one_le_mul_of_one_le_of_one_le hroot ((hL.trans hLs))
+  have hbudget : 1 ≤ Real.sqrt N * L := by
+    exact one_le_mul_of_one_le_of_one_le hroot hL
   have hpf : P - F = (P - M) + (M - F) := by ring
   rw [← transform_pole A N hNp ξ]
   simp only [Complex.ofReal_mul, mul_assoc]
@@ -559,17 +557,35 @@ theorem smallPrimeFourierBound_of_rh (rh : RiemannHypothesis)
   rw [hpf]
   calc
     _ ≤ ‖P - M‖ + ‖M - F‖ := norm_add_le _ _
-    _ ≤ (Real.log 2)⁻¹ * Real.sqrt N * (Real.log N)^2 +
+    _ ≤ 2 * Real.sqrt N * Real.log N +
         2 * (C * Real.sqrt N * Real.log (|2 * Real.pi * ξ| + 10) + 1) :=
-      add_le_add (norm_prime_sub_vonMangoldt_le N hNp w hw) (hB N hN ξ)
-    _ ≤ (Real.log 2)⁻¹ * Real.sqrt N * L^2 +
-        2 * (C * Real.sqrt N * (K * L^2) + Real.sqrt N * L^2) := by
+      add_le_add (norm_prime_sub_vonMangoldt_le_log N hNp w hw) (hB N hN ξ)
+    _ ≤ 2 * Real.sqrt N * L +
+        2 * (C * Real.sqrt N * (K * L) + Real.sqrt N * L) := by
       apply add_le_add
       · exact mul_le_mul_of_nonneg_left
-          (pow_le_pow_left₀ (Real.log_natCast_nonneg _) hlogN 2) (by positivity)
+          hlogN (by positivity)
       · apply mul_le_mul_of_nonneg_left _ (by norm_num)
         refine add_le_add (mul_le_mul_of_nonneg_left
-          (hfreq.trans (mul_le_mul_of_nonneg_left hLs hK.le)) (by positivity)) hbudget
+          hfreq (by positivity)) hbudget
     _ = _ := by ring
+
+theorem smallPrimeFourierBound_of_rh (rh : RiemannHypothesis)
+    (A : ℝ → ℝ) (hA : ContDiff ℝ ∞ A)
+    (hs : Function.support A ⊆ Set.Ioo (3 / 5 : ℝ) (7 / 10))
+    (h₀ : ∀ x, 0 ≤ A x) (h₁ : ∀ x, A x ≤ 1) :
+    ∃ C : ℝ, 0 < C ∧ ∀ᶠ N : ℕ in atTop, ∀ ξ : ℝ,
+      ‖(∑ p ∈ N.primesLE, ((Real.log p * A ((p : ℝ) / N) : ℝ) : ℂ) *
+          (Real.fourierChar (-(Real.log ((p : ℝ) / N) * ξ)) : ℂ)) -
+        𝓕 (fun v ↦ (↑((N : ℝ) * Real.exp v * A (Real.exp v)) : ℂ)) ξ‖ ≤
+        C * Real.sqrt N * (Real.log (2 * N + |ξ|))^2 := by
+  obtain ⟨C, hC, hb⟩ := halfPrimeFourierBound_of_rh rh A hA
+    (hs.trans (Set.Ioo_subset_Ioo (by norm_num) (by norm_num))) h₀ h₁
+  refine ⟨C, hC, ?_⟩
+  filter_upwards [hb, eventually_ge_atTop (4 : ℕ)] with N hN hN' ξ
+  have hL : 1 ≤ Real.log (2 * (N : ℝ) + |ξ|) := by
+    rw [Real.le_log_iff_exp_le (by positivity)]
+    linarith [Real.exp_one_lt_three, abs_nonneg ξ, show (4 : ℝ) ≤ N by exact_mod_cast hN']
+  exact (hN ξ).trans (mul_le_mul_of_nonneg_left (by nlinarith) (by positivity))
 
 end LegendreConjecture.Erdos385

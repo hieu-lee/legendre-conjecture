@@ -1,6 +1,7 @@
 module
 
 public import LegendreConjecture.Erdos385
+public import LegendreConjecture.Erdos385ProductProfile
 public import Mathlib.Analysis.Calculus.BumpFunction.InnerProduct
 public import Mathlib.Analysis.Fourier.Convolution
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
@@ -45,6 +46,26 @@ def largePrimeCutoff : ContDiffBump (12 / 5 : ℝ) :=
 def logWindowCutoff : ContDiffBump (1 / 200 : ℝ) :=
   ⟨1 / 1000, 1 / 200, by norm_num, by norm_num⟩
 
+/-- The reference profile used in the explicit grid bounds. -/
+def gridProfile : ProductProfile where
+  center := 13 / 20
+  small := smallPrimeCutoff
+  small_support := by
+    intro x hx
+    rw [smallPrimeCutoff.support_eq, Metric.mem_ball, Real.dist_eq, abs_lt] at hx
+    change -(1 / 20) < x - 13 / 20 ∧ x - 13 / 20 < 1 / 20 at hx
+    constructor <;> linarith
+  large := largePrimeCutoff
+  large_nonneg := largePrimeCutoff.nonneg
+  large_le := largePrimeCutoff.le_one
+  position := 1 / 200
+  window := logWindowCutoff
+  window_support := by
+    intro x hx
+    rw [logWindowCutoff.support_eq, Metric.mem_ball, Real.dist_eq, abs_lt] at hx
+    change -(1 / 200) < x - 1 / 200 ∧ x - 1 / 200 < 1 / 200 at hx
+    constructor <;> linarith
+
 private theorem mem_bump_ball {c x : ℝ} {f : ContDiffBump c} (hx : f x ≠ 0) :
     |x - c| < f.rOut := by
   have hm : x ∈ Function.support f := hx
@@ -54,22 +75,9 @@ private theorem bump_one_of_abs_le {c x : ℝ} (f : ContDiffBump c)
     (hx : |x - c| ≤ f.rIn) : f x = 1 :=
   f.one_of_mem_closedBall (by simpa [Metric.mem_closedBall, Real.dist_eq] using hx)
 
-/-- The log-weighted prime-product convolution with the rescaled window. -/
-def smoothedPrimeProducts (N : ℕ) (u : ℝ) : ℝ :=
-  ∑ p ∈ N.primesLE, ∑ q ∈ (4 * N).primesLE,
-    (Real.log p * smallPrimeCutoff ((p : ℝ) / N)) *
-      (Real.log q * largePrimeCutoff ((q : ℝ) / N)) *
-      logWindowCutoff ((N : ℝ) * (u - Real.log ((p : ℝ) / N) - Real.log ((q : ℝ) / N)))
-
-/-- The convolution with the first prime measure replaced by `N exp(v) A(exp(v)) dv`.
-The integration variable here is `r = N (u - log(q/N) - v)`. -/
-def smoothedPrimeMain (N : ℕ) (u : ℝ) : ℝ :=
-  ∑ q ∈ (4 * N).primesLE,
-    (Real.log q * largePrimeCutoff ((q : ℝ) / N)) *
-      ∫ r in Icc (0 : ℝ) (1 / 100),
-        Real.exp (u - Real.log ((q : ℝ) / N) - r / N) *
-          smallPrimeCutoff (Real.exp (u - Real.log ((q : ℝ) / N) - r / N)) *
-          logWindowCutoff r
+abbrev primeProductTerm := gridProfile.primeProductTerm
+abbrev smoothedPrimeProducts := gridProfile.smoothedPrimeProducts
+abbrev smoothedPrimeMain := gridProfile.smoothedPrimeMain
 
 /-- A fixed-length log interval terminating at the endpoint. -/
 def exceptionLogInterval (X n : ℕ) : Set ℝ :=
@@ -88,27 +96,42 @@ private theorem endpoint_bounds {X n : ℕ} (hN : 3 ≤ X.sqrt) (hn : n ∈ Fins
     (show 0 ≤ (X.sqrt : ℝ) + 1 by positivity)
   exact ⟨by linarith, by nlinarith, hn₁, by nlinarith⟩
 
-/-- The smoothed sum is identically zero on each exceptional endpoint's log interval,
-uniformly over margins up to a quarter of `X.sqrt`. -/
-theorem smoothedPrimeProducts_eq_zero_of_exception {X n h : ℕ} (hN : 3 ≤ X.sqrt)
-    (hh : 4 * h ≤ X.sqrt) (hn : n ∈ dyadicExceptions X h)
-    {u : ℝ} (hu : u ∈ exceptionLogInterval X n) :
-    smoothedPrimeProducts X.sqrt u = 0 := by
-  obtain ⟨hnI, hnF⟩ := Finset.mem_filter.mp hn
+/-- Each smaller prime is counted at most once. At distance less than
+`X.sqrt / 20` the larger prime can only be the integer quotient. -/
+def nearPrimes (X n : ℕ) : Finset ℕ :=
+  X.sqrt.primesLE.filter fun p =>
+    (n / p).Prime ∧ p ≤ n / p ∧ 3 * X.sqrt < 5 * p ∧ 10 * p < 7 * X.sqrt ∧
+    p * (n / p) < n ∧ 20 * n < 20 * (p * (n / p)) + X.sqrt
+
+theorem mem_nearPrimes {X n p : ℕ} :
+    p ∈ nearPrimes X n ↔ p.Prime ∧ (n / p).Prime ∧ p ≤ n / p ∧
+      3 * X.sqrt < 5 * p ∧ 10 * p < 7 * X.sqrt ∧ p * (n / p) < n ∧
+      20 * n < 20 * (p * (n / p)) + X.sqrt := by
+  rw [nearPrimes, Finset.mem_filter, Nat.mem_primesLE]
+  exact ⟨fun h => ⟨h.1.2, h.2⟩, fun h => ⟨⟨by omega, h.1⟩, h.2⟩⟩
+
+private theorem nearPrimes_empty_of_exception {X n h : ℕ} (hh : 4 * h ≤ X.sqrt)
+    (hn : n ∈ dyadicExceptions X h) : nearPrimes X n = ∅ := by
+  apply Finset.eq_empty_iff_forall_notMem.mpr
+  intro p hp
+  obtain ⟨hp, hq, hpq, hlo, _, hm, hu⟩ := mem_nearPrimes.mp hp
+  exact (not_lt_of_ge (Finset.mem_filter.mp hn).2)
+    (gain_of_semiprime hp hq hpq hm (by omega))
+
+theorem primeProductTerm_support {X n p q : ℕ} (hN : 3 ≤ X.sqrt)
+    (hnI : n ∈ Finset.Icc X (2 * X)) {u : ℝ} (hu : u ∈ exceptionLogInterval X n)
+    (hp : p ∈ X.sqrt.primesLE) (hq : q ∈ (4 * X.sqrt).primesLE)
+    (hne : primeProductTerm X.sqrt u p q ≠ 0) :
+    p ∈ nearPrimes X n ∧ n / p = q := by
+  unfold primeProductTerm ProductProfile.primeProductTerm at hne
+  dsimp only [gridProfile] at hne
   obtain ⟨hNpos, hXpos, hXn, hnupper⟩ := endpoint_bounds hN hnI
   let N : ℝ := X.sqrt
   change 0 < N at hNpos
   change (n : ℝ) ≤ 4 * N ^ 2 at hnupper
-  have hhn : 4 * (h : ℝ) ≤ N := by dsimp [N]; exact_mod_cast hh
   have hnpos : 0 < (n : ℝ) := hXpos.trans_le hXn
   have hu' : Real.log ((n : ℝ) / (X.sqrt : ℝ)^2) - 1 / (400 * N) < u ∧
       u ≤ Real.log ((n : ℝ) / (X.sqrt : ℝ)^2) := hu
-  unfold smoothedPrimeProducts
-  apply Finset.sum_eq_zero
-  intro p hp
-  apply Finset.sum_eq_zero
-  intro q hq
-  by_contra hne
   obtain ⟨_, hpP⟩ := Nat.mem_primesLE.mp hp
   obtain ⟨_, hqP⟩ := Nat.mem_primesLE.mp hq
   have hp0 : 0 < (p : ℝ) := by exact_mod_cast hpP.pos
@@ -180,9 +203,39 @@ theorem smoothedPrimeProducts_eq_zero_of_exception {X n h : ℕ} (hN : 3 ≤ X.s
     rw [hteq] at ht
     nlinarith
   have hm_nat : p * q < n := by exact_mod_cast hm_lt
-  have hr_nat : n + h < p * q + p := by
-    exact_mod_cast (show (n : ℝ) + h < (p : ℝ) * q + p by linarith)
-  exact (not_lt_of_ge hnF) (gain_of_semiprime hpP hqP hpq hm_nat hr_nat)
+  dsimp only [N] at hpl hpu hdiff
+  have hlo : 3 * X.sqrt < 5 * p := by
+    exact_mod_cast (show 3 * (X.sqrt : ℝ) < 5 * (p : ℝ) by linarith)
+  have hupp : 10 * p < 7 * X.sqrt := by
+    exact_mod_cast (show 10 * (p : ℝ) < 7 * (X.sqrt : ℝ) by linarith)
+  have hd : 20 * n < 20 * (p * q) + X.sqrt := by
+    exact_mod_cast (show 20 * (n : ℝ) < 20 * ((p : ℝ) * q) + (X.sqrt : ℝ) by linarith)
+  have he : n / p = q := Nat.div_eq_of_lt_le (by rw [mul_comm]; omega)
+    (by rw [Nat.add_mul, one_mul, mul_comm q p]; omega)
+  rw [mem_nearPrimes, he]
+  exact ⟨⟨hpP, hqP, hpq, hlo, hupp, hm_nat, hd⟩, rfl⟩
+
+/-- The full weight on the interval is bounded by the number of distinct
+small primes, with only the two logarithmic weights as overhead. -/
+theorem smoothedPrimeProducts_le_count {X n : ℕ} (hN : 3 ≤ X.sqrt)
+    (hnI : n ∈ Finset.Icc X (2 * X)) {u : ℝ} (hu : u ∈ exceptionLogInterval X n) :
+    smoothedPrimeProducts X.sqrt u ≤
+      ((nearPrimes X n).card : ℝ) * (Real.log (4 * (X.sqrt : ℝ)))^2 := by
+  exact gridProfile.products_le_count (n := n) (N := X.sqrt) (u := u) (nearPrimes X n)
+    (fun _ hp _ hq => primeProductTerm_support hN hnI hu hp hq)
+
+/-- The smoothed sum is identically zero on each exceptional endpoint's log interval,
+uniformly over margins up to a quarter of `X.sqrt`. -/
+theorem smoothedPrimeProducts_eq_zero_of_exception {X n h : ℕ} (hN : 3 ≤ X.sqrt)
+    (hh : 4 * h ≤ X.sqrt) (hn : n ∈ dyadicExceptions X h)
+    {u : ℝ} (hu : u ∈ exceptionLogInterval X n) :
+    smoothedPrimeProducts X.sqrt u = 0 := by
+  change (∑ p ∈ X.sqrt.primesLE, ∑ q ∈ (4 * X.sqrt).primesLE,
+    primeProductTerm X.sqrt u p q) = 0
+  refine Finset.sum_eq_zero fun p hp => Finset.sum_eq_zero fun q hq => ?_
+  by_contra hne
+  have hm := (primeProductTerm_support hN (Finset.mem_filter.mp hn).1 hu hp hq hne).1
+  simp [nearPrimes_empty_of_exception hh hn] at hm
 
 /-- The spacing requirement in natural coordinates makes the log intervals disjoint. -/
 theorem disjoint_exceptionLogInterval {X m n : ℕ} (hN : 3 ≤ X.sqrt)
@@ -227,7 +280,7 @@ theorem volume_exceptionLogInterval {X n : ℕ} :
   congr 1
   ring
 
-private theorem exp_mem_main_range {X n : ℕ} (hN : 100 ≤ X.sqrt)
+theorem exp_mem_main_range {X n : ℕ} (hN : 100 ≤ X.sqrt)
     (hn : n ∈ Finset.Icc X (2 * X)) {u : ℝ} (hu : u ∈ exceptionLogInterval X n) :
     Real.exp u ∈ Icc (99 / 100 : ℝ) (21 / 10) := by
   obtain ⟨hNpos, hXpos, hXn, _⟩ := endpoint_bounds (by omega : 3 ≤ X.sqrt) hn
@@ -355,7 +408,8 @@ theorem eventually_smoothedPrimeMain_lower : ∀ᶠ N : ℕ in atTop, ∀ u : �
   have hmass : ∑ q ∈ P, Real.log (q : ℝ) = Chebyshev.theta b - Chebyshev.theta a := by
     rw [Chebyshev.theta_eq_sum_primesLE, Chebyshev.theta_eq_sum_primesLE]
     exact Finset.sum_sdiff_eq_sub (Nat.primesLE_mono (Nat.floor_mono hab))
-  unfold smoothedPrimeMain
+  unfold smoothedPrimeMain ProductProfile.smoothedPrimeMain
+  dsimp only [gridProfile]
   calc
     (N : ℝ) / 30000 ≤ ∑ q ∈ P, Real.log (q : ℝ) * (1 / 1000) := by
       rw [← Finset.sum_mul, hmass]
@@ -405,19 +459,36 @@ def ClusterBudget : Prop :=
       (∀ m ∈ S, ∀ n ∈ S, m < n → m + (X.sqrt / 100 + 1) ≤ n) →
       (S.card : ℝ) ≤ C * (1 + Real.log X)^5
 
-/-- The global square integral of the difference of the two smoothed convolutions. -/
-def primeProductEnergy (N : ℕ) : ℝ≥0∞ :=
-  ∫⁻ u : ℝ, ENNReal.ofReal ((smoothedPrimeProducts N u - smoothedPrimeMain N u)^2)
+abbrev primeProductEnergy := gridProfile.primeProductEnergy
+abbrev PrimeProductEnergyBound := gridProfile.PrimeProductEnergyBound 5
 
-/-- The analytic estimate (2) of the localization argument. -/
-def PrimeProductEnergyBound : Prop :=
-  ∃ K : ℝ, 0 < K ∧ ∀ᶠ N : ℕ in atTop,
-    primeProductEnergy N ≤ ENNReal.ofReal (K * N * (1 + Real.log N)^5)
-
-private theorem tendsto_nat_sqrt_atTop : Tendsto Nat.sqrt atTop atTop := by
+theorem tendsto_nat_sqrt_atTop : Tendsto Nat.sqrt atTop atTop := by
   refine tendsto_atTop.mpr (fun b ↦ ?_)
   filter_upwards [eventually_ge_atTop (b^2)] with X hX
   exact Nat.le_sqrt'.mpr hX
+
+private theorem productDeficit_energy {X n : ℕ} (hN : 100 ≤ X.sqrt) {d : ℝ} (hd : 0 < d)
+    (hgap : ∀ u ∈ exceptionLogInterval X n,
+      (X.sqrt : ℝ) / d ≤ smoothedPrimeMain X.sqrt u - smoothedPrimeProducts X.sqrt u) :
+    ENNReal.ofReal ((X.sqrt : ℝ) / (400 * d^2)) ≤
+      ∫⁻ u in exceptionLogInterval X n,
+        ENNReal.ofReal ((smoothedPrimeProducts X.sqrt u - smoothedPrimeMain X.sqrt u)^2) := by
+  let N : ℝ := X.sqrt
+  have hNp : 0 < N := by dsimp [N]; exact_mod_cast (show 0 < X.sqrt by omega)
+  calc
+    ENNReal.ofReal (N / (400 * d^2)) =
+        ∫⁻ _u in exceptionLogInterval X n, ENNReal.ofReal ((N / d)^2) := by
+      rw [lintegral_const, Measure.restrict_apply_univ, volume_exceptionLogInterval]
+      change _ = ENNReal.ofReal ((N / d)^2) * ENNReal.ofReal (1 / (400 * N))
+      rw [← ENNReal.ofReal_mul (by positivity)]
+      congr 1
+      field_simp
+    _ ≤ _ := by
+      apply lintegral_mono_ae
+      rw [ae_restrict_iff' (by exact measurableSet_Ioc)]
+      filter_upwards with u hu
+      rw [sub_sq_comm]
+      exact ENNReal.ofReal_le_ofReal (pow_le_pow_left₀ (by positivity) (hgap u hu) 2)
 
 /-- One exceptional endpoint consumes at least a fixed positive multiple of `X.sqrt`
 of the global square-integral budget. -/
@@ -428,492 +499,125 @@ theorem exceptionLogInterval_energy {X n h : ℕ} (hN : 100 ≤ X.sqrt)
     ENNReal.ofReal ((X.sqrt : ℝ) / (400 * 30000^2)) ≤
       ∫⁻ u in exceptionLogInterval X n,
         ENNReal.ofReal ((smoothedPrimeProducts X.sqrt u - smoothedPrimeMain X.sqrt u)^2) := by
-  let N : ℝ := X.sqrt
-  have hNp : 0 < N := by dsimp [N]; exact_mod_cast (show 0 < X.sqrt by omega)
-  have hnI := (Finset.mem_filter.mp hn).1
-  calc
-    ENNReal.ofReal (N / (400 * 30000^2)) =
-        ∫⁻ _u in exceptionLogInterval X n, ENNReal.ofReal ((N / 30000)^2) := by
-      rw [lintegral_const, Measure.restrict_apply_univ, volume_exceptionLogInterval]
-      change _ = ENNReal.ofReal ((N / 30000)^2) * ENNReal.ofReal (1 / (400 * N))
-      rw [← ENNReal.ofReal_mul (by positivity)]
-      congr 1
-      field_simp
-    _ ≤ _ := by
-      apply lintegral_mono_ae
-      rw [ae_restrict_iff' (by exact measurableSet_Ioc)]
-      filter_upwards with u hu
-      rw [smoothedPrimeProducts_eq_zero_of_exception (by omega) hh hn hu, zero_sub, neg_sq]
-      exact ENNReal.ofReal_le_ofReal (pow_le_pow_left₀ (by positivity)
-        (hmain u (exp_mem_main_range hN hnI hu)) 2)
+  apply productDeficit_energy hN (by norm_num : (0 : ℝ) < 30000)
+  intro u hu
+  rw [smoothedPrimeProducts_eq_zero_of_exception (by omega) hh hn hu, sub_zero]
+  exact hmain u (exp_mem_main_range hN (Finset.mem_filter.mp hn).1 hu)
 
-/-- The square-integral bound controls any separated set of exceptions, uniformly
-throughout the allowed range of margins. -/
-theorem clusterBudget_of_primeProductEnergy (henergy : PrimeProductEnergyBound) :
-    ClusterBudget := by
+/-- Fewer than the required number of distinct smaller primes, with an
+explicit threshold that avoids division by logarithms. -/
+def thinAnchor (X n : ℕ) : Prop :=
+  ((nearPrimes X n).card : ℝ) * (Real.log (4 * (X.sqrt : ℝ)))^2 ≤ (X.sqrt : ℝ) / 60000
+
+theorem thinAnchor_of_empty {X n : ℕ} (h : nearPrimes X n = ∅) : thinAnchor X n := by
+  rw [thinAnchor, h, Finset.card_empty, Nat.cast_zero, zero_mul]
+  positivity
+
+theorem thinAnchor_energy {X n : ℕ} (hN : 100 ≤ X.sqrt)
+    (hnI : n ∈ Finset.Icc X (2 * X)) (ht : thinAnchor X n)
+    (hmain : ∀ u : ℝ, Real.exp u ∈ Icc (99 / 100 : ℝ) (21 / 10) →
+      (X.sqrt : ℝ) / 30000 ≤ smoothedPrimeMain X.sqrt u) :
+    ENNReal.ofReal ((X.sqrt : ℝ) / (400 * 60000^2)) ≤
+      ∫⁻ u in exceptionLogInterval X n,
+        ENNReal.ofReal ((smoothedPrimeProducts X.sqrt u - smoothedPrimeMain X.sqrt u)^2) := by
+  apply productDeficit_energy hN (by norm_num : (0 : ℝ) < 60000)
+  intro u hu
+  have hle := (smoothedPrimeProducts_le_count (by omega) hnI hu).trans ht
+  linarith only [hle, hmain u (exp_mem_main_range hN hnI hu)]
+
+/-- A count uniform over all separated families of bad anchors. -/
+def SeparatedBudget (m : ℕ) (bad : ℕ → ℕ → Prop) : Prop :=
+  ∃ C : ℝ, 0 < C ∧ ∀ᶠ X : ℕ in atTop, ∀ S : Finset ℕ, S ⊆ Finset.Icc X (2 * X) →
+    (∀ n ∈ S, bad X n) →
+    (∀ m ∈ S, ∀ n ∈ S, m < n → m + (X.sqrt / 100 + 1) ≤ n) →
+    (S.card : ℝ) ≤ C * (1 + Real.log X)^m
+
+theorem separatedBudget_of_energy {m : ℕ} {bad : ℕ → ℕ → Prop} {φ : ProductProfile}
+    (henergy : φ.PrimeProductEnergyBound m) {D : ℝ} (hD : 0 < D)
+    (hloc : ∀ᶠ X : ℕ in atTop, ∀ n ∈ Finset.Icc X (2 * X), bad X n →
+      ENNReal.ofReal ((X.sqrt : ℝ) / D) ≤ ∫⁻ u in exceptionLogInterval X n,
+        ENNReal.ofReal ((φ.smoothedPrimeProducts X.sqrt u - φ.smoothedPrimeMain X.sqrt u) ^ 2)) :
+    SeparatedBudget m bad := by
   obtain ⟨K, hK, henergy⟩ := henergy
-  let D : ℝ := 400 * 30000^2
-  have hD : 0 < D := by norm_num [D]
   refine ⟨K * D, mul_pos hK hD, ?_⟩
   filter_upwards [tendsto_nat_sqrt_atTop.eventually henergy,
-    tendsto_nat_sqrt_atTop.eventually eventually_smoothedPrimeMain_lower,
+    hloc,
     eventually_ge_atTop (100^2 : ℕ)] with X hE hM hX
-  intro h hh S hS hgap
+  intro S hI hS hgap
   let N : ℝ := X.sqrt
   have hN : 100 ≤ X.sqrt := Nat.le_sqrt'.mpr hX
   have hNp : 0 < N := by dsimp [N]; exact_mod_cast (show 0 < X.sqrt by omega)
-  have hI {n : ℕ} (hn : n ∈ S) : n ∈ Finset.Icc X (2 * X) :=
-    (Finset.mem_filter.mp (hS hn)).1
   have hdisj : (↑S : Set ℕ).PairwiseDisjoint (exceptionLogInterval X) := by
     intro m hm n hn hmn
     rcases lt_or_gt_of_ne hmn with hlt | hlt
     · exact disjoint_exceptionLogInterval (by omega) (hI hm) (hI hn) (hgap m hm n hn hlt)
     · exact (disjoint_exceptionLogInterval (by omega) (hI hn) (hI hm) (hgap n hn m hm hlt)).symm
-  have hsum : ENNReal.ofReal ((S.card : ℝ) * (N / D)) ≤ primeProductEnergy X.sqrt := by
+  have hsum : ENNReal.ofReal ((S.card : ℝ) * (N / D)) ≤ φ.primeProductEnergy X.sqrt := by
     calc
       ENNReal.ofReal ((S.card : ℝ) * (N / D)) = ∑ _n ∈ S, ENNReal.ofReal (N / D) := by
         rw [← ENNReal.ofReal_sum_of_nonneg (fun _ _ ↦ by positivity)]
         simp
       _ ≤ ∑ n ∈ S, ∫⁻ u in exceptionLogInterval X n,
-          ENNReal.ofReal ((smoothedPrimeProducts X.sqrt u - smoothedPrimeMain X.sqrt u)^2) :=
-        Finset.sum_le_sum fun _ hn ↦ exceptionLogInterval_energy hN hh (hS hn) hM
-      _ ≤ primeProductEnergy X.sqrt := by
+          ENNReal.ofReal ((φ.smoothedPrimeProducts X.sqrt u - φ.smoothedPrimeMain X.sqrt u)^2) :=
+        Finset.sum_le_sum fun _ hn ↦ hM _ (hI hn) (hS _ hn)
+      _ ≤ φ.primeProductEnergy X.sqrt := by
         rw [← lintegral_biUnion_finset hdisj (fun _ _ ↦ measurableSet_Ioc)]
         exact lintegral_mono' Measure.restrict_le_self le_rfl
   have hlogN : 0 ≤ Real.log N := Real.log_nonneg (by
     dsimp [N]; exact_mod_cast (show 1 ≤ X.sqrt by omega))
-  have hbound : (S.card : ℝ) * (N / D) ≤ K * N * (1 + Real.log N)^5 :=
+  have hbound : (S.card : ℝ) * (N / D) ≤ K * N * (1 + Real.log N)^m :=
     (ENNReal.ofReal_le_ofReal_iff (by positivity)).mp (hsum.trans hE)
-  have hcard : (S.card : ℝ) ≤ K * D * (1 + Real.log N)^5 := by
+  have hcard : (S.card : ℝ) ≤ K * D * (1 + Real.log N)^m := by
     apply (le_of_mul_le_mul_right ?_ hNp)
     have h := (div_le_iff₀ hD).mp (show (S.card : ℝ) * N / D ≤
-      K * N * (1 + Real.log N)^5 by rw [mul_div_assoc]; exact hbound)
-    linarith only [h, show K * N * (1 + Real.log N)^5 * D =
-      K * D * (1 + Real.log N)^5 * N by ring]
+      K * N * (1 + Real.log N)^m by rw [mul_div_assoc]; exact hbound)
+    linarith only [h, show K * N * (1 + Real.log N)^m * D =
+      K * D * (1 + Real.log N)^m * N by ring]
   have hlog : Real.log N ≤ Real.log X :=
     Real.log_le_log hNp (by dsimp [N]; exact_mod_cast Nat.sqrt_le_self X)
   exact hcard.trans (mul_le_mul_of_nonneg_left
-    (pow_le_pow_left₀ (by positivity) (by linarith : 1 + Real.log N ≤ 1 + Real.log X) 5)
+    (pow_le_pow_left₀ (by positivity) (by linarith : 1 + Real.log N ≤ 1 + Real.log X) m)
     (by positivity))
 
-/-- Fourier transform of a finite log-weighted prime measure, in Mathlib's
-`exp(-2π i ξ v)` convention. -/
-def primeLogFourier (P : Finset ℕ) (weight : ℝ → ℝ) (N : ℕ) (ξ : ℝ) : ℂ :=
-  ∑ p ∈ P, ((Real.log p * weight ((p : ℝ) / N) : ℝ) : ℂ) *
-    (Real.fourierChar (-(Real.log ((p : ℝ) / N) * ξ)) : ℂ)
+abbrev ThinAnchorBudget := SeparatedBudget 3 thinAnchor
 
-/-- Density replacing the smaller-prime measure in the pole term. -/
-def smallPrimeDensity (N : ℕ) (v : ℝ) : ℂ :=
-  ↑((N : ℝ) * Real.exp v * smallPrimeCutoff (Real.exp v))
+theorem thinAnchorBudget_of_primeProductEnergy {m : ℕ}
+    (henergy : gridProfile.PrimeProductEnergyBound m) : SeparatedBudget m thinAnchor := by
+  apply separatedBudget_of_energy (φ := gridProfile) henergy
+    (by norm_num : (0 : ℝ) < 400 * 60000^2)
+  filter_upwards [tendsto_nat_sqrt_atTop.eventually eventually_smoothedPrimeMain_lower,
+    eventually_ge_atTop (100^2 : ℕ)] with X hM hX n hn ht
+  exact thinAnchor_energy (Nat.le_sqrt'.mpr hX) hn ht hM
 
-/-- The Fourier error of the smaller-prime factor. -/
-def smallPrimeFourierError (N : ℕ) (ξ : ℝ) : ℂ :=
-  primeLogFourier N.primesLE smallPrimeCutoff N ξ - 𝓕 (smallPrimeDensity N) ξ
+/-- The square-integral bound controls any separated set of exceptions, uniformly
+throughout the allowed range of margins. -/
+theorem clusterBudget_of_primeProductEnergy (henergy : PrimeProductEnergyBound) :
+    ClusterBudget := by
+  obtain ⟨C, hC, h⟩ := thinAnchorBudget_of_primeProductEnergy henergy
+  refine ⟨C, hC, ?_⟩
+  filter_upwards [h] with X hX h hh S hS hgap
+  exact hX S (fun _ hn => (Finset.mem_filter.mp (hS hn)).1)
+    (fun _ hn => thinAnchor_of_empty (nearPrimes_empty_of_exception hh (hS hn))) hgap
 
-/-- The Fourier transform of the larger-prime factor. -/
-def largePrimeFourier (N : ℕ) (ξ : ℝ) : ℂ :=
-  primeLogFourier (4 * N).primesLE largePrimeCutoff N ξ
-
-/-- The smaller-prime estimate obtained from the positive-axis explicit formula
-under RH. See `smallPrimeFourierBound_of_rh` for the general smooth-cutoff theorem. -/
-def SmallPrimeFourierBound : Prop :=
-  ∃ C : ℝ, 0 < C ∧ ∀ᶠ N : ℕ in atTop, ∀ ξ : ℝ,
-    ‖smallPrimeFourierError N ξ‖ ≤ C * Real.sqrt N * (Real.log (2 * N + |ξ|))^2
-
-/-- The Dirichlet-polynomial mean value theorem for the larger factor, with
-the coefficient square sum bounded using Chebyshev’s upper bound for `θ`. -/
-def LargePrimeMeanValueBound : Prop :=
-  ∃ C : ℝ, 0 < C ∧ ∀ᶠ N : ℕ in atTop, ∀ T : ℝ, (N : ℝ) ≤ T →
-    (∫⁻ ξ in Icc (-T) T, ENNReal.ofReal (‖largePrimeFourier N ξ‖^2)) ≤
-      ENNReal.ofReal (C * T * N * (1 + Real.log N))
-
-/-- A Dirichlet-polynomial mean-value input for frequencies `log(q/N)` with
-`q ≤ 4N`. For `T ≥ N`, the classical mean-value theorem bounds the integral
-by a constant times `T` times the coefficient square sum. -/
-def LogDirichletMeanValue : Prop :=
-  ∃ C : ℝ, 0 < C ∧ ∀ (N : ℕ), 0 < N → ∀ T : ℝ, (N : ℝ) ≤ T → ∀ a : ℕ → ℂ,
-    (∫⁻ ξ in Icc (-T) T, ENNReal.ofReal
-      (‖∑ q ∈ (4 * N).primesLE, a q *
-        (Real.fourierChar (-(Real.log ((q : ℝ) / N) * ξ)) : ℂ)‖^2)) ≤
-      ENNReal.ofReal (C * T * ∑ q ∈ (4 * N).primesLE, ‖a q‖^2)
-
-private theorem largePrime_coefficientSquares {N : ℕ} (hN : 0 < N) :
-    (∑ q ∈ (4 * N).primesLE, ‖((Real.log q * largePrimeCutoff ((q : ℝ) / N) : ℝ) : ℂ)‖^2) ≤
-      (4 * Real.log 4 * (1 + Real.log 4)) * N * (1 + Real.log N) := by
-  have hNp : 0 < (N : ℝ) := by exact_mod_cast hN
-  have hN₁ : 1 ≤ (N : ℝ) := by exact_mod_cast (show 1 ≤ N by omega)
-  have hlogN : 0 ≤ Real.log (N : ℝ) := Real.log_nonneg hN₁
-  have hl4 : 0 ≤ Real.log (4 : ℝ) := Real.log_nonneg (by norm_num)
-  have htheta := Chebyshev.theta_le_log4_mul_x (x := ((4 * N : ℕ) : ℝ)) (by positivity)
-  rw [Chebyshev.theta_eq_sum_primesLE_log] at htheta
-  push_cast at htheta
-  have hln : Real.log (4 * (N : ℝ)) ≤ (1 + Real.log 4) * (1 + Real.log N) := by
-    rw [Real.log_mul (by norm_num) hNp.ne']
-    nlinarith [mul_nonneg hl4 hlogN]
-  let D := (1 + Real.log 4) * (1 + Real.log (N : ℝ))
-  have hD : 0 ≤ D := by dsimp [D]; positivity
-  calc
-    _ ≤ ∑ q ∈ (4 * N).primesLE, Real.log (q : ℝ) * D := by
-      apply Finset.sum_le_sum
-      intro q hq
-      obtain ⟨hq, hp⟩ := Nat.mem_primesLE.mp hq
-      have hp0 : 0 < (q : ℝ) := by exact_mod_cast hp.pos
-      have hlog0 : 0 ≤ Real.log (q : ℝ) := Real.log_nonneg (by exact_mod_cast hp.one_lt.le)
-      have hlogD : Real.log (q : ℝ) ≤ D :=
-        (Real.log_le_log hp0 (by exact_mod_cast hq)).trans hln
-      have hnonneg : 0 ≤ Real.log (q : ℝ) * largePrimeCutoff ((q : ℝ) / N) :=
-        mul_nonneg hlog0 largePrimeCutoff.nonneg
-      rw [Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hnonneg]
-      have hcut : Real.log (q : ℝ) * largePrimeCutoff ((q : ℝ) / N) ≤ Real.log q :=
-        mul_le_of_le_one_right hlog0 largePrimeCutoff.le_one
-      exact (pow_le_pow_left₀ hnonneg hcut 2).trans
-        (by rw [pow_two]; exact mul_le_mul_of_nonneg_left hlogD hlog0)
-    _ = (∑ q ∈ (4 * N).primesLE, Real.log (q : ℝ)) * D := (Finset.sum_mul _ _ _).symm
-    _ ≤ _ := by
-      refine (mul_le_mul_of_nonneg_right htheta hD).trans_eq ?_
-      dsimp [D]
-      ring
+abbrev smallPrimeDensity := gridProfile.smallPrimeDensity
+abbrev smallPrimeFourierError := gridProfile.smallPrimeFourierError
+abbrev largePrimeFourier := gridProfile.largePrimeFourier
+abbrev SmallPrimeFourierBound := gridProfile.SmallPrimeFourierBound 2
+abbrev LargePrimeMeanValueBound := gridProfile.LargePrimeMeanValueBound
+abbrev windowFourier := gridProfile.windowFourier
+abbrev primeProductFourierEnergyDensity := gridProfile.primeProductFourierEnergyDensity
 
 theorem largePrimeMeanValueBound_of_dirichlet (hMV : LogDirichletMeanValue) :
-    LargePrimeMeanValueBound := by
-  obtain ⟨C, hC, hMV⟩ := hMV
-  have hl4 : 0 < Real.log (4 : ℝ) := Real.log_pos (by norm_num)
-  refine ⟨C * (4 * Real.log 4 * (1 + Real.log 4)), by positivity, ?_⟩
-  filter_upwards [eventually_gt_atTop (0 : ℕ)] with N hN
-  intro T hT
-  have hCT : 0 ≤ C * T := mul_nonneg hC.le ((Nat.cast_nonneg N).trans hT)
-  refine (hMV N hN T hT fun q ↦ ↑(Real.log q * largePrimeCutoff ((q : ℝ) / N))).trans
-    (ENNReal.ofReal_le_ofReal ?_)
-  calc
-    _ ≤ C * T * ((4 * Real.log 4 * (1 + Real.log 4)) * N * (1 + Real.log N)) :=
-      mul_le_mul_of_nonneg_left (largePrime_coefficientSquares hN) hCT
-    _ = _ := by ring
+    LargePrimeMeanValueBound :=
+  gridProfile.largePrimeMeanValueBound_of_dirichlet hMV
 
-/-- Fourier transform of the unscaled window. -/
-def windowFourier (ξ : ℝ) : ℂ :=
-  𝓕 (fun r : ℝ ↦ (logWindowCutoff r : ℂ)) ξ
-
-private theorem windowFourier_decay : ∃ C : ℝ, 0 < C ∧ ∀ ξ : ℝ,
-    ‖windowFourier ξ‖ ≤ C / (1 + |ξ|)^5 := by
-  let w : ℝ → ℂ := fun r ↦ (logWindowCutoff r : ℂ)
-  have hw : HasCompactSupport w := logWindowCutoff.hasCompactSupport.comp_left
-    Complex.ofReal_zero
-  have hw' : ContDiff ℝ ∞ w := Complex.ofRealCLM.contDiff.comp logWindowCutoff.contDiff
-  let F := 𝓕 (hw.toSchwartzMap hw')
-  let C : ℝ := 2^5 * (Finset.Iic (5, 0)).sup (fun m ↦
-    SchwartzMap.seminorm ℝ m.1 m.2) F
-  refine ⟨max 1 C, lt_of_lt_of_le zero_lt_one (le_max_left _ _), fun ξ ↦ ?_⟩
-  apply (le_div_iff₀ (by positivity)).mpr
-  have hh := SchwartzMap.one_add_le_sup_seminorm_apply (𝕜 := ℝ) (m := (5, 0))
-    (k := 5) (n := 0) le_rfl le_rfl F ξ
-  rw [mul_comm]
-  have hF : F ξ = windowFourier ξ := rfl
-  rw [norm_iteratedFDeriv_zero, Real.norm_eq_abs, hF] at hh
-  exact (show _ ≤ C from hh).trans (le_max_right _ _)
-
-private def frequencyBand (N : ℕ) (k : ℕ) : Set ℝ :=
-  {ξ : ℝ | (k : ℝ) ≤ |ξ| / N ∧ |ξ| / N < (k : ℝ) + 1}
-
-private theorem iUnion_frequencyBand (N : ℕ) : (⋃ k, frequencyBand N k) = univ := by
-  refine eq_univ_of_forall fun ξ ↦ ?_
-  exact mem_iUnion.mpr ⟨⌊|ξ| / (N : ℝ)⌋₊,
-    Nat.floor_le (by positivity), Nat.lt_floor_add_one _⟩
-
-/-- Squared Fourier density of the smoothed difference, including window rescaling. -/
-def primeProductFourierEnergyDensity (N : ℕ) (ξ : ℝ) : ℝ≥0∞ :=
-  ENNReal.ofReal (‖smallPrimeFourierError N ξ‖^2 * ‖windowFourier (ξ / N)‖^2 / (N : ℝ)^2) *
-    ENNReal.ofReal (‖largePrimeFourier N ξ‖^2)
-
-private theorem smallPrimeDensity_compact (N : ℕ) : HasCompactSupport (smallPrimeDensity N) := by
-  refine exists_compact_iff_hasCompactSupport.mp
-    ⟨Icc (Real.log (3 / 5)) (Real.log (7 / 10)), isCompact_Icc, fun v hv ↦ ?_⟩
-  have hz : smallPrimeCutoff (Real.exp v) = 0 := by
-    by_contra h
-    have hh := abs_lt.mp (mem_bump_ball h)
-    change -(1 / 20 : ℝ) < Real.exp v - 13 / 20 ∧
-      Real.exp v - 13 / 20 < 1 / 20 at hh
-    apply hv
-    constructor
-    · exact (Real.log_le_iff_le_exp (by norm_num)).mpr (by linarith [hh.1])
-    · exact (Real.le_log_iff_exp_le (by norm_num)).mpr (by linarith [hh.2])
-  simp [smallPrimeDensity, hz]
-
-private def densitySchwartz (N : ℕ) : 𝓢(ℝ, ℂ) :=
-  (smallPrimeDensity_compact N).toSchwartzMap (by
-    apply Complex.ofRealCLM.contDiff.comp
-    exact (contDiff_const.mul Real.contDiff_exp).mul
-      (smallPrimeCutoff.contDiff.comp Real.contDiff_exp))
-
-private def scaledWindowSchwartz (N : ℕ) (hN : 0 < N) : 𝓢(ℝ, ℂ) :=
-  let w : ℝ → ℂ := fun v ↦ ↑(logWindowCutoff ((N : ℝ) * v))
-  have hNp : 0 < (N : ℝ) := by exact_mod_cast hN
-  have hw : HasCompactSupport w :=
-    (logWindowCutoff.hasCompactSupport.comp_left Complex.ofReal_zero).comp_homeomorph
-      (Homeomorph.mulLeft₀ (N : ℝ) hNp.ne')
-  hw.toSchwartzMap (Complex.ofRealCLM.contDiff.comp (logWindowCutoff.contDiff.comp (by fun_prop)))
-
-private theorem fourier_scaledWindow {N : ℕ} (hN : 0 < N) (ξ : ℝ) :
-    𝓕 (scaledWindowSchwartz N hN) ξ = (((N : ℝ)⁻¹ : ℝ) : ℂ) * windowFourier (ξ / N) := by
-  have hNp : 0 < (N : ℝ) := by exact_mod_cast hN
-  let f : ℝ → ℂ := fun r ↦ Real.fourierChar (-(r * (ξ / N))) • (logWindowCutoff r : ℂ)
-  rw [SchwartzMap.fourier_coe, Real.fourier_real_eq, windowFourier, Real.fourier_real_eq]
-  change (∫ v : ℝ, Real.fourierChar (-(v * ξ)) • (logWindowCutoff ((N : ℝ) * v) : ℂ)) =
-    (((N : ℝ)⁻¹ : ℝ) : ℂ) * ∫ r : ℝ, f r
-  have heq (v : ℝ) : -((N : ℝ) * v * (ξ / N)) = -(v * ξ) := by
-    field_simp [hNp.ne']
-  simpa only [f, heq, abs_of_pos (inv_pos.mpr hNp), Complex.real_smul] using
-    (Measure.integral_comp_mul_left f (N : ℝ))
-
-private def shiftedPrimeSum (P : Finset ℕ) (weight : ℝ → ℝ) (N : ℕ)
-    (f : 𝓢(ℝ, ℂ)) : 𝓢(ℝ, ℂ) :=
-  ∑ p ∈ P, ((Real.log p * weight ((p : ℝ) / N) : ℝ) : ℂ) •
-    f.compSubConstCLM ℂ (Real.log ((p : ℝ) / N))
-
-private theorem shiftedPrimeSum_apply (P : Finset ℕ) (weight : ℝ → ℝ) (N : ℕ)
-    (f : 𝓢(ℝ, ℂ)) (x : ℝ) :
-    shiftedPrimeSum P weight N f x =
-      ∑ p ∈ P, ((Real.log p * weight ((p : ℝ) / N) : ℝ) : ℂ) *
-        f (x - Real.log ((p : ℝ) / N)) := by
-  simp [shiftedPrimeSum, _root_.sum_apply, _root_.smul_apply, smul_eq_mul]
-
-private theorem fourier_shifted (f : 𝓢(ℝ, ℂ)) (a ξ : ℝ) :
-    𝓕 (f.compSubConstCLM ℂ a) ξ = (Real.fourierChar (-(a * ξ)) : ℂ) * 𝓕 f ξ := by
-  have h := congrFun (VectorFourier.fourierIntegral_comp_add_right Real.fourierChar volume
-    (innerₗ ℝ) (f : ℝ → ℂ) (-a)) ξ
-  change 𝓕 (fun x : ℝ ↦ f (x + -a)) ξ =
-    Real.fourierChar (innerₗ ℝ (-a) ξ) • 𝓕 (f : ℝ → ℂ) ξ at h
-  have hp : innerₗ ℝ (-a) ξ = -(a * ξ) := by
-    rw [innerₗ_apply_apply, Real.inner_apply]
-    ring
-  rw [hp] at h
-  simp only [SchwartzMap.fourier_coe]
-  change 𝓕 (fun x : ℝ ↦ f (x - a)) ξ =
-    (Real.fourierChar (-(a * ξ)) : ℂ) * 𝓕 (f : ℝ → ℂ) ξ
-  simpa only [sub_eq_add_neg, Circle.smul_def, smul_eq_mul] using h
-
-private theorem fourier_shiftedPrimeSum (P : Finset ℕ) (weight : ℝ → ℝ) (N : ℕ)
-    (f : 𝓢(ℝ, ℂ)) (ξ : ℝ) :
-    𝓕 (shiftedPrimeSum P weight N f) ξ = primeLogFourier P weight N ξ * 𝓕 f ξ := by
-  simp [shiftedPrimeSum, FourierTransform.fourier_sum, _root_.sum_apply, primeLogFourier,
-    Finset.sum_mul, FourierTransform.fourier_smul, _root_.smul_apply, fourier_shifted,
-    smul_eq_mul, mul_assoc]
-
-private def densityConvolution (N : ℕ) (hN : 0 < N) : 𝓢(ℝ, ℂ) :=
-  SchwartzMap.convolution (ContinuousLinearMap.mul ℂ ℂ)
-    (scaledWindowSchwartz N hN) (densitySchwartz N)
-
-private theorem densityConvolution_apply {N : ℕ} (hN : 0 < N) (u : ℝ) :
-    densityConvolution N hN u = ↑(∫ r in Icc (0 : ℝ) (1 / 100),
-      Real.exp (u - r / N) * smallPrimeCutoff (Real.exp (u - r / N)) * logWindowCutoff r) := by
-  have hNp : 0 < (N : ℝ) := by exact_mod_cast hN
-  let f : ℝ → ℝ := fun r ↦ Real.exp (u - r / N) *
-    smallPrimeCutoff (Real.exp (u - r / N)) * logWindowCutoff r
-  have hset : (∫ r in Icc (0 : ℝ) (1 / 100), f r) = ∫ r, f r := by
-    refine setIntegral_eq_integral_of_forall_compl_eq_zero fun r hr ↦ ?_
-    have hz : logWindowCutoff r = 0 := by
-      by_contra hh
-      have h := abs_lt.mp (mem_bump_ball hh)
-      change -(1 / 200 : ℝ) < r - 1 / 200 ∧ r - 1 / 200 < 1 / 200 at h
-      exact hr ⟨by linarith [h.1], by linarith [h.2]⟩
-    simp [f, hz]
-  rw [densityConvolution, SchwartzMap.convolution_apply, MeasureTheory.convolution_def]
-  change (∫ v : ℝ, (logWindowCutoff ((N : ℝ) * v) : ℂ) * smallPrimeDensity N (u - v)) =
-    (↑(∫ r in Icc (0 : ℝ) (1 / 100), f r) : ℂ)
-  rw [hset]
-  have hc : (↑(∫ r : ℝ, f r) : ℂ) = ∫ r : ℝ, (f r : ℂ) := integral_ofReal.symm
-  rw [hc]
-  calc
-    _ = (N : ℂ) * (∫ v : ℝ, (f ((N : ℝ) * v) : ℂ)) := by
-      rw [← integral_const_mul]
-      apply integral_congr_ae
-      filter_upwards with v
-      have hv : (N : ℝ) * v / N = v := by field_simp
-      simp only [smallPrimeDensity, f, hv, Complex.ofReal_mul, Complex.ofReal_natCast]
-      ring
-    _ = _ := by
-      rw [Measure.integral_comp_mul_left (fun r ↦ (f r : ℂ)), abs_of_pos (inv_pos.mpr hNp),
-        Complex.real_smul, Complex.ofReal_inv, Complex.ofReal_natCast, ← mul_assoc,
-        mul_inv_cancel₀ (by exact_mod_cast hNp.ne' : (N : ℂ) ≠ 0), one_mul]
-
-private def productDeficitSchwartz (N : ℕ) (hN : 0 < N) : 𝓢(ℝ, ℂ) :=
-  shiftedPrimeSum (4 * N).primesLE largePrimeCutoff N
-    (shiftedPrimeSum N.primesLE smallPrimeCutoff N (scaledWindowSchwartz N hN) -
-      densityConvolution N hN)
-
-private theorem productDeficitSchwartz_apply {N : ℕ} (hN : 0 < N) (u : ℝ) :
-    productDeficitSchwartz N hN u = ↑(smoothedPrimeProducts N u - smoothedPrimeMain N u) := by
-  rw [Complex.ofReal_sub]
-  unfold productDeficitSchwartz smoothedPrimeProducts smoothedPrimeMain
-  simp only [shiftedPrimeSum_apply, _root_.sub_apply, densityConvolution_apply,
-    mul_sub, Finset.sum_sub_distrib, Complex.ofReal_sum, Complex.ofReal_mul]
-  congr 1
-  rw [Finset.sum_comm]
-  apply Finset.sum_congr rfl
-  intro p hp
-  rw [Finset.mul_sum]
-  apply Finset.sum_congr rfl
-  intro q hq
-  change _ * (_ * (logWindowCutoff ((N : ℝ) *
-    (u - Real.log ((p : ℝ) / N) - Real.log ((q : ℝ) / N))) : ℂ)) = _
-  rw [show (N : ℝ) * (u - Real.log ((p : ℝ) / N) - Real.log ((q : ℝ) / N)) =
-    (N : ℝ) * u - N * Real.log ((q : ℝ) / N) - N * Real.log ((p : ℝ) / N) by ring]
-  ring
-
-private theorem fourier_productDeficitSchwartz {N : ℕ} (hN : 0 < N) (ξ : ℝ) :
-    𝓕 (productDeficitSchwartz N hN) ξ =
-      smallPrimeFourierError N ξ * (((N : ℝ)⁻¹ : ℝ) : ℂ) * windowFourier (ξ / N) *
-        largePrimeFourier N ξ := by
-  simp only [productDeficitSchwartz, fourier_shiftedPrimeSum, FourierTransform.fourier_sub,
-    _root_.sub_apply, densityConvolution, SchwartzMap.fourier_convolution_apply,
-    Real.fourier_mul_convolution_eq (scaledWindowSchwartz N hN).integrable
-      (densitySchwartz N).integrable,
-    ← SchwartzMap.fourier_coe, fourier_scaledWindow, smallPrimeFourierError, largePrimeFourier]
-  change _ = (primeLogFourier N.primesLE smallPrimeCutoff N ξ -
-    𝓕 (densitySchwartz N) ξ) * (((N : ℝ)⁻¹ : ℝ) : ℂ) * windowFourier (ξ / N) * largePrimeFourier N ξ
-  unfold largePrimeFourier
-  ring
-
-/-- Plancherel for the smoothed prime products, including the window rescaling. -/
 theorem primeProductPlancherel {N : ℕ} (hN : 0 < N) :
-    primeProductEnergy N = ∫⁻ ξ : ℝ, primeProductFourierEnergyDensity N ξ := by
-  let f := productDeficitSchwartz N hN
-  have hNp : 0 < (N : ℝ) := by exact_mod_cast hN
-  have hspace (u : ℝ) : ‖f u‖^2 = (smoothedPrimeProducts N u - smoothedPrimeMain N u)^2 := by
-    rw [show f u = ↑(smoothedPrimeProducts N u - smoothedPrimeMain N u) from
-      productDeficitSchwartz_apply hN u, Complex.norm_real, Real.norm_eq_abs, sq_abs]
-  have hfreq (ξ : ℝ) : ENNReal.ofReal (‖𝓕 f ξ‖^2) = primeProductFourierEnergyDensity N ξ := by
-    have hz : ‖(((N : ℝ)⁻¹ : ℝ) : ℂ)‖ = (N : ℝ)⁻¹ := by
-      rw [Complex.norm_real, Real.norm_eq_abs, abs_of_pos (inv_pos.mpr hNp)]
-    simp only [f, fourier_productDeficitSchwartz, norm_mul, hz, primeProductFourierEnergyDensity,
-      ← ENNReal.ofReal_mul (by positivity : 0 ≤ ‖smallPrimeFourierError N ξ‖^2 *
-        ‖windowFourier (ξ / N)‖^2 / (N : ℝ)^2)]
-    congr 1
-    field_simp
-  calc
-    primeProductEnergy N = ∫⁻ u, ENNReal.ofReal (‖f u‖^2) := by simp [primeProductEnergy, hspace]
-    _ = ENNReal.ofReal (∫ u, ‖f u‖^2) :=
-      (ofReal_integral_eq_lintegral_ofReal ((f.memLp (2 : ℝ≥0∞)).integrable_norm_pow (by decide))
-        (ae_of_all _ fun _ ↦ by positivity)).symm
-    _ = ENNReal.ofReal (∫ ξ, ‖𝓕 f ξ‖^2) := by rw [SchwartzMap.integral_norm_sq_fourier]
-    _ = ∫⁻ ξ, primeProductFourierEnergyDensity N ξ := by
-      have hi := ((𝓕 f).memLp (2 : ℝ≥0∞)).integrable_norm_pow (p := 2) (by decide)
-      rw [ofReal_integral_eq_lintegral_ofReal hi (ae_of_all _ fun _ ↦ by positivity)]
-      simp only [hfreq]
+    primeProductEnergy N = ∫⁻ ξ : ℝ, primeProductFourierEnergyDensity N ξ :=
+  gridProfile.primeProductPlancherel hN
 
-private theorem frequencyBand_bound {N : ℕ} (hN : 0 < N) {A B W : ℝ}
-    (hA : 0 < A) (hB : 0 < B) (hW : 0 < W)
-    (hsmall : ∀ ξ : ℝ,
-      ‖smallPrimeFourierError N ξ‖ ≤ A * Real.sqrt N * (Real.log (2 * N + |ξ|))^2)
-    (hlarge : ∀ T : ℝ, (N : ℝ) ≤ T →
-      (∫⁻ ξ in Icc (-T) T, ENNReal.ofReal (‖largePrimeFourier N ξ‖^2)) ≤
-        ENNReal.ofReal (B * T * N * (1 + Real.log N)))
-    (hwindow : ∀ ξ : ℝ, ‖windowFourier ξ‖ ≤ W / (1 + |ξ|)^5) (k : ℕ) :
-    (∫⁻ ξ in frequencyBand N k, primeProductFourierEnergyDensity N ξ) ≤
-      ENNReal.ofReal (81 * A^2 * W^2 * B * N * (1 + Real.log N)^5 / ((k : ℝ) + 1)^5) := by
-  let j := (k : ℝ) + 1
-  let L := 1 + Real.log N
-  have hj : 1 ≤ j := by dsimp [j]; linarith [Nat.cast_nonneg (α := ℝ) k]
-  have hjp : 0 < j := zero_lt_one.trans_le hj
-  have hNp : 0 < (N : ℝ) := by exact_mod_cast hN
-  have hN₁ : 1 ≤ (N : ℝ) := by exact_mod_cast (show 1 ≤ N by omega)
-  have hL : 1 ≤ L := by dsimp [L]; linarith [Real.log_nonneg hN₁]
-  have hT : (N : ℝ) ≤ j * N := le_mul_of_one_le_left hNp.le hj
-  have hcontain : frequencyBand N k ⊆ Icc (-(j * N)) (j * N) := by
-    intro ξ hξ
-    have hξ' : (k : ℝ) ≤ |ξ| / N ∧ |ξ| / N < j := hξ
-    exact abs_le.mp ((div_lt_iff₀ hNp).mp hξ'.2).le
-  let D : ℝ := 81 * A^2 * W^2 * L^4 / ((N : ℝ) * j^6)
-  have hD : 0 ≤ D := by dsimp [D]; positivity
-  calc
-    _ ≤ ∫⁻ ξ in Icc (-(j * N)) (j * N),
-        ENNReal.ofReal D * ENNReal.ofReal (‖largePrimeFourier N ξ‖^2) := by
-      refine (lintegral_mono_ae ?_).trans (lintegral_mono_set hcontain)
-      have hm : Measurable (fun ξ : ℝ ↦ |ξ| / (N : ℝ)) := by fun_prop
-      rw [ae_restrict_iff' (show MeasurableSet (frequencyBand N k) from
-        (measurableSet_le measurable_const hm).inter (measurableSet_lt hm measurable_const))]
-      filter_upwards with ξ hξ
-      change (k : ℝ) ≤ |ξ| / N ∧ |ξ| / N < j at hξ
-      have hξT := (div_lt_iff₀ hNp).mp hξ.2
-      have hlog₀ : 0 ≤ Real.log (2 * (N : ℝ) + |ξ|) := Real.log_nonneg (by linarith [abs_nonneg ξ])
-      have hlog : Real.log (2 * (N : ℝ) + |ξ|) ≤ 3 * j * L := by
-        calc
-          _ ≤ Real.log ((j + 2) * N) := Real.log_le_log (by positivity) (by linarith)
-          _ = Real.log (j + 2) + Real.log N :=
-            Real.log_mul (by positivity) hNp.ne'
-          _ ≤ _ := by
-            have hlogj := Real.log_le_sub_one_of_pos (show 0 < j + 2 by positivity)
-            have hprod := mul_nonneg (show 0 ≤ j - 1 by linarith) (Real.log_nonneg hN₁)
-            dsimp [L]
-            nlinarith
-      have hs : ‖smallPrimeFourierError N ξ‖ ≤ A * Real.sqrt N * (3 * j * L)^2 :=
-        (hsmall ξ).trans (mul_le_mul_of_nonneg_left
-          (pow_le_pow_left₀ hlog₀ hlog 2) (by positivity))
-      have hw : ‖windowFourier (ξ / N)‖ ≤ W / j^5 := by
-        refine (hwindow _).trans ?_
-        rw [abs_div, abs_of_pos hNp]
-        exact div_le_div_of_nonneg_left hW.le (by positivity)
-          (pow_le_pow_left₀ (by positivity) (by dsimp [j]; linarith [hξ.1]) 5)
-      apply mul_le_mul_left (ENNReal.ofReal_le_ofReal ?_) _
-      calc
-        _ ≤ (A * Real.sqrt N * (3 * j * L)^2)^2 * (W / j^5)^2 / (N : ℝ)^2 := by
-          gcongr
-        _ = D := by
-          dsimp [D]
-          simp only [mul_pow, Real.sq_sqrt hNp.le]
-          field_simp
-          ring
-    _ = ENNReal.ofReal D * ∫⁻ ξ in Icc (-(j * N)) (j * N),
-        ENNReal.ofReal (‖largePrimeFourier N ξ‖^2) := by
-      rw [lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
-    _ ≤ ENNReal.ofReal D * ENNReal.ofReal (B * (j * N) * N * L) :=
-      mul_le_mul_right (hlarge _ hT) _
-    _ = _ := by
-      rw [← ENNReal.ofReal_mul hD]
-      congr 1
-      dsimp [D]
-      field_simp
-      ring
-
-/-- Summing frequency bands of width `N` yields the fifth power of the logarithm
-from the fourth power in the squared pointwise estimate and one in the mean square. -/
 theorem primeProductEnergyBound_of_fourier
-    (hA : SmallPrimeFourierBound) (hB : LargePrimeMeanValueBound) : PrimeProductEnergyBound := by
-  obtain ⟨A, hApos, hA⟩ := hA
-  obtain ⟨B, hBpos, hB⟩ := hB
-  obtain ⟨W, hWpos, hW⟩ := windowFourier_decay
-  let w : ℕ → ℝ := fun k ↦ 1 / ((k : ℝ) + 1)^5
-  have hsum : Summable w := by
-    have hh := (Real.summable_one_div_nat_pow (p := 5)).mpr (by decide)
-    simpa [w, Nat.cast_add] using (summable_nat_add_iff 1).2 hh
-  let M : ℝ≥0∞ := ∑' k, ENNReal.ofReal (w k)
-  have hM : M ≠ ⊤ := hsum.tsum_ofReal_ne_top
-  let C : ℝ := 81 * A^2 * W^2 * B
-  have hC : 0 < C := by dsimp [C]; positivity
-  refine ⟨C * (1 + M.toReal), by positivity, ?_⟩
-  filter_upwards [hA, hB, eventually_gt_atTop (0 : ℕ)] with N ha hb hN
-  have hN₁ : 1 ≤ (N : ℝ) := by exact_mod_cast (show 1 ≤ N by omega)
-  have hL : 0 ≤ 1 + Real.log N := by linarith [Real.log_nonneg hN₁]
-  let E : ℝ := C * N * (1 + Real.log N)^5
-  have hE : 0 ≤ E := by dsimp [E]; positivity
-  rw [primeProductPlancherel hN, ← Measure.restrict_univ (μ := volume), ← iUnion_frequencyBand N]
-  calc
-    _ ≤ ∑' k, ∫⁻ ξ in frequencyBand N k, primeProductFourierEnergyDensity N ξ :=
-      lintegral_iUnion_le _ _
-    _ ≤ ∑' k, ENNReal.ofReal E * ENNReal.ofReal (w k) := by
-      apply tsum_le_tsum
-      intro k
-      change _ ≤ ENNReal.ofReal E * ENNReal.ofReal (w k)
-      rw [← ENNReal.ofReal_mul hE]
-      refine (frequencyBand_bound hN hApos hBpos hWpos ha hb hW k).trans_eq ?_
-      congr 1
-      dsimp [E, w, C]
-      ring
-    _ = ENNReal.ofReal (E * M.toReal) := by
-      rw [ENNReal.tsum_mul_left, ENNReal.ofReal_mul hE, ENNReal.ofReal_toReal hM]
-    _ ≤ _ := ENNReal.ofReal_le_ofReal (by
-      refine (mul_le_mul_of_nonneg_left (show M.toReal ≤ 1 + M.toReal by linarith) hE).trans_eq ?_
-      dsimp [E]
-      ring)
+    (hA : SmallPrimeFourierBound) (hB : LargePrimeMeanValueBound) : PrimeProductEnergyBound :=
+  gridProfile.primeProductEnergyBound_of_fourier (le_refl 2) hA hB
 
 theorem clusterBudget_of_primeFourier
     (hA : SmallPrimeFourierBound) (hB : LargePrimeMeanValueBound) : ClusterBudget :=

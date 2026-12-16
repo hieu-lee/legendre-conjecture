@@ -1,6 +1,6 @@
 module
 
-public import LegendreConjecture.Erdos385Cycle
+public import LegendreConjecture.Erdos385Volume
 import OAI.NumberTheory.ABC.HeightPrice.Close
 import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.Sampling
 import OAI.NumberTheory.Transcendence.Arith.Place.Padic
@@ -37,5 +37,26 @@ theorem exists_cycle_prices :
   refine ⟨(cycle_price_gap G P.price (by rw [hu]; norm_num) hab n h).1, ?_⟩
   rw [cycle_exp P.price hab, hu]
   norm_num
+
+/-- One rational price pair measures both the original matrix and its full
+exterior product, simultaneously over every endpoint, width and prime set. -/
+theorem exists_cell_prices :
+    ∃ (G : ColdPrice ℚ) (u : AbsoluteValue ℚ ℝ) (B : PlanePrice u) (x y : Plane),
+      dist x y = 1 ∧ u 2 = 1 / 2 ∧ ∀ a L h : ℕ, ∀ P : Finset ℕ,
+        let M := cellMatrix a L h P
+        let V := fun ρ => (cellMinors a L h P ρ : ℚ)
+        let Z := Layout.atom x (CellCols L → CellRows L P)
+        let D := (commonMisses a L h P).card
+        expBot (integerPrice G.toPrice x y M) = 3 * L ∧
+        expBot (integerPrice B x y M) = 3 * L - D / 2 ∧
+        expBot (G.toPrice.val Z V) = 1 ∧ expBot (B.val Z V) = (1 / 2) ^ D := by
+  obtain ⟨G, u, B, x, y, hxy, hu, _⟩ := exists_cycle_prices
+  refine ⟨G, u, B, x, y, hxy, hu, fun a L h P => ?_⟩
+  dsimp only
+  rw [cellMatrix_exp G.toPrice hxy, cellMatrix_exp B hxy,
+    cellMinors_price G.toPrice, cellMinors_price B, trivAV_eq_one (by norm_num : (2 : ℚ) ≠ 0),
+    hu]
+  simp
+  ring
 
 end LegendreConjecture.Erdos385

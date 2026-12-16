@@ -97,7 +97,7 @@ private theorem cycleStep_diagonal (P : PlanePrice v) (a b : Plane) :
   · rw [hd]
     exact (right_le P a b _ _).trans (left_le P a b _ _)
 
-private theorem diagonal_exp [DecidableEq J] (P : PlanePrice v) {a b : Plane}
+theorem integerPrice_diagonal_exp [DecidableEq J] (P : PlanePrice v) {a b : Plane}
     (hab : dist a b = 1) (w : J → ℤ) :
     expBot (integerPrice P a b (Matrix.diagonal w)) = ∑ j, v (w j : K) := by
   have hd : (fun z : J × J => ((Matrix.diagonal w) z.1 z.2 : K)) =
@@ -128,7 +128,7 @@ private theorem diagonal_exp [DecidableEq J] (P : PlanePrice v) {a b : Plane}
 /-- At unit separation, two invariant factors are units and the last is two. -/
 theorem cycleStep_exp (P : PlanePrice v) {a b : Plane} (hab : dist a b = 1) :
     expBot (integerPrice P a b cycleStep) = 2 + v 2 := by
-  rw [cycleStep_diagonal, diagonal_exp P hab, Fin.sum_univ_three]
+  rw [cycleStep_diagonal, integerPrice_diagonal_exp P hab, Fin.sum_univ_three]
   norm_num
 
 /-- The number of steps in the block at label `i`. Ineligible labels take one
@@ -166,7 +166,7 @@ theorem cycle_exp (P : PlanePrice v) {a b : Plane} (hab : dist a b = 1) (n h : �
   by_cases hg : n + h < F n
   · obtain ⟨i, hi⟩ := (gain_iff_zero_steps n h).mp hg
     rw [ite_eq_left hg, pathStack_price P a b _ _ i (fun _ => by rw [hi]; exact Nat.zero_le _),
-      hi, pow_zero, ← Matrix.diagonal_one, diagonal_exp P hab]
+      hi, pow_zero, ← Matrix.diagonal_one, integerPrice_diagonal_exp P hab]
     simp
   · have hmin : ∀ j, cycleSteps n h 0 ≤ cycleSteps n h j := by
       intro j

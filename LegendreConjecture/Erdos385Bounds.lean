@@ -80,16 +80,30 @@ theorem dyadic_exception_bound_of_clusters (hcluster : ClusterBudget)
       ring
     _ ≤ _ := hlog
 
-/-- Under RH there are only polylogarithmically many separated exceptions,
-uniformly up to the margin `⌊√X/4⌋`. -/
-theorem clusterBudget_of_rh (rh : RiemannHypothesis) : ClusterBudget := by
-  refine clusterBudget_of_explicitFormula_and_meanValue ?_ logDirichletMeanValue
+theorem ProductProfile.energy_of_rh (φ : ProductProfile) (rh : RiemannHypothesis) :
+    φ.PrimeProductEnergyBound 3 := by
+  refine φ.primeProductEnergyBound_of_fourier (by decide : 1 ≤ 2) ?_
+    (φ.largePrimeMeanValueBound_of_dirichlet logDirichletMeanValue)
+  unfold ProductProfile.SmallPrimeFourierBound
+  simp only [pow_one]
+  exact halfPrimeFourierBound_of_rh rh φ.small φ.small.contDiff φ.small_support
+    (fun _ => φ.small.nonneg) (fun _ => φ.small.le_one)
+
+/-- Supply the Fourier energy estimate from RH before choosing the exceptional set. -/
+theorem primeProductEnergyBound_of_rh (rh : RiemannHypothesis) : PrimeProductEnergyBound := by
+  refine primeProductEnergyBound_of_fourier ?_
+    (largePrimeMeanValueBound_of_dirichlet logDirichletMeanValue)
   refine smallPrimeFourierBound_of_rh rh smallPrimeCutoff smallPrimeCutoff.contDiff ?_
     (fun _ => smallPrimeCutoff.nonneg) (fun _ => smallPrimeCutoff.le_one)
   intro x hx
   rw [smallPrimeCutoff.support_eq, Metric.mem_ball, Real.dist_eq, abs_lt] at hx
   change -(1 / 20) < x - 13 / 20 ∧ x - 13 / 20 < 1 / 20 at hx
   constructor <;> linarith
+
+/-- Under RH there are only polylogarithmically many separated exceptions,
+uniformly up to the margin `⌊√X/4⌋`. -/
+theorem clusterBudget_of_rh (rh : RiemannHypothesis) : ClusterBudget :=
+  clusterBudget_of_primeProductEnergy (primeProductEnergyBound_of_rh rh)
 
 /-- At the growing margin in `overshootDiverges_of_dyadic_exception_count`,
 the RH bound still loses a factor of order `(1 + log X)^5` against the desired threshold. -/

@@ -268,41 +268,41 @@ private theorem sum_norm_sq_le_of_rows {ι : Type*} (T : Finset ℕ) (S : Finset
       rw [← Finset.sum_mul]
       exact mul_le_mul_of_nonneg_right (hrow x hx) (sq_nonneg _)
 
-private theorem farey_row_bound (R a L : ℕ) (S : Finset (ℕ × ℕ))
-    (hS : ∀ x ∈ S, 0 < x.1 ∧ x.1 < x.2 ∧ x.2 ≤ R ∧ Nat.Coprime x.1 x.2)
-    (x : ℕ × ℕ) (hx : x ∈ S) :
-    (∑ y ∈ S, ‖∑ t ∈ Finset.Ico a (a + L), phase (frequency x - frequency y) ^ t‖) ≤
-      (L : ℝ) + (R : ℝ) ^ 2 * (1 + Real.log ((R : ℝ) ^ 2)) := by
-  let u (y : ℕ × ℕ) := Int.fract (frequency x - frequency y)
-  let N := R ^ 2
-  have hN : (N : ℝ) = (R : ℝ) ^ 2 := by dsimp [N]; push_cast; rfl
-  have hmem (y : ℕ × ℕ) (hy : y ∈ S.erase x) :
+private theorem spaced_row_bound {ι : Type*} (N a L : ℕ) (S : Finset ι)
+    (f : ι → ℝ)
+    (hS : ∀ x ∈ S, ∀ y ∈ S, x ≠ y → ∀ k : ℤ, 1 ≤ (N : ℝ) * |f x - f y - k|)
+    (x : ι) (hx : x ∈ S) :
+    (∑ y ∈ S, ‖∑ t ∈ Finset.Ico a (a + L), phase (f x - f y) ^ t‖) ≤
+      (L : ℝ) + (N : ℝ) * (1 + Real.log N) := by
+  classical
+  let u (y : ι) := Int.fract (f x - f y)
+  have hmem (y : ι) (hy : y ∈ S.erase x) :
       1 ≤ (N : ℝ) * u y ∧ 1 ≤ (N : ℝ) * (1 - u y) := by
     obtain ⟨hne, hy⟩ := Finset.mem_erase.mp hy
-    have h := farey_spacing (hS x hx) (hS y hy) hne.symm
+    have h := hS x hx y hy hne.symm
     have hu₀ : 0 ≤ u y := Int.fract_nonneg _
     have hu₁ : u y < 1 := Int.fract_lt_one _
     constructor
-    · have hd := h ⌊frequency x - frequency y⌋
-      change 1 ≤ (R : ℝ) ^ 2 * |u y| at hd
-      simpa only [hN, abs_of_nonneg hu₀] using hd
-    · have he : frequency x - frequency y - (↑(⌊frequency x - frequency y⌋ + 1) : ℝ) =
+    · have hd := h ⌊f x - f y⌋
+      change 1 ≤ (N : ℝ) * |u y| at hd
+      simpa only [abs_of_nonneg hu₀] using hd
+    · have he : f x - f y - (↑(⌊f x - f y⌋ + 1) : ℝ) =
           -(1 - u y) := by
         simp only [u, Int.fract, Int.cast_add, Int.cast_one]
         ring
-      simpa only [hN, he, abs_neg, abs_of_nonneg (sub_nonneg.mpr hu₁.le)] using
-        h (⌊frequency x - frequency y⌋ + 1)
-  have hsep (y : ℕ × ℕ) (hy : y ∈ S.erase x) (z : ℕ × ℕ) (hz : z ∈ S.erase x)
+      simpa only [he, abs_neg, abs_of_nonneg (sub_nonneg.mpr hu₁.le)] using
+        h (⌊f x - f y⌋ + 1)
+  have hsep (y : ι) (hy : y ∈ S.erase x) (z : ι) (hz : z ∈ S.erase x)
       (hyz : y ≠ z) : 1 ≤ (N : ℝ) * |u y - u z| := by
-    have he : frequency z - frequency y -
-        (↑(⌊frequency x - frequency y⌋ - ⌊frequency x - frequency z⌋) : ℝ) =
+    have he : f z - f y -
+        (↑(⌊f x - f y⌋ - ⌊f x - f z⌋) : ℝ) =
           u y - u z := by
       simp only [u, Int.fract, Int.cast_sub]
       ring
-    simpa only [hN, he] using
-      farey_spacing (hS z (Finset.mem_of_mem_erase hz)) (hS y (Finset.mem_of_mem_erase hy))
-        hyz.symm (⌊frequency x - frequency y⌋ - ⌊frequency x - frequency z⌋)
-  have hpositive (y : ℕ × ℕ) (hy : y ∈ S.erase x) : 0 < u y :=
+    simpa only [he] using
+      hS z (Finset.mem_of_mem_erase hz) y (Finset.mem_of_mem_erase hy)
+        hyz.symm (⌊f x - f y⌋ - ⌊f x - f z⌋)
+  have hpositive (y : ι) (hy : y ∈ S.erase x) : 0 < u y :=
     pos_of_mul_pos_right (zero_lt_one.trans_le (hmem y hy).1) (Nat.cast_nonneg N)
   have hleft := sum_inv_of_spacing (S.erase x) N u
     (fun y hy ↦ ⟨(hmem y hy).1, Int.fract_lt_one _⟩) hsep
@@ -312,7 +312,7 @@ private theorem farey_row_bound (R a L : ℕ) (S : Finset (ℕ × ℕ))
       rw [show 1 - u y - (1 - u z) = -(u y - u z) by ring, abs_neg]
       exact hsep y hy z hz hyz)
   have hoff : (∑ y ∈ S.erase x, ‖∑ t ∈ Finset.Ico a (a + L),
-      phase (frequency x - frequency y) ^ t‖) ≤ (N : ℝ) * (1 + Real.log N) := by
+      phase (f x - f y) ^ t‖) ≤ (N : ℝ) * (1 + Real.log N) := by
     calc
       _ ≤ ∑ y ∈ S.erase x, ((u y)⁻¹ + (1 - u y)⁻¹) / 2 := by
         apply Finset.sum_le_sum
@@ -322,10 +322,10 @@ private theorem farey_row_bound (R a L : ℕ) (S : Finset (ℕ × ℕ))
       _ ≤ _ := by
         rw [← Finset.sum_div, Finset.sum_add_distrib]
         linarith
-  have hdiag : ‖∑ t ∈ Finset.Ico a (a + L), phase (frequency x - frequency x) ^ t‖ =
+  have hdiag : ‖∑ t ∈ Finset.Ico a (a + L), phase (f x - f x) ^ t‖ =
       (L : ℝ) := by
     simp [phase, Nat.card_Ico]
-  rw [← Finset.sum_erase_add S _ hx, hdiag, ← hN, add_comm (L : ℝ)]
+  rw [← Finset.sum_erase_add S _ hx, hdiag, add_comm (L : ℝ)]
   exact add_le_add_left hoff _
 
 /-- The finite large sieve for reduced Farey frequencies on any interval of naturals. -/
@@ -338,7 +338,11 @@ public theorem fareyLargeSieve : FareyLargeSieve := by
         ∑ x ∈ S, ‖b x‖ ^ 2 := by
       apply sum_norm_sq_le_of_rows
       intro x hx
-      simpa only [pow_mul_star_pow] using farey_row_bound R a L S hS x hx
+      have hs (x) (hx : x ∈ S) (y) (hy : y ∈ S) (hne : x ≠ y) (k : ℤ) :
+          1 ≤ ((R ^ 2 : ℕ) : ℝ) * |frequency x - frequency y - k| := by
+        simpa only [Nat.cast_pow] using farey_spacing (hS x hx) (hS y hy) hne k
+      simpa only [pow_mul_star_pow, Nat.cast_pow] using
+        spaced_row_bound (R ^ 2) a L S frequency hs x hx
     _ ≤ _ := by
       apply mul_le_mul_of_nonneg_right _ (Finset.sum_nonneg fun _ _ ↦ sq_nonneg _)
       rw [Real.log_pow]

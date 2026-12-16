@@ -65,7 +65,12 @@ The [integer sampling formulas](docs/15-integer-sampling.md) use a different cen
 
 ## Further results
 
-[Erdős #385 (JSP-000318)](docs/29-erdos385-exceptional-windows.md) studies how far a composite below an endpoint reaches after adding its least prime factor. For each fixed $h\ge0$ and $\varepsilon>0$, [Lean proves](LegendreConjecture/Erdos385Bounds.lean) that $F(n)\le n+h$ occurs $O_{h,\varepsilon}(Y^{4/5+\varepsilon})$ times in any interval $[a,a+Y)$ with $a\ge Y$. Assuming RH, the count on $[X,2X]$ is eventually at most $X^{2/5+\varepsilon}$. The two eventual reach questions remain open.
+[Erdős #385 (JSP-000318)](docs/29-erdos385-exceptional-windows.md) asks how far a composite below an endpoint can reach after adding its least prime factor. **Both eventual statements remain open.**
+
+- [Lean proves](LegendreConjecture/Erdos385Bounds.lean) that for each fixed $h\ge0$ and $\varepsilon>0$, at most $O_{h,\varepsilon}(Y^{4/5+\varepsilon})$ endpoints in $[a,a+Y)$ with $a\ge Y$ satisfy $F(n)\le n+h$. The [opt-in RH specialization](scripts/verify_erdos385_grid_rh.lean) gives the eventual bound $X^{2/5+\varepsilon}$ on $[X,2X]$. For each fixed $0\le c<1$ the [square-interval result](docs/30-erdos385-common-endpoint.md) gives $F(n)>n+c\sqrt n$ throughout all but $O_c((1+\log T)^3)$ cells $[t^2,(t+1)^2)$ with $T\le t<2T$.
+- The [finite check](docs/30-erdos385-common-endpoint.md#finite-checks) found $F(n)>n$ throughout $267681\le n<2^{64}$ using C++ and selected Lean certificates.
+- The [shifted fourth moment](docs/31-erdos385-shifted-correlation.md) has a vanishing contribution from repeated prime labels under RH. The distinct-label estimate is open. A second approach [isolates a signed sum over composite pairs](docs/32-erdos385-composite-pairing.md). The [joint divisor](docs/33-erdos385-joint-divisors.md) and [sixth moment](docs/34-erdos385-sixth-moment.md) arguments narrow that sum on paper.
+- The [factor transfer](docs/35-erdos385-factor-transfer.md), [sifted parity](docs/36-erdos385-sifted-parity.md) and [centered label](docs/37-erdos385-centered-labels.md) notes develop a paper argument for two large prime factors with an extra cofactor. The [Lean transfer](LegendreConjecture/Erdos385SiftedPairs.lean) retains the one-sided estimate needed to force a unit cofactor.
 
 Each item below has a status label:
 - **Lean** means the stated theorem is checked by the kernel with no extra hypotheses.

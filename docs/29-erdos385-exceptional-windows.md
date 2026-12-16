@@ -5,7 +5,7 @@ $$
 F(n)=\max_{1<m<n,\ m\ {\rm composite}}\bigl(m+P^-(m)\bigr),
 $$
 where $P^-$ is the least prime factor. The two original questions ask whether $F(n)>n$ eventually and whether $F(n)-n\to\infty$.
-[The Lean module](../LegendreConjecture/Erdos385.lean) states both. Both remain open here.
+[The Lean module](../LegendreConjecture/Erdos385.lean) states both. Both remain open here. The [common-endpoint construction](30-erdos385-common-endpoint.md) gives near-optimal reach on whole square intervals and a shifted correlation test for the remaining exceptions.
 [Tao's analysis](https://terrytao.wordpress.com/2024/08/19/erdos-problem-385-the-parity-problem-and-siegel-zeroes/) explains the sieve parity obstruction.
 [Tong's almost-all estimate](https://hexagonmath.org/2611.01517v2) gives an excess of $(1-o(1))\sqrt n$ outside a set of size $O_A(X(\log X)^{-A})$ up to $X$.
 
@@ -66,7 +66,7 @@ Write $E_h=\{n:F(n)\le n+h\}$. The [count theorems](../LegendreConjecture/Erdos3
   $$|E_h\cap[a,a+Y)|\le C(h,\varepsilon)Y^{4/5+\varepsilon}.$$
 * **Assuming the Riemann hypothesis**, `dyadic_exception_bound_of_rh` proves that for all sufficiently large integers $X$,
   $$|E_h\cap[X,2X]|\le X^{2/5+\varepsilon}.$$
-  The threshold may depend on both $h$ and $\varepsilon$. RH is an explicit argument of this Lean theorem. The [separate upstream replay](16-checked-inputs.md) uses another Lean toolchain.
+  The threshold may depend on both $h$ and $\varepsilon$. RH is an explicit argument of this library theorem. The [opt-in Lean 4.36 check](../scripts/verify_erdos385_grid_rh.lean) applies the pinned OAI proof to discharge it.
 
 ### Lower weights on composites
 
@@ -99,7 +99,23 @@ The margin factor pays for the range $H<h$ where one uses $A_h(Y)\le Y$.
 
 ### Localization under RH
 
-Following the log-coordinate approach of [Tong](https://hexagonmath.org/pdf/2611.01517v2), set $N=\lfloor\sqrt X\rfloor$ and $u=\log(t/N^2)$. Use log-weighted prime measures at $\log(p/N)$ and $\log(q/N)$ with smooth cutoffs supported where $0.6<p/N<0.7$ and $1<q/N<3.8$. Convolve both measures with a smooth one-sided window $W(Nu)$ supported in $0<Nu<1/100$. Write $S$ for the result and $S_0$ for the same convolution with the first measure replaced by the density $Ne^v A(e^v)\,dv$, where $A$ is the first cutoff.
+The following argument records the original fifth-power bound. The [common-endpoint proof](30-erdos385-common-endpoint.md) sharpens the logarithmic exponent to three for the Fourier energy and separated-anchor count.
+
+Following the log-coordinate approach of [Tong](https://hexagonmath.org/pdf/2611.01517v2),
+set $N=\lfloor\sqrt X\rfloor$ and $u=\log(t/N^2)$. Use log-weighted prime
+measures at $\log(p/N)$ and $\log(q/N)$ with weights $A(p/N)$ and $B(q/N)$.
+Convolve both measures with $W(Nu)$. The three smooth functions in
+[Lean's `gridProfile`](../LegendreConjecture/Erdos385Localization.lean)
+take values in $[0,1]$ and have the following normalizations.
+
+| Function | Vanishes outside | Equals one on |
+| --- | --- | --- |
+| $A$ | $(0.6,0.7)$ | $[0.62,0.68]$ |
+| $B$ | $(1,3.8)$ | $[1.3,3.5]$ |
+| $W$ | $(0,0.01)$ | $[0.004,0.006]$ |
+
+Write $S$ for the result and $S_0$ for the same convolution with the first
+measure replaced by the density $Ne^v A(e^v)\,dv$.
 
 * [The explicit formula under RH](../LegendreConjecture/Erdos385PrimeFourier.lean) bounds the Fourier transform of the first measure minus its density by $O(\sqrt N\log^2(2N+|\xi|))$. The proof uses [decay against the zero count](../LegendreConjecture/Erdos385ZeroDecay.lean) and [removal of proper prime powers](../LegendreConjecture/Erdos385PrimePowers.lean).
 * [The mean value estimate](../LegendreConjecture/Erdos385MeanValue.lean) bounds the integrated squared modulus of the second transform on $[-T,T]$ by $O(TN(1+\log N))$ for $T\ge N$, after bounding the squared coefficients by Chebyshev's estimate.
