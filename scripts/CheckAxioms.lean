@@ -140,7 +140,10 @@ import all LegendreConjecture.Erdos385Diagonal
 import all LegendreConjecture.Erdos385Differencing
 import all LegendreConjecture.Erdos385Distinct
 import all LegendreConjecture.Erdos385DivisorBlocks
+import all LegendreConjecture.Erdos385DivisorSupport
+import all LegendreConjecture.Erdos385EndpointEnergy
 import all LegendreConjecture.Erdos385Exceptions
+import all LegendreConjecture.Erdos385Five
 import all LegendreConjecture.Erdos385FourthMoment
 import all LegendreConjecture.Erdos385Grid
 import all LegendreConjecture.Erdos385GridEnergy
@@ -174,7 +177,9 @@ import all LegendreConjecture.Erdos385ReciprocalTwist
 import all LegendreConjecture.Erdos385RootSums
 import all LegendreConjecture.Erdos385Rosser
 import all LegendreConjecture.Erdos385RowEnergy
+import all LegendreConjecture.Erdos385Runs
 import all LegendreConjecture.Erdos385Sampling
+import all LegendreConjecture.Erdos385Shared
 import all LegendreConjecture.Erdos385Shift
 import all LegendreConjecture.Erdos385ShortBlocks
 import all LegendreConjecture.Erdos385SiftedPairs

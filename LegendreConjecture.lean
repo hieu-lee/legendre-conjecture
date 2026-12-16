@@ -50,7 +50,10 @@ public import LegendreConjecture.Erdos385Diagonal
 public import LegendreConjecture.Erdos385Differencing
 public import LegendreConjecture.Erdos385Distinct
 public import LegendreConjecture.Erdos385DivisorBlocks
+public import LegendreConjecture.Erdos385DivisorSupport
+public import LegendreConjecture.Erdos385EndpointEnergy
 public import LegendreConjecture.Erdos385Exceptions
+public import LegendreConjecture.Erdos385Five
 public import LegendreConjecture.Erdos385FourthMoment
 public import LegendreConjecture.Erdos385Grid
 public import LegendreConjecture.Erdos385GridEnergy
@@ -84,7 +87,9 @@ public import LegendreConjecture.Erdos385ReciprocalTwist
 public import LegendreConjecture.Erdos385RootSums
 public import LegendreConjecture.Erdos385Rosser
 public import LegendreConjecture.Erdos385RowEnergy
+public import LegendreConjecture.Erdos385Runs
 public import LegendreConjecture.Erdos385Sampling
+public import LegendreConjecture.Erdos385Shared
 public import LegendreConjecture.Erdos385Shift
 public import LegendreConjecture.Erdos385ShortBlocks
 public import LegendreConjecture.Erdos385SiftedPairs

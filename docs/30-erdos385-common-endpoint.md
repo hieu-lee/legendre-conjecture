@@ -31,6 +31,12 @@ kept out of the default import graph because its source build is large.
 
 All three statements permit infinitely many exceptional square cells. Neither
 eventual positivity nor divergence of the overshoot has been established here.
+The [product relations among exceptional cells](38-erdos385-exceptional-blocks.md)
+restrict how the exceptions can be arranged and give a smaller bound for
+short progressions of failing endpoints. The
+[five-factor partner theorem](39-erdos385-five-factor-partners.md)
+supplies candidates at every endpoint and gives an exact prime count
+on the retained set.
 
 ## What simultaneous failure costs
 
