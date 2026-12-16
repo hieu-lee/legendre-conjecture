@@ -127,6 +127,9 @@ import all LegendreConjecture.EnvelopeSum
 import all LegendreConjecture.Erdos385
 import all LegendreConjecture.Erdos385Bounds
 import all LegendreConjecture.Erdos385Count
+import all LegendreConjecture.Erdos385Cycle
+import all LegendreConjecture.Erdos385CyclePrices
+import all LegendreConjecture.Erdos385Diagonal
 import all LegendreConjecture.Erdos385Exceptions
 import all LegendreConjecture.Erdos385Iteration
 import all LegendreConjecture.Erdos385LargeSieve
@@ -134,9 +137,14 @@ import all LegendreConjecture.Erdos385Localization
 import all LegendreConjecture.Erdos385MeanValue
 import all LegendreConjecture.Erdos385Obstruction
 import all LegendreConjecture.Erdos385Packing
+import all LegendreConjecture.Erdos385Price
 import all LegendreConjecture.Erdos385PrimeFourier
 import all LegendreConjecture.Erdos385PrimePowers
 import all LegendreConjecture.Erdos385Rosser
+import all LegendreConjecture.Erdos385Shift
+import all LegendreConjecture.Erdos385Subsets
+import all LegendreConjecture.Erdos385Tensor
+import all LegendreConjecture.Erdos385TensorCutoff
 import all LegendreConjecture.Erdos385Variance
 import all LegendreConjecture.Erdos385Weights
 import all LegendreConjecture.Erdos385ZeroDecay

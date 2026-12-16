@@ -37,6 +37,9 @@ public import LegendreConjecture.SquareAnchoredSemiprimeReduction
 public import LegendreConjecture.Erdos385
 public import LegendreConjecture.Erdos385Bounds
 public import LegendreConjecture.Erdos385Count
+public import LegendreConjecture.Erdos385Cycle
+public import LegendreConjecture.Erdos385CyclePrices
+public import LegendreConjecture.Erdos385Diagonal
 public import LegendreConjecture.Erdos385Exceptions
 public import LegendreConjecture.Erdos385Iteration
 public import LegendreConjecture.Erdos385LargeSieve
@@ -44,9 +47,14 @@ public import LegendreConjecture.Erdos385Localization
 public import LegendreConjecture.Erdos385MeanValue
 public import LegendreConjecture.Erdos385Obstruction
 public import LegendreConjecture.Erdos385Packing
+public import LegendreConjecture.Erdos385Price
 public import LegendreConjecture.Erdos385PrimeFourier
 public import LegendreConjecture.Erdos385PrimePowers
 public import LegendreConjecture.Erdos385Rosser
+public import LegendreConjecture.Erdos385Shift
+public import LegendreConjecture.Erdos385Subsets
+public import LegendreConjecture.Erdos385Tensor
+public import LegendreConjecture.Erdos385TensorCutoff
 public import LegendreConjecture.Erdos385Variance
 public import LegendreConjecture.Erdos385Weights
 public import LegendreConjecture.Erdos385ZeroDecay
